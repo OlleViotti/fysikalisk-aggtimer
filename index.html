@@ -153,6 +153,8 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
 #main .big-time.in b{font-size:15.5cqh;font-weight:400;letter-spacing:-.5px;color:#2C2C2E}
 #main .big-time.in span{font-size:4.6cqh;color:#6C6C70;text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-top:1px}
 .leg .li{display:flex;align-items:center;gap:4px;min-height:22px;color:var(--ink)}
+.row>span:has(>.in){white-space:nowrap;flex-shrink:0}
+.row .in[type=number]{width:52px}
 @media (prefers-reduced-motion:reduce){.sw,.sw span,.panel,.backdrop{transition:none}.more svg{animation:none}}
 </style>
 </head>
@@ -188,14 +190,14 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
   <p class="ft">”Häll av”: vattnet hälls av och äggen ligger kvar i kastrullen. ”Häll av + kallt”: äggen spolas i kallt vatten. ”Kvar i vattnet”: plattan stängs av vid larmet och äggen ligger kvar i det svalnande vattnet (appen räknar med upp till 20 min). Gulans mitt blir varmare en stund efteråt, och appen larmar så att eftervärmen tar den precis till målet.</p>
 <h2 class="hd">Ägg</h2>
   <div class="g">
-    <label class="row">Äggens temperatur<span><input class="in" type="number" inputmode="decimal" data-key="eggT" id="i-eggT"> °C</span></label>
+    <label class="row">Äggens starttemperatur<span><input class="in" type="number" inputmode="decimal" data-key="eggT" id="i-eggT"> °C</span></label>
     <label class="row">Rumstemperatur<span><input class="in" type="number" inputmode="decimal" data-key="roomT" id="i-roomT"> °C</span></label>
   </div>
   <p class="ft">Ägg direkt från kylen håller ca 5 °C. Rumstemperaturen används när vattnet och äggen svalnar.</p>
 
   <h2 class="hd">Vatten och spis (läget Jag trycker)</h2>
   <div class="g">
-    <label class="row">Vattnets starttemp.<span><input class="in" type="number" inputmode="decimal" data-key="waterT" id="i-waterT"> °C</span></label>
+    <label class="row">Vattnets starttemperatur<span><input class="in" type="number" inputmode="decimal" data-key="waterT" id="i-waterT"> °C</span></label>
     <label class="row">Vattenmängd<span><input class="in" type="number" inputmode="decimal" step="0.1" data-key="waterL" id="i-waterL"> l</span></label>
     <label class="row">Spis<select data-key="stove" id="i-stove"><option value="ind">Induktion</option><option value="ker">Keramik</option><option value="gjut">Gjutjärn</option></select></label>
     <label class="row">Jag trycker vid<select data-key="press" id="i-press"><option value="roll">Rullande kok</option><option value="bubb">Första bubblorna</option></select></label>
@@ -622,7 +624,7 @@ function sheetSave(tp){
   <div class="big-time"><b style="font-size:44px">${fmtShort(tp)}</b><span>från start till kok</span></div>
   <div class="g"><label class="row">Namn<input class="in wide" id="sName" type="text" value="${esc(n)}"></label>
   <div class="row"><span>Spis</span><span class="v">${STOVE[S.stove]}</span></div>
-  <div class="row"><span>Vattnets starttemp.</span><span class="v">${deg(+S.waterT)}</span></div>
+  <div class="row"><span>Vattnets starttemperatur</span><span class="v">${deg(+S.waterT)}</span></div>
   <label class="row">Vattenmängd<span><input class="in" id="sL" type="number" inputmode="decimal" step="0.1" value="${+S.waterL||1.5}"> l</span></label>
   <div class="row"><span>Antal ägg</span><span class="v">${S.eggs}</span></div>
   <div class="row"><span>Tryckt vid</span><span class="v">${S.press==='bubb'?'Första bubblorna':'Rullande kok'}</span></div></div>
