@@ -320,7 +320,12 @@ function simulate(p,A,series,tSnap){
   let tw=p.Tb,lastMean=null,lastWt=p.Tb,stayT=null,stayHold=0,snap=null;
   const acc=tSnap!=null||series,Ds=acc?new Array(NODES).fill(0):null,Ko=acc?new Array(NODES).fill(0):null;
   let wY=0,wW=0;for(let i=0;i<NODES;i++){if(i<=IYOLK)wY+=(i+.5)**2;else wW+=(i+.5)**2}
-  const avgX=(arr,y)=>{let a=0;for(let i=y?0:IYOLK+1;i<=(y?IYOLK:NODES-1);i++)a+=(i+.5)**2*(1-Math.exp(-arr[i]));return 100*a/(y?wY:wW)};
+  // Volymviktat medelvärde av stelningsgraden. ∫k dt varierar nästan exponentiellt med radien, så den
+  // interpoleras log-linjärt mellan noderna på ett fint radiellt rutnät (annars blir kurvan en trappa, ett steg per skal).
+  const avgX=(arr,y)=>{const u0=y?0:IYOLK+.5,u1=y?IYOLK+.5:NODES-1,M=160;let a=0,wsum=0;
+    for(let j=0;j<M;j++){const u=u0+(j+.5)/M*(u1-u0),i=Math.min(NODES-2,Math.floor(u)),f=u-i;
+      const K=Math.exp((1-f)*Math.log(arr[i]+1e-300)+f*Math.log(arr[i+1]+1e-300)),w=u*u;a+=w*(1-Math.exp(-K));wsum+=w}
+    return 100*a/wsum};
   while(t<=end){
     let ts,wt=null;
     if(t<A){
