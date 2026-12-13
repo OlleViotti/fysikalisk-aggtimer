@@ -12,7 +12,7 @@ På iPhone: öppna länken i Safari → Dela → *Lägg till på hemskärmen*.
 2. Lägg äggen i kallt vatten, slå på plattan och tryck **Starta**.
 3. **Jag trycker:** tryck *Det kokar nu* när vattnet kokar. Uppvärmningstiden kan sparas som en **profil** (spis, vattnets starttemperatur, vattenmängd, antal ägg och tid till kok).
 4. **Auto:** välj en sparad profil, så räknar appen ut när det kokar. Kokar det tidigare kan du trycka *Det kokar redan* och uppdatera profilen.
-5. Välj vad du gör när larmet går: *Bara häll av* eller *Häll av + spola kallt*. Eftervärmen räknas med.
+5. Välj vad du gör när larmet går: *Häll av*, *Häll av + kallt* (spola i kallt vatten) eller *Kvar i vattnet* (plattan stängs av och äggen ligger kvar). Eftervärmen räknas med.
 
 Appen öppnar i samma läge och med samma profil som senast. Inställningar och profiler sparas lokalt i webbläsaren.
 
@@ -22,7 +22,7 @@ Appen öppnar i samma läge och med samma profil som senast. Inställningar och 
 2. **Uppvärmning.** Plattan antas ge konstant effekt efter en startfördröjning τ (induktion 15 s, keramik 90 s, gjutjärn 180 s): T(t) = T₀ + K·(t − τ(1 − e^(−t/τ))). K bestäms av mellantiden, då vattnet når kokpunkten, eller 6 °C under den om man trycker vid första bubblorna. I Auto kommer mellantiden från profilen. Ett annat antal ägg än i profilen skalar tiden efter fördröjningen med kvoten mellan värmekapaciteterna (vatten 4,186 J/(g·K), ägg 3,7 J/(g·K)).
 3. **Efter kokpunkten.** *Fullt kok* håller kokpunkten. *Sjud* antas ligga 5 °C under. *Stänger av plattan* håller kokpunkten under restvärmen (τ). Sedan svalnar vattnet mot 21 °C med tidskonstanten 40 min, samtidigt som äggen tar värme ur vattnet enligt energibalansen.
 4. **Ägget.** Ägget räknas som ett homogent klot med samma volym, med densitet 1,038 g/cm³, värmeledningsförmåga 0,54 W/(m·K) och specifik värme 3,7 J/(g·K) (Williams). Värmeledningsekvationen i sfäriska koordinater löses med explicita finita differenser (24 skal). Ytan har vattnets temperatur så länge ägget ligger i vattnet.
-5. **Efter larmet.** *Spola kallt* ger ytan 15 °C. *Bara häll av* ger värmeövergång till luft (h = 25 W/(m²·K), 30 °C).
+5. **Efter larmet.** *Häll av + kallt* ger ytan 15 °C. *Häll av* ger värmeövergång till luft (h = 25 W/(m²·K), 30 °C). *Kvar i vattnet* håller vattnet varmt under plattans restvärme (τ) och låter det sedan svalna som vid avstängd platta, med äggen i vattnet. Beräkningen sträcker sig 20 min efter larmet. Räcker det att stänga av plattan när det kokar för att gulan ska bli varmare än målet, så säger appen det.
 6. **Kokgrad.** Stelningen räknas som en integral över tiden av en Arrhenius-faktor för temperaturen i gulans mitt, med aktiveringsenergin 470 kJ/mol för förtjockning och gelning av äggula (Vega & Mercadé-Prieto 2011). Måltemperaturen definieras som den integral ett M-ägg (58 g, 5 °C) i kokande vatten får när mitten når just den temperaturen och ägget sedan spolas kallt. Larmet sätts så att det verkliga förloppet ger samma integral, så långsam uppvärmning och eftervärme räknas med.
 
 ### Antaganden utan källa

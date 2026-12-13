@@ -127,7 +127,7 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
     <div class="row"><span>Gulans mitt</span><span class="v" id="rYolk"></span></div>
     <div class="row"><span>Larm</span><span class="v" id="rAlarm"></span></div>
   </div>
-  <div class="g" id="coolBox"><div class="blk"><span>När larmet går</span><div class="seg" data-key="cool"><button data-v="leave">Bara häll av</button><button data-v="rinse">Häll av + spola kallt</button></div></div></div>
+  <div class="g" id="coolBox"><div class="blk"><span>När larmet går</span><div class="seg" data-key="cool"><button data-v="leave">Häll av</button><button data-v="rinse">Häll av + kallt</button><button data-v="stay">Kvar i vattnet</button></div></div></div>
   <div class="bottom" id="runActions"></div>
 </div>
 
@@ -168,8 +168,8 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
   <p class="ft" id="altFt"></p>
 
   <h2 class="hd">Efter larmet</h2>
-  <div class="g"><div class="blk"><div class="seg" data-key="cool"><button data-v="leave">Bara häll av</button><button data-v="rinse">Häll av + spola kallt</button></div></div></div>
-  <p class="ft">Gulans mitt blir varmare en stund efter att du hällt av. Appen larmar så att eftervärmen tar den precis till målet.</p>
+  <div class="g"><div class="blk"><div class="seg" data-key="cool"><button data-v="leave">Häll av</button><button data-v="rinse">Häll av + kallt</button><button data-v="stay">Kvar i vattnet</button></div></div></div>
+  <p class="ft">”Häll av”: vattnet hälls av och äggen ligger kvar i kastrullen. ”Häll av + kallt”: äggen spolas i kallt vatten. ”Kvar i vattnet”: plattan stängs av vid larmet och äggen ligger kvar i det svalnande vattnet (appen räknar med upp till 20 min). Gulans mitt blir varmare en stund efteråt, och appen larmar så att eftervärmen tar den precis till målet.</p>
 
   <h2 class="hd">Fysiken bakom</h2>
   <div class="g" style="padding:14px 16px;font-size:15px;line-height:1.45">
@@ -177,7 +177,7 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
     <p style="margin:0 0 10px"><b>2. Uppvärmning.</b> Plattan antas ge konstant effekt efter en startfördröjning τ (induktion 15 s, keramik 90 s, gjutjärn 180 s): T(t) = T₀ + K·(t − τ(1 − e^(−t/τ))). K bestäms av mellantiden, då vattnet når kokpunkten, eller 6 °C under den om du trycker vid första bubblorna. I Auto kommer mellantiden från profilen. Andra antal ägg än i profilen skalar tiden efter fördröjningen med kvoten mellan värmekapaciteterna (vatten 4,186, ägg 3,7 J/(g·K)).</p>
     <p style="margin:0 0 10px"><b>3. Efter kokpunkten.</b> Fullt kok håller kokpunkten. Sjud antas ligga 5 °C under. Avstängd platta håller kokpunkten under restvärmen (τ), sedan svalnar vattnet mot 21 °C med en antagen tidskonstant på 40 min (kastrull med lock). Samtidigt tar äggen värme ur vattnet enligt energibalansen.</p>
     <p style="margin:0 0 10px"><b>4. Ägget.</b> Ägget räknas som ett homogent klot med samma volym som ägget, med densitet 1,038 g/cm³, värmeledningsförmåga 0,54 W/(m·K) och specifik värme 3,7 J/(g·K), samma som i Williams modell. Värmeledningsekvationen i sfäriska koordinater löses numeriskt (explicita finita differenser, 24 skal). Ytan har vattnets temperatur så länge ägget ligger i vattnet.</p>
-    <p style="margin:0 0 10px"><b>5. Efter larmet.</b> ”Spola kallt” ger ytan 15 °C. ”Bara häll av” ger värmeövergång till luft (h = 25 W/(m²·K), 30 °C). Gulans mitt fortsätter att bli varmare en stund, och det räknas med.</p>
+    <p style="margin:0 0 10px"><b>5. Efter larmet.</b> ”Häll av + kallt” ger ytan 15 °C. ”Häll av” ger värmeövergång till luft (h = 25 W/(m²·K), 30 °C). ”Kvar i vattnet” håller vattnet varmt under plattans restvärme (τ) och låter det sedan svalna som vid avstängd platta, med äggen i vattnet. Beräkningen sträcker sig 20 min efter larmet. Gulans mitt fortsätter att bli varmare en stund, och det räknas med.</p>
     <p style="margin:0 0 10px"><b>6. Kokgrad.</b> Stelningen räknas som en integral över tiden av en Arrhenius-faktor för temperaturen i gulans mitt, med aktiveringsenergin 470 kJ/mol för förtjockning och gelning av äggula (Vega &amp; Mercadé-Prieto 2011). Måltemperaturen definieras som den integral ett M-ägg (58 g, 5 °C) i kokande vatten får när mitten når just den temperaturen och ägget sedan spolas kallt. Larmet sätts så att ditt förlopp ger samma integral, så långsam uppvärmning och eftervärme räknas in.</p>
     <p style="margin:0 0 10px"><b>Osäkert:</b> zongränserna 55 och 66 °C är satta efter vanliga koktider (ca 7 respektive 9 min i kokande vatten). Gulan börjar få struktur vid ca 56 °C enligt Vega &amp; Mercadé-Prieto. Sjudtemperaturen, avsvalningstiden och spisarnas fördröjning är antaganden. Verkliga ägg är ellipsoider med gula, vita och skal som har olika egenskaper.</p>
     <p style="margin:0;font-size:13px;color:var(--sec)">Källor: <a href="https://newton.ex.ac.uk/teaching/CDHW/egg" style="color:var(--tint)">C. D. H. Williams, The science of boiling an egg (Univ. of Exeter)</a> · <a href="https://doi.org/10.1007/s11483-010-9200-1" style="color:var(--tint)">Vega &amp; Mercadé-Prieto, Culinary Biophysics: on the Nature of the 6X °C Egg, Food Biophysics 6 (2011) 152–159</a></p>
@@ -240,13 +240,19 @@ function simulate(p,A,series){
   const off=p.after==='off',tOff=w.tBoil+p.lag,wsum=(NODES-1)*NODES*(2*NODES-1)/6;
   const mean=()=>{let a=0;for(let i=1;i<NODES;i++)a+=i*i*T[i];return a/wsum};
   const kEgg=(p.n||1)*p.m*3.7/((p.L||1.5)*4186);
-  let tw=p.Tb,lastMean=null;
+  let tw=p.Tb,lastMean=null,lastWt=p.Tb,stayT=null,stayHold=0;
   while(t<=end){
     let ts,wt=null;
     if(t<A){
       if(off&&t>=tOff){const mN=mean();if(lastMean!=null)tw+=-(tw-T_ROOM)/TAU_OFF*dt-kEgg*(mN-lastMean);lastMean=mN;wt=tw}
       else wt=w.Tw(t);
-      ts=wt}
+      ts=wt;lastWt=wt}
+    else if(p.cool==='stay'){
+      // Kvar i vattnet: plattan stängs av vid larmet, restvärme (τ) och sedan avsvalning med äggen i vattnet
+      const mN=mean();
+      if(stayT==null){stayT=lastWt;stayHold=A+(off?0:p.lag)}
+      else if(t>=stayHold)stayT+=-(stayT-T_ROOM)/TAU_OFF*dt-kEgg*(mN-lastMean);
+      lastMean=mN;wt=stayT;ts=stayT}
     else if(p.cool==='rinse'){ts=15}
     else{const h=25,ta=30;ts=(KEGG/dr*T[NODES-2]+h*ta)/(KEGG/dr+h)}
     T[NODES-1]=ts;
@@ -272,6 +278,8 @@ function refD(target){
 function findAlarm(p){
   const key=JSON.stringify(p);if(cache.key===key)return cache.A;
   const goal=refD(p.target),tb=water(p).tBoil;let lo=0,hi=tb+3600;
+  // Kvar i vattnet: larmet (= plattan av) tidigast när det kokar. Räcker redan det blir gulan varmare än målet.
+  if(p.cool==='stay'){lo=tb;const r0=simulate(p,tb);if(r0.D>=goal){cache={key,A:tb,unreach:false,over:r0.peak};return tb}}
   const unreach=simulate(p,hi).D<goal;
   if(!unreach)for(let i=0;i<22;i++){const m=(lo+hi)/2;if(simulate(p,m).D>=goal)hi=m;else lo=m}
   cache={key,A:hi,unreach};return hi;
@@ -313,6 +321,7 @@ function renderHome(){
   $('modeFt').textContent=S.mode==='auto'&&pr?`${STOVE[pr.stove]} · vatten ${deg(+pr.waterT)} · kokar efter ${fmtShort(diff?profileTp(pr):pr.boilTime)}${diff?` (sparad med ${pr.eggs} ägg, ${fmtShort(pr.boilTime)}; justerad för ${S.eggs} ägg)`:''}. Klart om ca ${Math.round(A/60)} min.`
     :P.length?`Du trycker när det kokar. Uppskattat klart om ca ${Math.round(A/60)} min.`:'Du trycker när det kokar. Auto blir tillgängligt när du har sparat en profil.';
   if(cache.unreach)$('modeFt').textContent=`Med avstängd platta svalnar vattnet innan gulan når ${deg(+S.target,1)}. Sänk måltemperaturen eller välj fullt kok eller sjud under Inställningar → Efter kokning.`;
+  else if(cache.over)$('modeFt').textContent=`Med ”Kvar i vattnet” blir gulan ca ${deg(cache.over)} även om plattan stängs av direkt när det kokar. Höj måltemperaturen eller välj ”Häll av”.`;
   else if(S.after==='off')$('modeFt').textContent+=' Plattan stängs av när det kokar.';
   $('bpVal').textContent=deg(boilPoint(+S.alt||0),1)+' · '+Math.round(S.alt)+' m';
 }
@@ -348,7 +357,7 @@ let actionsKey='';
 function renderActions(){
   const k=run.phase+(run.auto?'a':'m')+run.pressed;if(k===actionsKey)return;actionsKey=k;
   const el=$('runActions');
-  if(run.phase==='done')el.innerHTML=`<p class="hint">${S.cool==='rinse'?'Häll av och spola äggen i kallt vatten.':'Häll av vattnet och låt äggen ligga kvar i kastrullen.'}</p><button class="btn" id="aOk">Stäng larmet</button>`;
+  if(run.phase==='done')el.innerHTML=`<p class="hint">${S.cool==='rinse'?'Häll av och spola äggen i kallt vatten.':S.cool==='stay'?'Stäng av plattan och låt äggen ligga kvar i vattnet.':'Häll av vattnet och låt äggen ligga kvar i kastrullen.'}</p><button class="btn" id="aOk">Stäng larmet</button>`;
   else if(run.phase==='heat'&&!run.auto)el.innerHTML=`<button class="btn big" id="aPress">Det kokar nu<small>${S.press==='bubb'?'Tryck vid första bubblorna':'Tryck vid rullande kok'}</small></button>`;
   else if(run.phase==='heat'&&run.auto)el.innerHTML=`<p class="hint">Kokar det tidigare? Tryck, så rättas tiden.</p><button class="btn sec" id="aPress">Det kokar redan</button>`;
   else el.innerHTML=`<div class="two"><button class="btn sec" id="aPlus">+30 s</button><button class="btn" id="aNow">Klar nu</button></div>`;
@@ -370,10 +379,10 @@ function renderRun(t,A,force){
   const sim=simulate(run.p,A,true),s=sim.series;
   const at=x=>{let i=s.findIndex(q=>q.t>=x);if(i<0)i=s.length-1;return s[i]};
   const cur=at(t);
-  $('rWater').textContent=cur.w==null?(S.cool==='rinse'?'kallt vatten':'avhällt'):(run.pressed||ph!=='heat'?'':'~ ')+deg(cur.w);
+  $('rWater').textContent=cur.w==null?(run.p.cool==='rinse'?'kallt vatten':'avhällt'):(run.pressed||ph!=='heat'?'':'~ ')+deg(cur.w);
   $('rYolk').textContent=deg(cur.c)+' → '+deg(run.p.target)+(ph==='done'?'':' (max '+deg(sim.peak)+')');
   const clock=new Date(run.t0+A*1000);
-  $('rAlarm').textContent=cache.unreach?'nås inte, slå på plattan igen':clock.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})+' · efter '+fmtShort(A);
+  $('rAlarm').textContent=cache.unreach?'nås inte, slå på plattan igen':cache.over?'när det kokar (gulan når ca '+deg(cache.over)+')':clock.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})+' · efter '+fmtShort(A);
   drawChart(s,t,A,run.p);
 }
 function drawChart(s,t,A,p){
