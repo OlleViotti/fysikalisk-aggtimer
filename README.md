@@ -17,7 +17,7 @@ Appen har en enda skärm. Längst ner finns alltid kokgrad, uppvärmning, storle
 5. Under kokningen visas tiden, grafen och en rad som beskriver hur gulan blir om du tar upp ägget just nu. *Stopp* (tryck två gånger på ägget) nollställer. Kokgrad, storlek och antal ägg går att ändra medan det kokar (uppvärmningen går inte att byta); drar du i den visas målbilden en stund och sedan ägget som det är nu.
 6. Välj vad du gör när larmet går: *Häll av*, *Häll av + kallt* (spola i kallt vatten) eller *Kvar i vattnet* (plattan stängs av och äggen ligger kvar). Eftervärmen räknas med.
 
-Svep uppåt var som helst (eller tryck på pilen längst ner) för resten: först inställningarna (efter larmet, äggens temperatur och rumstemperatur, vatten och spis, kokpunkt), sedan profilerna och sist en beskrivning av fysiken. Appen öppnar i samma läge och med samma profil som senast. Inställningar och profiler sparas lokalt i webbläsaren.
+Tryck på …-knappen i grafens hörn (eller svep uppåt var som helst) för resten: först inställningarna (efter larmet, äggens temperatur och rumstemperatur, vatten och spis, kokpunkt), sedan profilerna och sist en beskrivning av fysiken. Appen öppnar i samma läge och med samma profil som senast. Inställningar och profiler sparas lokalt i webbläsaren.
 
 ## Skärmen och larmet
 
