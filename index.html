@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fysikalisk äggtimer</title>
+<meta name="claude:search" content="Fysikalisk äggtimer: en äggklocka för mobilen som räknar ut koktiden när äggen läggs i kallt vatten. Man trycker när vattnet kokar, eller väljer en sparad profil i Auto-läge, och appen simulerar hur värmen leds in i ägget. En graf visar vattnets och gulans temperatur medan en nedräkning går. Ser ut som en vanlig iPhone-app med grupperade listor och segmentkontroller.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201024%201024%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23FFE7C2%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23FFCF8A%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22eggW%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23FFFFFF%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23EFE9E0%22/%3E%3C/linearGradient%3E%3CradialGradient%20id%3D%22yolkG%22%20cx%3D%22.4%22%20cy%3D%22.36%22%20r%3D%22.72%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23FFC23A%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23E8960F%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect%20width%3D%221024%22%20height%3D%221024%22%20fill%3D%22url%28%23bg%29%22/%3E%3Cg%20transform%3D%22translate%28512%20528%29%20scale%285.2%29%20translate%28-60%20-70%29%22%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%22135%22%20rx%3D%2236%22%20ry%3D%224.5%22%20fill%3D%22%238A4A00%22%20opacity%3D%22.16%22/%3E%3Cpath%20d%3D%22M60%205C89%205%20113%2048%20113%2085C113%20115%2089%20133%2060%20133C31%20133%207%20115%207%2085C7%2048%2031%205%2060%205Z%22%20fill%3D%22url%28%23eggW%29%22%20stroke%3D%22%238A4A00%22%20stroke-opacity%3D%22.12%22%20stroke-width%3D%221.2%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2286%22%20r%3D%2230%22%20fill%3D%22url%28%23yolkG%29%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2286%22%20r%3D%2230%22%20fill%3D%22none%22%20stroke%3D%22%238A4A00%22%20stroke-opacity%3D%22.18%22%20stroke-width%3D%221.5%22/%3E%3Cellipse%20cx%3D%2249%22%20cy%3D%2275%22%20rx%3D%229%22%20ry%3D%225%22%20transform%3D%22rotate%28-32%2049%2075%29%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%22.5%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<meta name="apple-mobile-web-app-title" content="Fysikalisk äggtimer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F2F2F7">
+<style>
+/* VOICE everyday, kitchen tool
+   IDEA a plain iPhone utility, grouped lists and segmented controls
+   PICTURE live chart of water and yolk-centre temperature with the target line
+   COLOUR system grey ground, white cells, burnt-orange tint, blue water
+   TYPE system font (SF Pro on iPhone)
+   LAYOUT one column, max 480px, primary button at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#F2F2F7,#000);--cell:light-dark(#FFF,#1C1C1E);--ink:light-dark(#000,#FFF);--sec:light-dark(#6C6C70,#98989F);--sep:light-dark(#C6C6C8,#38383A);--seg:light-dark(#E3E3E8,#2C2C2E);--segon:light-dark(#FFF,#636366);--tint:light-dark(#B35400,#FF9F0A);--tintfg:light-dark(#FFF,#000);--fill2:light-dark(#E6E6EB,#2C2C2E);--water:light-dark(#0A63C9,#409CFF);--yolk:light-dark(#B35400,#FFB340);--red:light-dark(#D70015,#FF453A);--note:light-dark(#FFF1E3,#3A2A15)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:16px;padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(16px,env(safe-area-inset-left,0px))}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:44px}
+.nav .t{font-weight:600}
+.nav .r{justify-self:end}
+.lnk{background:none;border:0;padding:0 2px;min-height:44px;color:var(--tint);font:inherit;cursor:pointer}
+.icon{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+h1{margin:0 4px;font-size:34px;font-weight:700;letter-spacing:.2px;line-height:1.1}
+.g{background:var(--cell);border-radius:10px;overflow:hidden}
+.row{min-height:46px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:.5px solid var(--sep)}
+.row:last-child{border-bottom:0}
+.blk{padding:12px 16px;display:flex;flex-direction:column;gap:8px;border-bottom:.5px solid var(--sep)}
+.blk:last-child{border-bottom:0}
+.v{color:var(--sec);white-space:nowrap}
+.hd{margin:0 16px -10px;font-size:13px;color:var(--sec);text-transform:uppercase;font-weight:400}
+.ft{margin:-10px 16px 0;font-size:13px;line-height:1.4;color:var(--sec)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:2px;border-radius:9px;background:var(--seg)}
+.seg button{height:34px;border:0;border-radius:7px;background:transparent;color:var(--ink);font-size:14px;font-family:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--segon);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.seg button:disabled{color:var(--sec);cursor:default}
+.sw{width:51px;height:31px;border:0;border-radius:16px;background:var(--seg);padding:2px;display:flex;cursor:pointer;flex-shrink:0;transition:background .2s}
+.sw span{width:27px;height:27px;border-radius:14px;background:#FFF;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.sw[aria-checked=true]{background:#34C759}
+.sw[aria-checked=true] span{transform:translateX(20px)}
+select,.in{font-size:17px;font-family:inherit;color:var(--sec);background:transparent;border:0;text-align:right;text-align-last:right;padding:0;max-width:62%;-webkit-appearance:none;appearance:none}
+select{color:var(--tint);cursor:pointer}
+.in{width:90px;color:var(--ink)}
+.in.wide{width:60%}
+.in:focus{outline:2px solid var(--tint);border-radius:4px}
+.btn{height:52px;border:0;border-radius:14px;background:var(--tint);color:var(--tintfg);font-size:17px;font-weight:600;font-family:inherit;width:100%;cursor:pointer}
+.btn.big{height:96px;font-size:22px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.btn.big small{font-size:15px;font-weight:400}
+.btn.sec{background:var(--fill2);color:var(--tint)}
+.btn.del{background:none;color:var(--red);height:auto;width:auto;font-weight:400;padding:8px 0}
+.bottom{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hint{margin:0 16px;font-size:13px;color:var(--sec);text-align:center}
+.big-time{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0}
+.big-time b{font-size:76px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.big-time span{font-size:15px;color:var(--sec)}
+.chip{font-size:13px;color:var(--sec);background:var(--fill2);border-radius:14px;padding:4px 10px}
+.fig{position:relative;height:170px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--sec)}
+.leg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.step{width:94px}
+.step button{font-size:20px}
+.bands{display:flex;gap:2px;font-size:12px;margin:0 2px}
+.bands span{padding:4px 6px;border-radius:6px;background:var(--fill2);color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bands span.on{background:var(--note);color:var(--ink);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
+.note{padding:12px 14px;border-radius:10px;background:var(--note);font-size:15px;line-height:1.35}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet{width:100%;max-width:480px;background:var(--bg);border-radius:12px 12px 0 0;padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 24px);display:flex;flex-direction:column;gap:16px}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--sep);align-self:center}
+.done b{color:var(--tint)}
+.err{color:var(--red)}
+@media (prefers-reduced-motion:reduce){.sw,.sw span{transition:none}}
+</style>
+</head>
+<body>
+
+
+<div id="home" class="wrap">
+  <div class="nav"><span></span><span></span><button class="lnk icon r" id="toSettings" aria-label="Inställningar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
+  <div style="display:flex;align-items:center;gap:14px;margin-top:-10px">
+    <h1 style="flex:1">Fysikalisk äggtimer</h1>
+    <svg width="56" height="66" viewBox="0 0 120 140" aria-hidden="true"><defs><linearGradient id="eggW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EFE9E0"/></linearGradient><radialGradient id="yolkG" cx=".4" cy=".36" r=".72"><stop offset="0" id="yolkIn" stop-color="#FFC23A"/><stop offset="1" id="yolkOut" stop-color="#E8960F"/></radialGradient></defs><ellipse cx="60" cy="135" rx="34" ry="4" fill="#000" opacity=".1"/><path d="M60 5C89 5 113 48 113 85C113 115 89 133 60 133C31 133 7 115 7 85C7 48 31 5 60 5Z" fill="url(#eggW)" stroke="#000" stroke-opacity=".09" stroke-width="1.5"/><circle cx="60" cy="86" r="30" fill="url(#yolkG)"/><circle cx="60" cy="86" r="30" fill="none" stroke="#8A4A00" stroke-opacity=".18" stroke-width="1.5"/><ellipse id="yolkHi" cx="49" cy="75" rx="9" ry="5" transform="rotate(-32 49 75)" fill="#FFFFFF" opacity=".5"/></svg>
+  </div>
+  <div class="g">
+    <div class="blk">
+      <div style="display:flex;justify-content:space-between;gap:12px"><label for="tgt">Gulans mitt</label><span class="v" id="tgtVal"></span></div>
+      <div class="bands" aria-hidden="true"><span style="flex:10">Löskokt</span><span style="flex:11">Krämig</span><span style="flex:19">Hårdkokt</span></div>
+      <input type="range" id="tgt" min="45" max="85" step="0.5" aria-describedby="tgtVal">
+    </div>
+    <div class="blk"><span>Storlek</span><div class="seg" data-key="size"><button data-v="S">S</button><button data-v="M">M</button><button data-v="L">L</button><button data-v="XL">XL</button></div></div>
+    <div class="row"><span>Antal ägg</span><span style="display:flex;align-items:center;gap:12px"><span class="v" id="eggN" style="min-width:1.5em;text-align:right;color:var(--ink)"></span><span class="seg step"><button id="eggMinus" aria-label="Färre ägg">−</button><button id="eggPlus" aria-label="Fler ägg">+</button></span></span></div>
+    <div class="row"><span>Ägg från kylskåpet</span><button class="sw" role="switch" data-key="fridge" aria-label="Ägg från kylskåpet"><span></span></button></div>
+  </div>
+  <div class="g">
+    <div class="blk"><span>När vattnet kokar</span><div class="seg" data-key="mode"><button data-v="manual">Jag trycker</button><button data-v="auto" id="autoBtn">Auto</button></div></div>
+    <div class="row" id="profRow"><span>Profil</span><select id="profSel" aria-label="Profil"></select></div>
+  </div>
+  <p class="ft" id="modeFt"></p>
+  <div class="g"><button class="row lnk" id="bpRow" style="width:100%;color:var(--ink)"><span>Kokpunkt</span><span class="v" id="bpVal"></span></button></div>
+  <div class="bottom">
+    <p class="hint" id="startHint">Lägg äggen i kallt vatten, slå på plattan och tryck Starta.</p>
+    <button class="btn" id="startBtn">Starta</button>
+  </div>
+</div>
+
+<div id="run" class="wrap" hidden>
+  <div class="nav"><button class="lnk" id="cancelBtn" style="justify-self:start">Avbryt</button><span class="t" id="runTitle">Uppvärmning</span><span></span></div>
+  <div class="big-time"><span id="bigPre"></span><b id="bigTime">00:00</b><span id="bigPost"></span><span class="chip" id="runChip" hidden></span></div>
+  <div class="g" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+    <div class="leg"><span><i style="background:var(--water)"></i>Vatten</span><span><i style="background:var(--yolk)"></i>Gulans mitt</span></div>
+    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Vattnets och gulans temperatur över tid"></svg></div>
+  </div>
+  <div class="g">
+    <div class="row"><span>Vatten</span><span class="v" id="rWater"></span></div>
+    <div class="row"><span>Gulans mitt</span><span class="v" id="rYolk"></span></div>
+    <div class="row"><span>Larm</span><span class="v" id="rAlarm"></span></div>
+  </div>
+  <div class="g" id="coolBox"><div class="blk"><span>När larmet går</span><div class="seg" data-key="cool"><button data-v="leave">Bara häll av</button><button data-v="rinse">Häll av + spola kallt</button></div></div></div>
+  <div class="bottom" id="runActions"></div>
+</div>
+
+<div id="settings" class="wrap" hidden>
+  <div class="nav"><button class="lnk" id="backBtn" style="justify-self:start">‹ Äggtimer</button><span></span><span></span></div>
+  <h1 style="margin-top:-10px">Inställningar</h1>
+  <h2 class="hd">Profiler</h2>
+  <div class="g" id="profList"></div>
+  <p class="ft">En profil sparas när du trycker ”Det kokar nu”. Den innehåller spis, vattnets starttemperatur och tiden till kok.</p>
+
+  <h2 class="hd">Ägg</h2>
+  <div class="g">
+    <label class="row">Kylskåpstemperatur<span><input class="in" type="number" inputmode="decimal" data-key="fridgeT" id="i-fridgeT"> °C</span></label>
+    <label class="row">Rumstemperatur<span><input class="in" type="number" inputmode="decimal" data-key="roomT" id="i-roomT"> °C</span></label>
+    <label class="row">Egen vikt (0 = från storlek)<span><input class="in" type="number" inputmode="numeric" data-key="weight" id="i-weight" style="width:60px"> g</span></label>
+  </div>
+
+  <h2 class="hd">Vatten och spis (läget Jag trycker)</h2>
+  <div class="g">
+    <label class="row">Vattnets starttemp.<span><input class="in" type="number" inputmode="decimal" data-key="waterT" id="i-waterT"> °C</span></label>
+    <label class="row">Vattenmängd<span><input class="in" type="number" inputmode="decimal" step="0.1" data-key="waterL" id="i-waterL"> l</span></label>
+    <label class="row">Spis<select data-key="stove" id="i-stove"><option value="ind">Induktion</option><option value="ker">Keramik</option><option value="gjut">Gjutjärn</option></select></label>
+    <label class="row">Jag trycker vid<select data-key="press" id="i-press"><option value="roll">Rullande kok</option><option value="bubb">Första bubblorna</option></select></label>
+    <label class="row">Efter kokning<select data-key="after" id="i-after"><option value="full">Fullt kok</option><option value="simmer">Sänker till sjud</option><option value="off">Stänger av plattan</option></select></label>
+  </div>
+
+  <h2 class="hd">Kokpunkt</h2>
+  <div class="g">
+    <div class="blk"><div class="seg" data-key="altMode"><button data-v="gps">Min position</button><button data-v="manual">Ange höjd själv</button></div></div>
+    <label class="row">Höjd över havet<span><input class="in" type="number" inputmode="numeric" data-key="alt" id="i-alt"> m</span></label>
+    <div id="gpsRows">
+      <div class="row"><span>Höjddata</span><span class="v">Open-Meteo</span></div>
+      <label class="row">API-nyckel<input class="in wide" type="text" placeholder="Valfri" data-key="apiKey" id="i-apiKey" autocomplete="off"></label>
+      <div class="row"><span id="gpsMsg" class="v" style="white-space:normal;font-size:15px">Höjden hämtas när du trycker.</span><button class="lnk" id="gpsBtn">Hämta höjd</button></div>
+    </div>
+    <div class="row"><b>Kokpunkt</b><b id="bpSet"></b></div>
+  </div>
+  <p class="ft" id="altFt"></p>
+
+  <h2 class="hd">Efter larmet</h2>
+  <div class="g"><div class="blk"><div class="seg" data-key="cool"><button data-v="leave">Bara häll av</button><button data-v="rinse">Häll av + spola kallt</button></div></div></div>
+  <p class="ft">Gulans mitt blir varmare en stund efter att du hällt av. Appen larmar så att eftervärmen tar den precis till målet.</p>
+
+  <h2 class="hd">Fysiken bakom</h2>
+  <div class="g" style="padding:14px 16px;font-size:15px;line-height:1.45">
+    <p style="margin:0 0 10px"><b>1. Kokpunkt.</b> Lufttrycket räknas från höjden med standardatmosfären, p = 1013,25·(1 − 2,256·10⁻⁵·h)^5,256 hPa. Kokpunkten fås ur Clausius–Clapeyron med ångbildningsvärmet 40,66 kJ/mol: ca 99,9 °C på 25 m och 93,2 °C på 2000 m. Vädrets tryck används inte. Det flyttar kokpunkten mindre än 1 °C.</p>
+    <p style="margin:0 0 10px"><b>2. Uppvärmning.</b> Plattan antas ge konstant effekt efter en startfördröjning τ (induktion 15 s, keramik 90 s, gjutjärn 180 s): T(t) = T₀ + K·(t − τ(1 − e^(−t/τ))). K bestäms av mellantiden, då vattnet når kokpunkten, eller 6 °C under den om du trycker vid första bubblorna. I Auto kommer mellantiden från profilen. Andra antal ägg än i profilen skalar tiden efter fördröjningen med kvoten mellan värmekapaciteterna (vatten 4,186, ägg 3,7 J/(g·K)).</p>
+    <p style="margin:0 0 10px"><b>3. Efter kokpunkten.</b> Fullt kok håller kokpunkten. Sjud antas ligga 5 °C under. Avstängd platta håller kokpunkten under restvärmen (τ), sedan svalnar vattnet mot 21 °C med en antagen tidskonstant på 40 min (kastrull med lock). Samtidigt tar äggen värme ur vattnet enligt energibalansen.</p>
+    <p style="margin:0 0 10px"><b>4. Ägget.</b> Ägget räknas som ett homogent klot med samma volym som ägget, med densitet 1,038 g/cm³, värmeledningsförmåga 0,54 W/(m·K) och specifik värme 3,7 J/(g·K), samma som i Williams modell. Värmeledningsekvationen i sfäriska koordinater löses numeriskt (explicita finita differenser, 24 skal). Ytan har vattnets temperatur så länge ägget ligger i vattnet.</p>
+    <p style="margin:0 0 10px"><b>5. Efter larmet.</b> ”Spola kallt” ger ytan 15 °C. ”Bara häll av” ger värmeövergång till luft (h = 25 W/(m²·K), 30 °C). Gulans mitt fortsätter att bli varmare en stund, och det räknas med.</p>
+    <p style="margin:0 0 10px"><b>6. Kokgrad.</b> Stelningen räknas som en integral över tiden av en Arrhenius-faktor för temperaturen i gulans mitt, med aktiveringsenergin 470 kJ/mol för förtjockning och gelning av äggula (Vega &amp; Mercadé-Prieto 2011). Måltemperaturen definieras som den integral ett M-ägg (58 g, 5 °C) i kokande vatten får när mitten når just den temperaturen och ägget sedan spolas kallt. Larmet sätts så att ditt förlopp ger samma integral, så långsam uppvärmning och eftervärme räknas in.</p>
+    <p style="margin:0 0 10px"><b>Osäkert:</b> zongränserna 55 och 66 °C är satta efter vanliga koktider (ca 7 respektive 9 min i kokande vatten). Gulan börjar få struktur vid ca 56 °C enligt Vega &amp; Mercadé-Prieto. Sjudtemperaturen, avsvalningstiden och spisarnas fördröjning är antaganden. Verkliga ägg är ellipsoider med gula, vita och skal som har olika egenskaper.</p>
+    <p style="margin:0;font-size:13px;color:var(--sec)">Källor: <a href="https://newton.ex.ac.uk/teaching/CDHW/egg" style="color:var(--tint)">C. D. H. Williams, The science of boiling an egg (Univ. of Exeter)</a> · <a href="https://doi.org/10.1007/s11483-010-9200-1" style="color:var(--tint)">Vega &amp; Mercadé-Prieto, Culinary Biophysics: on the Nature of the 6X °C Egg, Food Biophysics 6 (2011) 152–159</a></p>
+  </div>
+  <div class="g"><button class="row lnk" id="resetBtn" style="width:100%;color:var(--red)">Återställ inställningar</button></div>
+</div>
+
+<div id="shade" class="shade" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+const DEF={target:63,size:'M',fridge:true,mode:'manual',profileId:null,fridgeT:5,roomT:20,weight:0,waterT:10,waterL:1.5,eggs:4,stove:'ind',press:'roll',after:'full',altMode:'manual',alt:25,apiKey:'',cool:'rinse'};
+const band=t=>t<55?0:t<66?1:2;
+const NAMES=['löskokt','krämig','hårdkokt'];
+const STOVE={ind:'Induktion',ker:'Keramik',gjut:'Gjutjärn'};
+const LAG={ind:15,ker:90,gjut:180};
+const RATE={ind:16,ker:11,gjut:9};
+const WEIGHT={S:50,M:58,L:68,XL:76};
+// Äggets termiska egenskaper enligt C. D. H. Williams (Univ. of Exeter), "The science of boiling an egg":
+// densitet 1,038 g/cm³, värmeledningsförmåga 5,4e-3 W/(cm·K), specifik värme 3,7 J/(g·K).
+const RHO=1038,KEGG=0.54,CEGG=3700,ALPHA=KEGG/(RHO*CEGG),NODES=24;
+let S={...DEF},P=[],run=null,timer=null,lastDraw=0,audio=null,wake=null,beepT=null,cache={};
+const $=id=>document.getElementById(id);
+
+function load(){try{S={...DEF,...JSON.parse(localStorage.getItem('agg.s')||'{}')};P=JSON.parse(localStorage.getItem('agg.p')||'[]')}catch(e){}}
+function save(){try{localStorage.setItem('agg.s',JSON.stringify(S));localStorage.setItem('agg.p',JSON.stringify(P))}catch(e){}}
+const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const fmtShort=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const deg=(t,d=0)=>t.toFixed(d).replace('.',',')+' °C';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Kokpunkt från höjd: standardatmosfär + Clausius–Clapeyron
+function boilPoint(alt){const p=1013.25*Math.pow(1-2.25577e-5*alt,5.25588);return 1/(1/373.15-8.314*Math.log(p/1013.25)/40660)-273.15}
+// Radie (m) för ett klot med samma volym som ägget (vikt i g), som i Williams modell
+const radius=m=>Math.cbrt(3*m/1000/(4*Math.PI*RHO));
+
+// Vattnets temperatur: konstant effekt med startfördröjning (spis), ankrad i trycktiden tp
+function water(p){
+  const lag=p.lag,f=t=>t-lag*(1-Math.exp(-t/lag));
+  const K=(p.Tb-p.drop-p.T0)/f(p.tp);
+  const heat=t=>p.T0+K*f(t);
+  let tBoil=p.tp;
+  if(p.drop>0){let lo=p.tp,hi=p.tp+900;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(heat(m)<p.Tb)lo=m;else hi=m}tBoil=hi}
+  return {tBoil,Tw:t=>t<tBoil?Math.max(p.T0,heat(t)):(p.after==='simmer'&&t>tBoil+30?p.Tb-5:p.Tb)};
+}
+
+// Radiell värmeledning i ett sfäriskt ägg (explicit finita differenser). A = larmtid (s).
+// Returnerar gulans högsta temperatur och D = tids-temperaturintegralen i gulans mitt
+// (Arrhenius, ekvivalenta sekunder vid måltemperaturen). Aktiveringsenergi ca 470 kJ/mol för
+// förtjockning/gelning av äggula: Vega & Mercadé-Prieto, Food Biophysics 6 (2011) 152–159.
+const EA=4.7e5,RG=8.314;
+// Avstängd platta: vattnet håller kokpunkten så länge plattan har restvärme (≈ spisens fördröjning),
+// sedan Newton-avsvalning mot rummet (antagen tidskonstant TAU_OFF, kastrull med lock) samtidigt som
+// äggen tar värme ur vattnet (energibalans: vattnets och äggens värmekapacitet).
+const TAU_OFF=2400,T_ROOM=21;
+function simulate(p,A,series){
+  const R=radius(p.m),dr=R/(NODES-1),dt=0.15*dr*dr/ALPHA,w=water(p),iTref=1/(p.target+273.15);
+  let T=new Array(NODES).fill(p.egg0),N=new Array(NODES),t=0,peak=-1,peakT=0,out=[],nextS=0,down=0,D=0;
+  const end=A+1200,c=ALPHA*dt/(dr*dr);
+  const off=p.after==='off',tOff=w.tBoil+p.lag,wsum=(NODES-1)*NODES*(2*NODES-1)/6;
+  const mean=()=>{let a=0;for(let i=1;i<NODES;i++)a+=i*i*T[i];return a/wsum};
+  const kEgg=(p.n||1)*p.m*3.7/((p.L||1.5)*4186);
+  let tw=p.Tb,lastMean=null;
+  while(t<=end){
+    let ts,wt=null;
+    if(t<A){
+      if(off&&t>=tOff){const mN=mean();if(lastMean!=null)tw+=-(tw-T_ROOM)/TAU_OFF*dt-kEgg*(mN-lastMean);lastMean=mN;wt=tw}
+      else wt=w.Tw(t);
+      ts=wt}
+    else if(p.cool==='rinse'){ts=15}
+    else{const h=25,ta=30;ts=(KEGG/dr*T[NODES-2]+h*ta)/(KEGG/dr+h)}
+    T[NODES-1]=ts;
+    if(series&&t>=nextS){out.push({t,w:wt,c:T[0]});nextS+=5}
+    D+=Math.exp(-EA/RG*(1/(T[0]+273.15)-iTref))*dt;
+    if(t>=A){if(T[0]>peak){peak=T[0];peakT=t;down=0}else if((down+=dt)>30&&T[0]<p.target-15)break}
+    N[0]=T[0]+6*c*(T[1]-T[0]);
+    for(let i=1;i<NODES-1;i++)N[i]=T[i]+c*((T[i+1]-2*T[i]+T[i-1])+(T[i+1]-T[i-1])/i);
+    N[NODES-1]=ts;const x=T;T=N;N=x;t+=dt;
+  }
+  if(peak<0)peak=T[0];
+  return {peak,peakT,D,series:out,tBoil:w.tBoil};
+}
+// Referens: M-ägg från kylskåpet i kokande vatten (100 °C), spolas kallt, gulans mitt når exakt måltemperaturen.
+// Dess tids-temperaturintegral D blir målet för alla andra förlopp.
+const refCache={};
+function refD(target){
+  if(refCache[target])return refCache[target];
+  const p={m:58,egg0:5,Tb:100,T0:100,lag:1,drop:0,after:'full',cool:'rinse',target,tp:1};
+  let lo=0,hi=3600;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(simulate(p,m).peak>=target)hi=m;else lo=m}
+  return refCache[target]=simulate(p,hi).D;
+}
+function findAlarm(p){
+  const key=JSON.stringify(p);if(cache.key===key)return cache.A;
+  const goal=refD(p.target),tb=water(p).tBoil;let lo=0,hi=tb+3600;
+  const unreach=simulate(p,hi).D<goal;
+  if(!unreach)for(let i=0;i<22;i++){const m=(lo+hi)/2;if(simulate(p,m).D>=goal)hi=m;else lo=m}
+  cache={key,A:hi,unreach};return hi;
+}
+function eggMass(){return S.weight>0?S.weight:WEIGHT[S.size]}
+function curProfile(){return P.find(x=>x.id===S.profileId)||null}
+// Värmekapacitet för vatten + ägg (J/K). Vatten 4,186 J/(g·K), ägg 3,7 J/(g·K) (Williams).
+const heatCap=(liters,n,m)=>liters*4186+n*m*3.7;
+// Fler ägg i kastrullen gör uppvärmningen långsammare: delen efter spisens startfördröjning skalas
+// med kvoten mellan värmekapaciteterna. Används bara i Auto, där tiden kommer från en profil.
+function eggRatio(pr){const L=+pr.waterL||1.5,n0=pr.eggs??S.eggs,m0=pr.m??eggMass();return heatCap(L,S.eggs,eggMass())/heatCap(L,n0,m0)}
+function profileTp(pr){const lag=LAG[pr.stove];return lag+(pr.boilTime-lag)*eggRatio(pr)}
+function baseParams(){
+  const auto=S.mode==='auto'&&curProfile(),pr=auto?curProfile():{stove:S.stove,waterT:S.waterT,press:S.press,waterL:S.waterL};
+  const Tb=boilPoint(+S.alt||0),drop=pr.press==='bubb'?6:0,T0=+pr.waterT;
+  const est=LAG[pr.stove]+(Tb-drop-T0)/(RATE[pr.stove]/60)*heatCap(+S.waterL||1.5,S.eggs,eggMass())/heatCap(1.5,4,58);
+  return {m:eggMass(),egg0:S.fridge?+S.fridgeT:+S.roomT,Tb,T0,lag:LAG[pr.stove],drop,after:S.after,n:S.eggs,L:+pr.waterL||+S.waterL||1.5,cool:S.cool,target:+S.target,
+    tp:auto?profileTp(pr):est};
+}
+
+// ---------- Hem ----------
+function renderSeg(){document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S[s.dataset.key]===b.dataset.v))))}
+function renderHome(){
+  if(!P.length&&S.mode==='auto')S.mode='manual';
+  if(S.mode==='auto'&&!curProfile())S.profileId=P[0].id;
+  renderSeg();
+  $('autoBtn').disabled=!P.length;
+  const sw=document.querySelector('.sw[data-key=fridge]');sw.setAttribute('aria-checked',String(!!S.fridge));
+  const b=band(+S.target),col=[['#F2A60C','#FFD04A',.6],['#E8960F','#FFC23A',.45],['#E3B24A','#F8DA80',.15]][b];
+  $('tgt').value=S.target;$('tgtVal').textContent=deg(+S.target,1)+' · '+NAMES[b];
+  document.querySelectorAll('.bands span').forEach((s,i)=>s.classList.toggle('on',i===b));
+  $('yolkOut').setAttribute('stop-color',col[0]);$('yolkIn').setAttribute('stop-color',col[1]);$('yolkHi').setAttribute('opacity',col[2]);
+  $('profRow').hidden=S.mode!=='auto';
+  $('profSel').innerHTML=P.map(x=>`<option value="${esc(x.id)}"${x.id===S.profileId?' selected':''}>${esc(x.name)}</option>`).join('');
+  const pr=curProfile();
+  const p=baseParams(),A=findAlarm(p);
+  $('eggN').textContent=S.eggs;$('eggMinus').disabled=S.eggs<=1;$('eggPlus').disabled=S.eggs>=24;
+  const diff=pr&&pr.eggs!=null&&pr.eggs!==S.eggs;
+  $('modeFt').textContent=S.mode==='auto'&&pr?`${STOVE[pr.stove]} · vatten ${deg(+pr.waterT)} · kokar efter ${fmtShort(diff?profileTp(pr):pr.boilTime)}${diff?` (sparad med ${pr.eggs} ägg, ${fmtShort(pr.boilTime)}; justerad för ${S.eggs} ägg)`:''}. Klart om ca ${Math.round(A/60)} min.`
+    :P.length?`Du trycker när det kokar. Uppskattat klart om ca ${Math.round(A/60)} min.`:'Du trycker när det kokar. Auto blir tillgängligt när du har sparat en profil.';
+  if(cache.unreach)$('modeFt').textContent=`Med avstängd platta svalnar vattnet innan gulan når ${deg(+S.target,1)}. Sänk måltemperaturen eller välj fullt kok eller sjud under Inställningar → Efter kokning.`;
+  else if(S.after==='off')$('modeFt').textContent+=' Plattan stängs av när det kokar.';
+  $('bpVal').textContent=deg(boilPoint(+S.alt||0),1)+' · '+Math.round(S.alt)+' m';
+}
+
+// ---------- Körning ----------
+async function keepAwake(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){wake=null}}
+function unlockAudio(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){audio=null}}
+function beep(){if(!audio)return;const t=audio.currentTime;[0,.25,.5].forEach(d=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.4,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.connect(g).connect(audio.destination);o.start(t+d);o.stop(t+d+.2)});try{navigator.vibrate?.([200,100,200])}catch(e){}}
+function start(){
+  unlockAudio();keepAwake();save();
+  const auto=S.mode==='auto'&&!!curProfile();
+  run={t0:Date.now(),auto,phase:'heat',pressed:false,extra:0,p:baseParams(),profile:auto?curProfile():null};
+  show('run');tick();timer=setInterval(tick,250);
+}
+function stopRun(){clearInterval(timer);timer=null;clearInterval(beepT);beepT=null;run=null;try{wake?.release()}catch(e){}wake=null;closeSheet();show('home')}
+const now=()=>(Date.now()-run.t0)/1000;
+function press(){
+  const t=now();run.pressed=true;
+  const old=run.p.tp;run.p={...run.p,tp:t};run.phase='boil';
+  if(run.auto)sheetUpdate(old,t);else sheetSave(t);
+  tick(true);
+}
+function tick(force){
+  if(!run)return;const t=now();
+  if(!run.pressed&&!run.auto&&run.p.tp<t+20)run.p={...run.p,tp:t+20};
+  run.p={...run.p,cool:S.cool};
+  const A=findAlarm(run.p)+run.extra;run.A=A;
+  if(run.phase==='heat'&&run.auto&&t>=run.p.tp)run.phase='boil';
+  if(run.phase!=='done'&&t>=A){run.phase='done';beep();beepT=setInterval(beep,2500);renderActions()}
+  renderRun(t,A,force);
+}
+let actionsKey='';
+function renderActions(){
+  const k=run.phase+(run.auto?'a':'m')+run.pressed;if(k===actionsKey)return;actionsKey=k;
+  const el=$('runActions');
+  if(run.phase==='done')el.innerHTML=`<p class="hint">${S.cool==='rinse'?'Häll av och spola äggen i kallt vatten.':'Häll av vattnet och låt äggen ligga kvar i kastrullen.'}</p><button class="btn" id="aOk">Stäng larmet</button>`;
+  else if(run.phase==='heat'&&!run.auto)el.innerHTML=`<button class="btn big" id="aPress">Det kokar nu<small>${S.press==='bubb'?'Tryck vid första bubblorna':'Tryck vid rullande kok'}</small></button>`;
+  else if(run.phase==='heat'&&run.auto)el.innerHTML=`<p class="hint">Kokar det tidigare? Tryck, så rättas tiden.</p><button class="btn sec" id="aPress">Det kokar redan</button>`;
+  else el.innerHTML=`<div class="two"><button class="btn sec" id="aPlus">+30 s</button><button class="btn" id="aNow">Klar nu</button></div>`;
+  $('aOk')&&($('aOk').onclick=stopRun);$('aPress')&&($('aPress').onclick=press);
+  $('aPlus')&&($('aPlus').onclick=()=>{run.extra+=30;tick(true)});
+  $('aNow')&&($('aNow').onclick=()=>{run.extra-=run.A-now();tick(true)});
+}
+function renderRun(t,A,force){
+  renderActions();
+  const ph=run.phase;
+  $('runTitle').textContent=ph==='heat'?'Uppvärmning':ph==='boil'?'Kokar':'Klart';
+  $('coolBox').hidden=ph==='done';
+  $('runChip').hidden=!run.auto;if(run.auto)$('runChip').textContent='Auto · '+run.profile.name;
+  if(ph==='heat'&&!run.auto){$('bigPre').textContent='';$('bigTime').textContent=fmt(t);$('bigPost').textContent='sedan start'}
+  else if(ph==='heat'){$('bigPre').textContent='Kokar om ungefär';$('bigTime').textContent=fmt(run.p.tp-t);$('bigPost').textContent=''}
+  else if(ph==='boil'){$('bigPre').textContent='';$('bigTime').textContent=fmt(A-t);$('bigPost').textContent='kvar till '+NAMES[band(run.p.target)]+' ('+deg(run.p.target,1)+')'}
+  else{$('bigPre').textContent='';$('bigTime').textContent='Klart!';$('bigPost').textContent='Larmet gick för '+fmtShort(t-A)+' sedan'}
+  if(!force&&Date.now()-lastDraw<1000)return;lastDraw=Date.now();
+  const sim=simulate(run.p,A,true),s=sim.series;
+  const at=x=>{let i=s.findIndex(q=>q.t>=x);if(i<0)i=s.length-1;return s[i]};
+  const cur=at(t);
+  $('rWater').textContent=cur.w==null?(S.cool==='rinse'?'kallt vatten':'avhällt'):(run.pressed||ph!=='heat'?'':'~ ')+deg(cur.w);
+  $('rYolk').textContent=deg(cur.c)+' → '+deg(run.p.target)+(ph==='done'?'':' (max '+deg(sim.peak)+')');
+  const clock=new Date(run.t0+A*1000);
+  $('rAlarm').textContent=cache.unreach?'nås inte, slå på plattan igen':clock.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})+' · efter '+fmtShort(A);
+  drawChart(s,t,A,run.p);
+}
+function drawChart(s,t,A,p){
+  const svg=$('chart'),W=svg.clientWidth||320,H=svg.clientHeight||170,L=30,Rm=8,Tp=8,B=18;
+  const tmax=Math.max(s[s.length-1].t,t+10),x=v=>L+(W-L-Rm)*v/tmax,y=v=>Tp+(H-Tp-B)*(1-v/105);
+  const path=(k,from,to)=>s.filter(q=>q[k]!=null&&q.t>=from&&q.t<=to).map((q,i)=>(i?'L':'M')+x(q.t).toFixed(1)+' '+y(q[k]).toFixed(1)).join('');
+  const grid=[0,50,100].map(v=>`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--sep)" stroke-width=".5"/><text x="${L-4}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--sec)">${v}°</text>`).join('');
+  const mins=[];for(let m=0;m*60<=tmax;m+=tmax>900?4:2)mins.push(`<text x="${x(m*60)}" y="${H-4}" text-anchor="middle" font-size="11" fill="var(--sec)">${m}</text>`);
+  svg.innerHTML=grid+mins.join('')+
+   `<line x1="${L}" x2="${W-Rm}" y1="${y(p.target)}" y2="${y(p.target)}" stroke="var(--yolk)" stroke-dasharray="2 4"/><text x="${W-Rm}" y="${y(p.target)-5}" text-anchor="end" font-size="11" fill="var(--yolk)">mål ${p.target}°</text>`+
+   `<line x1="${x(A)}" x2="${x(A)}" y1="${Tp}" y2="${H-B}" stroke="var(--tint)" stroke-width="1" stroke-dasharray="3 3"/>`+
+   `<path d="${path('w',0,t)}" fill="none" stroke="var(--water)" stroke-width="3" stroke-linecap="round"/><path d="${path('w',t,1e9)}" fill="none" stroke="var(--water)" stroke-width="2" stroke-dasharray="5 5" opacity=".8"/>`+
+   `<path d="${path('c',0,t)}" fill="none" stroke="var(--yolk)" stroke-width="3" stroke-linecap="round"/><path d="${path('c',t,1e9)}" fill="none" stroke="var(--yolk)" stroke-width="2" stroke-dasharray="5 5" opacity=".8"/>`+
+   `<line x1="${x(t)}" x2="${x(t)}" y1="${Tp}" y2="${H-B}" stroke="var(--ink)" stroke-width="1"/>`;
+}
+
+// ---------- Blad ----------
+function openSheet(html){$('sheet').innerHTML='<div class="grab"></div>'+html;$('shade').hidden=false}
+function closeSheet(){$('shade').hidden=true;$('sheet').innerHTML=''}
+function sheetSave(tp){
+  const n=P.length?'Profil '+(P.length+1):'Hemma';
+  openSheet(`<div class="nav"><button class="lnk" id="sNo" style="justify-self:start">Inte nu</button><span class="t">Spara som profil?</span><button class="lnk r" id="sYes" style="font-weight:600">Spara</button></div>
+  <div class="big-time"><b style="font-size:44px">${fmtShort(tp)}</b><span>från start till kok</span></div>
+  <div class="g"><label class="row">Namn<input class="in wide" id="sName" type="text" value="${esc(n)}"></label>
+  <div class="row"><span>Spis</span><span class="v">${STOVE[S.stove]}</span></div>
+  <div class="row"><span>Vattnets starttemp.</span><span class="v">${deg(+S.waterT)}</span></div>
+  <label class="row">Vattenmängd<span><input class="in" id="sL" type="number" inputmode="decimal" step="0.1" value="${+S.waterL||1.5}"> l</span></label>
+  <div class="row"><span>Antal ägg</span><span class="v">${S.eggs}</span></div>
+  <div class="row"><span>Tryckt vid</span><span class="v">${S.press==='bubb'?'Första bubblorna':'Rullande kok'}</span></div></div>
+  <p class="ft" style="margin-top:-8px">Nästa gång kan du välja Auto och den här profilen. Använd samma kastrull och samma mängd vatten. Kokar du fler eller färre ägg justeras tiden.</p>`);
+  $('sNo').onclick=closeSheet;
+  $('sYes').onclick=()=>{const id='p'+Date.now();const L=parseFloat($('sL').value)||1.5;S.waterL=L;P.push({id,name:($('sName').value||n).trim(),stove:S.stove,waterT:+S.waterT,waterL:L,eggs:S.eggs,m:eggMass(),press:S.press,boilTime:Math.round(tp)});S.profileId=id;save();closeSheet()};
+}
+function sheetUpdate(old,t){
+  if(Math.abs(old-t)<5)return;
+  const pr=run.profile;
+  openSheet(`<div class="nav"><span></span><span class="t">Uppdatera profilen?</span><span></span></div>
+  <p style="margin:0 4px">Det kokade efter <b>${fmtShort(t)}</b> i stället för ${fmtShort(old)}. Ska profilen ”${esc(pr.name)}” använda den nya tiden?</p>
+  <div class="two"><button class="btn sec" id="sNo">Behåll ${fmtShort(old)}</button><button class="btn" id="sYes">Uppdatera</button></div>`);
+  $('sNo').onclick=closeSheet;
+  $('sYes').onclick=()=>{const x=P.find(q=>q.id===pr.id);if(x){const lag=LAG[x.stove];x.boilTime=Math.round(lag+(t-lag)/eggRatio(x));save()}closeSheet()};
+}
+
+// ---------- Inställningar ----------
+function renderSettings(){
+  renderSeg();
+  document.querySelectorAll('#settings [data-key]').forEach(el=>{if(el.tagName==='INPUT'||el.tagName==='SELECT')if(document.activeElement!==el)el.value=S[el.dataset.key]});
+  $('gpsRows').hidden=S.altMode!=='gps';
+  $('i-alt').readOnly=S.altMode==='gps';
+  $('bpSet').textContent=deg(boilPoint(+S.alt||0),1);
+  $('altFt').textContent=S.altMode==='gps'?'Telefonens position används bara för att slå upp markhöjden. Lufttrycket räknas från höjden (standardatmosfär), vädret används inte.':'Ingen position delas. Lufttrycket räknas från höjden (standardatmosfär). På 2000 m kokar vattnet vid ca 93 °C.';
+  $('profList').innerHTML=P.length?P.map(x=>`<div class="blk"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><input class="in wide" style="text-align:left;text-align-last:left;width:auto;flex:1" data-pid="${esc(x.id)}" value="${esc(x.name)}" aria-label="Profilens namn"><button class="btn del" data-del="${esc(x.id)}">Ta bort</button></div><span style="font-size:13px;color:var(--sec)">${STOVE[x.stove]} · vatten ${deg(+x.waterT)} · ${x.press==='bubb'?'första bubblor':'rullande kok'} ${x.eggs!=null?' · '+x.eggs+' ägg · '+String(x.waterL).replace('.',',')+' l':''} · kokar efter ${fmtShort(x.boilTime)}</span></div>`).join(''):'<div class="row"><span class="v">Inga profiler än</span></div>';
+}
+async function fetchAlt(){
+  const msg=$('gpsMsg');msg.classList.remove('err');msg.textContent='Hämtar position…';
+  try{
+    const pos=await new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,no,{timeout:15000,maximumAge:600000}):no(new Error('Ingen platstjänst')));
+    msg.textContent='Slår upp höjden…';
+    const {latitude:la,longitude:lo}=pos.coords,k=S.apiKey.trim();
+    const url=(k?'https://customer-api.open-meteo.com':'https://api.open-meteo.com')+`/v1/elevation?latitude=${la.toFixed(4)}&longitude=${lo.toFixed(4)}`+(k?'&apikey='+encodeURIComponent(k):'');
+    const r=await fetch(url);if(!r.ok)throw new Error('Tjänsten svarade '+r.status);
+    const j=await r.json(),e=j.elevation&&j.elevation[0];if(typeof e!=='number')throw new Error('Ingen höjd i svaret');
+    S.alt=Math.round(e);save();renderSettings();msg.textContent='Höjd hämtad: '+S.alt+' m';
+  }catch(e){msg.classList.add('err');msg.textContent='Gick inte: '+(e.message||'okänt fel')+'. Ange höjden själv.'}
+}
+
+// ---------- Navigering och händelser ----------
+function show(v){['home','run','settings'].forEach(x=>$(x).hidden=x!==v);if(v==='home')renderHome();if(v==='settings')renderSettings();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.seg[data-key] button');
+  if(b&&!b.disabled){S[b.closest('.seg').dataset.key]=b.dataset.v;save();if(run){cache={};tick(true)}renderSeg();if(!$('home').hidden)renderHome();if(!$('settings').hidden)renderSettings();return}
+  const sw=e.target.closest('.sw');if(sw){S[sw.dataset.key]=!S[sw.dataset.key];save();renderHome();return}
+  const d=e.target.closest('[data-del]');if(d){P=P.filter(x=>x.id!==d.dataset.del);if(S.profileId===d.dataset.del)S.profileId=null;save();renderSettings()}
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.pid){const x=P.find(q=>q.id===el.dataset.pid);if(x){x.name=el.value.trim()||x.name;save()}return}
+  if(el.dataset.key){S[el.dataset.key]=el.type==='number'?(parseFloat(el.value)||0):el.value;save();renderSettings()}
+});
+$('eggMinus').onclick=()=>{S.eggs=Math.max(1,S.eggs-1);save();renderHome()};
+$('eggPlus').onclick=()=>{S.eggs=Math.min(24,S.eggs+1);save();renderHome()};
+$('tgt').oninput=e=>{S.target=+e.target.value;save();renderHome()};
+$('profSel').onchange=e=>{S.profileId=e.target.value;save();renderHome()};
+$('toSettings').onclick=()=>show('settings');$('bpRow').onclick=()=>show('settings');
+$('backBtn').onclick=()=>show('home');$('startBtn').onclick=start;$('cancelBtn').onclick=stopRun;
+$('gpsBtn').onclick=fetchAlt;
+$('resetBtn').onclick=()=>{S={...DEF};save();renderSettings()};
+$('shade').onclick=e=>{if(e.target===$('shade'))closeSheet()};
+new ResizeObserver(()=>{if(run)tick(true)}).observe($('fig'));
+load();show('home');
+}
+</script>
+
+</body>
+</html>
