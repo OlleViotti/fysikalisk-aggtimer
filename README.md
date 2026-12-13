@@ -8,6 +8,8 @@ På iPhone: öppna länken i Safari → Dela → *Lägg till på hemskärmen*.
 
 ## Så används den
 
+Första gången visar appen en kort guide med en ruta i taget som förklarar ägget, grafen, kokgraden, uppvärmningen, storlek och antal samt …-knappen. Den kan hoppas över och visas igen från inställningarna.
+
 Appen har en enda skärm. Längst ner finns alltid kokgrad, uppvärmning, storlek och antal ägg. Ovanför visar grafen och äggets tvärsnitt förloppet, med timern i ägget. Ägget är också knappen: texten i gulan visar vad ett tryck gör (*Start*, *Det kokar*, *Stopp*, *Stäng*). Före start är grafen en prognos och ägget visas som det blir.
 
 1. Välj **kokgrad** med reglaget (zonerna löskokt, krämig och hårdkokt ligger i reglaget; tryck på i-knappen för en förklaring), uppvärmning, storlek och antal ägg. Medan du drar visar ägget målbilden.

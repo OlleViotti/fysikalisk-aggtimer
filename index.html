@@ -179,7 +179,18 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
 .chart{position:relative}
 .more-btn{position:absolute;top:2px;right:2px;z-index:2;width:44px;height:44px;border:0;background:none;color:var(--tint);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 #main .leg{padding-right:40px}
-@media (prefers-reduced-motion:reduce){.sw,.sw span,.panel,.backdrop{transition:none}.more svg{animation:none}}
+.tour{position:fixed;inset:0;z-index:8;touch-action:none}
+.tspot{position:absolute;border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);transition:all .3s ease;pointer-events:none}
+.tbal{position:absolute;background:var(--cell);color:var(--ink);border-radius:14px;padding:14px 16px 10px;box-shadow:0 8px 30px rgba(0,0,0,.3);transition:top .3s ease}
+.tbal .tt{display:block;font-size:17px;margin-bottom:4px}
+.tbal .tx{margin:0 0 8px;font-size:15px;line-height:1.4;color:var(--sec)}
+.tbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tbar .lnk{min-height:40px;font-size:15px;color:var(--sec)}
+.tbar .tn{font-size:13px;color:var(--sec)}
+.tbar .btn{width:auto;height:36px;padding:0 18px;font-size:15px;border-radius:18px}
+.tarrow{position:absolute;width:14px;height:14px;background:var(--cell);transform:rotate(45deg)}
+.tarrow.up{top:-7px}.tarrow.down{bottom:-7px}
+@media (prefers-reduced-motion:reduce){.tspot,.tbal{transition:none}.sw,.sw span,.panel,.backdrop{transition:none}.more svg{animation:none}}
 </style>
 </head>
 <body>
@@ -199,7 +210,7 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
     <div class="khead"><span class="klab"><label for="tgt">Kokgrad</label><button class="lnk" id="kokInfo" aria-label="Vad är kokgrad?" ><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.3"/></svg></button></span><span id="tgtVal"></span></div>
     <div class="kslide"><div class="bands" aria-hidden="true"><span style="flex:10"></span><span style="flex:11"></span><span style="flex:19"></span></div><input type="range" id="tgt" min="45" max="85" step="0.5" aria-describedby="tgtVal"></div>
     <div class="pills">
-      <label class="pill wide"><span id="heatTxt"></span><svg class="pchev" width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg><select id="heatSel" aria-label="Uppvärmning"></select></label>
+      <label class="pill wide" id="heatPill"><span id="heatTxt"></span><svg class="pchev" width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg><select id="heatSel" aria-label="Uppvärmning"></select></label>
       <label class="pill"><span id="sizeTxt"></span><svg class="pchev" width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg><select id="sizeSel" aria-label="Storlek"><option value="S">Storlek S (50 g)</option><option value="M">Storlek M (58 g)</option><option value="L">Storlek L (68 g)</option><option value="XL">Storlek XL (76 g)</option></select></label>
       <label class="pill"><span id="eggN"></span><svg class="pchev" width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg><select id="eggSel" aria-label="Antal ägg"><option value="1">1 ägg</option><option value="2">2 ägg</option><option value="3">3 ägg</option><option value="4">4 ägg</option><option value="5">5 ägg</option><option value="6">6 ägg</option><option value="7">7 ägg</option><option value="8">8 ägg</option><option value="9">9 ägg</option><option value="10">10 ägg</option><option value="11">11 ägg</option><option value="12">12 ägg</option><option value="13">13 ägg</option><option value="14">14 ägg</option><option value="15">15 ägg</option><option value="16">16 ägg</option><option value="17">17 ägg</option><option value="18">18 ägg</option><option value="19">19 ägg</option><option value="20">20 ägg</option><option value="21">21 ägg</option><option value="22">22 ägg</option><option value="23">23 ägg</option><option value="24">24 ägg</option></select></label>
     </div>
@@ -259,6 +270,7 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
     <p style="margin:0 0 10px"><b>Osäkert:</b> zongränserna 55 och 66 är satta efter vanliga koktider (ca 7 respektive 9 min i kokande vatten). Gulan börjar få struktur vid ca 56 °C enligt Vega &amp; Mercadé-Prieto. Sjud antas ligga 5 °C under kokpunkten. Sjud definieras ofta som strax under kokpunkten, men ingen källa ger ett exakt värde. Avsvalningstiden och spisarnas fördröjning är antaganden. Verkliga ägg är ellipsoider med gula, vita och skal som har olika egenskaper.</p>
     <p style="margin:0;font-size:13px;color:var(--sec)">Källor: <a href="https://newton.ex.ac.uk/teaching/CDHW/egg" style="color:var(--tint)">C. D. H. Williams, The science of boiling an egg (Univ. of Exeter)</a> · <a href="https://doi.org/10.1038/s44172-024-00334-w" style="color:var(--tint)">Di Lorenzo m.fl., Periodic cooking of eggs, Communications Engineering 4, 5 (2025)</a> · <a href="https://doi.org/10.1007/s11483-010-9200-1" style="color:var(--tint)">Vega &amp; Mercadé-Prieto, Culinary Biophysics: on the Nature of the 6X °C Egg, Food Biophysics 6 (2011) 152–159</a></p>
   </div>
+  <div class="g"><button class="row lnk" id="tourBtn" style="width:100%">Visa guiden igen</button></div>
   <div class="g"><button class="row lnk" id="resetBtn" style="width:100%;color:var(--red)">Återställ inställningar</button></div>
   </div>
 </div>
@@ -736,7 +748,7 @@ $('moreBtn').onclick=()=>openPanel('setPanel');
 $('eggBox').addEventListener('click',()=>{eggFn&&eggFn()});
 $('eggBox').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&eggFn){e.preventDefault();eggFn()}});
 {let y0=null,x0=0,dy=0,mode=null,panel=null;
- const skip=el=>el.closest('input[type=range],select,input[type=text],input[type=number],.sheet,#fig');
+ const skip=el=>el.closest('input[type=range],select,input[type=text],input[type=number],.sheet,#fig,.tour');
  document.addEventListener('pointerdown',e=>{if(!$('shade').hidden||skip(e.target)){y0=null;return}
    y0=e.clientY;x0=e.clientX;dy=0;
    if(openP){const inPanel=e.target.closest('.panel');const body=openP.querySelector('.pbody');
@@ -757,10 +769,41 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
 $('kokInfo').onclick=()=>openPanel('infoPanel');
 
 $('gpsBtn').onclick=fetchAlt;
+// ---------- Guide första gången ----------
+// En ruta i taget pekar på ett element. ”Hoppa över” avslutar. Kan visas igen från inställningarna.
+const TOUR=[
+ ['#eggBox','Ägget är knappen','Tryck på ägget för att starta. Tryck igen när vattnet kokar. Under kokningen stoppar du med två tryck. Tiden står i ägget.'],
+ ['#eggBox','Tvärsnittet','Ägget visar hur långt vitan och gulan har stelnat. Före start visas ägget som det blir, under kokningen som det är just nu.'],
+ ['.chart','Grafen','Vattnets, vitans och gulans temperatur och stelningsgrad. Heldraget har hänt, streckat är prognos. Den lodräta linjen är larmet. Tryck i grafen för att läsa av värden.'],
+ ['.khead,.kslide','Kokgrad','Dra för att välja hur kokt gulan ska bli. Medan du drar visar ägget resultatet. Tryck på i:et för en förklaring.'],
+ ['#heatPill','Uppvärmning','Manuellt: du trycker på ägget när det kokar. Har du sparat en profil vet appen hur lång tid det tar, och du behöver inte trycka.'],
+ ['#sizeSel,#eggSel','Storlek och antal','Äggens storlek och hur många de är. Går att ändra även när timern är igång.'],
+ ['#moreBtn','Fler inställningar','Här ställer du in vad som händer efter larmet, äggens och vattnets starttemperatur, spis, höjd över havet och profiler. Längst ner finns fysiken bakom. Du kan också svepa uppåt.']];
+let tourI=-1;
+function startTour(){if(run)return;closePanel();tourI=0;let o=$('tour');if(!o){o=document.createElement('div');o.id='tour';o.className='tour';
+  o.innerHTML='<div class="tspot"></div><div class="tbal" role="dialog" aria-live="polite"><div class="tarrow"></div><b class="tt"></b><p class="tx"></p><div class="tbar"><button class="lnk tskip">Hoppa över</button><span class="tn"></span><button class="btn tnext">Nästa</button></div></div>';
+  document.body.appendChild(o);o.querySelector('.tskip').onclick=endTour;o.querySelector('.tnext').onclick=()=>{tourI++;tourI>=TOUR.length?endTour():showTour()};
+  o.addEventListener('pointerdown',e=>e.stopPropagation())}
+  o.hidden=false;showTour()}
+function endTour(){tourI=-1;$('tour').hidden=true;S.toured=1;save()}
+function showTour(){
+  const [sel,title,txt]=TOUR[tourI],o=$('tour'),els=sel.split(',').map(q=>{const e=document.querySelector(q);return e&&e.closest('.pill')||e}).filter(Boolean);
+  let r=els.reduce((a,e)=>{const b=e.getBoundingClientRect();return a?{l:Math.min(a.l,b.left),t:Math.min(a.t,b.top),r:Math.max(a.r,b.right),b:Math.max(a.b,b.bottom)}:{l:b.left,t:b.top,r:b.right,b:b.bottom}},null);
+  const pad=6,sp=o.querySelector('.tspot');Object.assign(sp.style,{left:r.l-pad+'px',top:r.t-pad+'px',width:r.r-r.l+2*pad+'px',height:r.b-r.t+2*pad+'px'});
+  o.querySelector('.tt').textContent=title;o.querySelector('.tx').textContent=txt;o.querySelector('.tn').textContent=(tourI+1)+' av '+TOUR.length;
+  o.querySelector('.tnext').textContent=tourI===TOUR.length-1?'Klar':'Nästa';
+  const bal=o.querySelector('.tbal'),ar=o.querySelector('.tarrow'),H=innerHeight,W=innerWidth,bw=Math.min(340,W-32);
+  bal.style.width=bw+'px';bal.style.left=Math.round((W-bw)/2)+'px';const bh=bal.offsetHeight;
+  const below=(H-r.b)>(r.t);const top=below?Math.min(r.b+pad+14,H-bh-12):Math.max(12,r.t-pad-14-bh);
+  bal.style.top=top+'px';ar.className='tarrow '+(below?'up':'down');
+  ar.style.left=Math.max(16,Math.min(bw-30,(r.l+r.r)/2-(W-bw)/2-7))+'px';
+}
+addEventListener('resize',()=>{if(tourI>=0)showTour()});
+$('tourBtn').onclick=()=>{closePanel();setTimeout(startTour,380)};
 $('resetBtn').onclick=()=>{S={...DEF,seeded:1,started:S.started};save();renderSettings();cache={};render()};
 $('shade').onclick=e=>{if(e.target===$('shade'))closeSheet()};
 new ResizeObserver(()=>render()).observe($('fig'));
-load();renderSettings();if(!restoreRun())renderIdle();
+load();renderSettings();if(!restoreRun()){renderIdle();if(!S.toured)setTimeout(startTour,400)}
 
 document.addEventListener('visibilitychange',()=>{if(run&&document.visibilityState==='visible'){keepAwake();tick(true)}});
 }
