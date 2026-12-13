@@ -65,7 +65,7 @@ select{color:var(--tint);cursor:pointer}
 .big-time b{font-size:76px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
 .big-time span{font-size:15px;color:var(--sec)}
 .chip{font-size:13px;color:var(--sec);background:var(--fill2);border-radius:14px;padding:4px 10px}
-.fig{position:relative;height:170px}
+.fig{position:relative;height:clamp(170px,30svh,300px)}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 .leg{display:flex;gap:16px;font-size:13px;color:var(--sec)}
 .leg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
@@ -75,6 +75,8 @@ select{color:var(--tint);cursor:pointer}
 .more{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--sec);margin:4px auto 0;min-height:44px}
 .more svg{animation:nudge 2.4s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+.now{margin:0 8px;text-align:center;font-size:17px;line-height:1.35;min-height:2.7em}
+.now b{font-weight:600}
 .bands{display:flex;gap:2px;font-size:12px;margin:0 2px}
 .bands span{padding:4px 6px;border-radius:6px;background:var(--fill2);color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bands span.on{background:var(--note);color:var(--ink);font-weight:600}
@@ -169,20 +171,29 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
 </div>
 </div>
 
-<div id="run" class="wrap" hidden>
+<div id="run" hidden>
+<div class="wrap first">
   <div class="nav"><button class="lnk" id="cancelBtn" style="justify-self:start">Avbryt</button><span class="t" id="runTitle">Uppvärmning</span><span></span></div>
   <div class="big-time"><span id="bigPre"></span><b id="bigTime">00:00</b><span id="bigPost"></span><span class="chip" id="runChip" hidden></span></div>
   <div class="g" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px">
     <div class="leg"><span><i style="background:var(--water)"></i>Vatten</span><span><i style="background:var(--yolk)"></i>Gulans mitt</span></div>
     <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Vattnets och gulans temperatur över tid"></svg></div>
   </div>
+  <p class="now" id="nowTxt" aria-live="polite"></p>
+  <div class="bottom">
+    <div id="runActions" style="display:flex;flex-direction:column;gap:10px"></div>
+    <button class="lnk more" id="runMore" aria-label="Visa detaljer"><span>Detaljer</span><svg width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l8 8 8-8"/></svg></button>
+  </div>
+</div>
+<div class="wrap" id="runDetails" style="min-height:auto">
   <div class="g">
     <div class="row"><span>Vatten</span><span class="v" id="rWater"></span></div>
     <div class="row"><span>Gulans mitt</span><span class="v" id="rYolk"></span></div>
     <div class="row"><span>Larm</span><span class="v" id="rAlarm"></span></div>
     <label class="row" id="coolRow">När larmet går<select data-key="cool" id="r-cool"><option value="leave">Häll av</option><option value="rinse">Häll av + spola kallt</option><option value="stay">Kvar i vattnet</option></select></label>
   </div>
-  <div class="bottom" id="runActions"></div>
+  <p class="ft">Valet påverkar när larmet går, eftersom eftervärmen räknas med.</p>
+</div>
 </div>
 
 <div id="shade" class="shade" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -191,6 +202,8 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
 {
 const DEF={target:63,size:'M',fridge:true,mode:'manual',profileId:null,fridgeT:5,roomT:20,weight:0,waterT:10,waterL:1.5,eggs:4,stove:'ind',press:'roll',after:'full',altMode:'manual',alt:25,apiKey:'',cool:'rinse'};
 const band=t=>t<55?0:t<66?1:2;
+// Ungefärlig beskrivning av gulan efter högsta temperatur i mitten (samma zongränser som reglaget)
+const texture=t=>t<50?'rinnande, nästan rå gula':t<55?'rinnande gula':t<59?'krämig gula, rinner lite':t<64?'krämig gula':t<66?'krämig, nästan fast gula':t<70?'fast men saftig gula':t<75?'fast gula':'helt hårdkokt';
 const NAMES=['löskokt','krämig','hårdkokt'];
 const STOVE={ind:'Induktion',ker:'Keramik',gjut:'Gjutjärn'};
 const LAG={ind:15,ker:90,gjut:180};
@@ -388,6 +401,10 @@ function renderRun(t,A,force){
   else{$('bigPre').textContent='';$('bigTime').textContent='Klart!';$('bigPost').textContent='Larmet gick för '+fmtShort(t-A)+' sedan'}
   if(!force&&Date.now()-lastDraw<1000)return;lastDraw=Date.now();
   const sim=simulate(run.p,A,true),s=sim.series;
+  // Statusrad: hur blir ägget om det tas upp just nu (med valt sätt efter larmet, eftervärme inräknad)?
+  if(ph==='done'){$('nowTxt').innerHTML=`Gulans mitt når <b>${deg(sim.peak)}</b>: ${esc(texture(sim.peak))}.`}
+  else{const pk=simulate(run.p,Math.max(t,1)).peak;
+    $('nowTxt').innerHTML=pk<40?'Tar du upp ägget nu är gulan fortfarande rå.':`Tar du upp ägget nu: <b>${esc(texture(pk))}</b> (gulans mitt ca ${deg(pk)}).`}
   const at=x=>{let i=s.findIndex(q=>q.t>=x);if(i<0)i=s.length-1;return s[i]};
   const cur=at(t);
   $('rWater').textContent=cur.w==null?(run.p.cool==='rinse'?'kallt vatten':'avhällt'):(run.pressed||ph!=='heat'?'':'~ ')+deg(cur.w);
@@ -478,6 +495,7 @@ $('eggMinus').onclick=()=>{S.eggs=Math.max(1,S.eggs-1);save();renderHome()};
 $('eggPlus').onclick=()=>{S.eggs=Math.min(24,S.eggs+1);save();renderHome()};
 $('tgt').oninput=e=>{S.target=+e.target.value;save();renderHome()};
 $('heatSel').onchange=e=>{const v=e.target.value;if(v==='manual')S.mode='manual';else{S.mode='auto';S.profileId=v}save();renderHome()};
+$('runMore').onclick=()=>$('runDetails').scrollIntoView({behavior:'smooth'});
 $('moreBtn').onclick=()=>$('settings').scrollIntoView({behavior:'smooth'});$('startBtn').onclick=start;$('cancelBtn').onclick=stopRun;
 $('gpsBtn').onclick=fetchAlt;
 $('resetBtn').onclick=()=>{S={...DEF};save();renderSettings()};
