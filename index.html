@@ -36,6 +36,9 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .screen>.hero,.screen>.chart{flex-shrink:1}
 .screen,.panel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .panel input{-webkit-user-select:text;user-select:text}
+.onb{position:fixed;inset:0;z-index:6;background:var(--bg);overflow-y:auto}
+.onbIn{max-width:480px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px;padding:calc(env(safe-area-inset-top,0px) + 24px) max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(20px,env(safe-area-inset-left,0px))}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:16px;line-height:1.4}
 .gbar{width:36px;height:5px;border-radius:3px;background:var(--sep)}
 .chart{padding:12px 14px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
 .panel{position:fixed;left:0;right:0;bottom:0;z-index:4;max-width:480px;margin:0 auto;max-height:calc(100% - env(safe-area-inset-top,0px) - 28px);background:var(--bg);border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);transform:translateY(calc(100% + 40px));transition:transform .34s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
@@ -143,6 +146,15 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
 <div class="panel" id="setPanel" role="dialog" aria-label="Inställningar" inert>
   <div class="phead"><span class="gbar" aria-hidden="true"></span><div class="prow"><h2>Inställningar</h2><button class="lnk pclose" style="font-weight:600">Klar</button></div></div>
   <div class="pbody" id="settings">
+<h2 class="hd">Larm med låst skärm</h2>
+<div class="g">
+  <div class="row"><span>Använd iPhones timer</span><button class="sw" role="switch" data-key="sc" aria-label="Använd iPhones timer"><span></span></button></div>
+  <label class="row">Genvägens namn<input class="in wide" type="text" data-key="scName" id="i-scName" autocomplete="off"></label>
+  <div class="row"><span class="v">Prova med 10 sekunder</span><button class="lnk" id="scTest">Testa</button></div>
+  <div class="row"><span class="v">Visa guiden igen</span><button class="lnk" id="scGuide">Guide</button></div>
+</div>
+<p class="ft">En webbsida kan inte ringa när skärmen är låst. Med det här påslaget startar appen en genväg som ställer iPhones vanliga timer på tiden som är kvar. Det sker vid Starta i Auto, när du trycker att det kokar och vid +30 s. Telefonen hoppar då kort till Genvägar och tillbaka.<br><br><b>Skapa genvägen en gång:</b> öppna Genvägar, tryck +, döp genvägen till exakt namnet ovan och lägg till åtgärden ”Starta timer”. Tryck på tiden i åtgärden och välj variabeln ”Genvägsindata”, med enheten sekunder. Spara. Avbryter du en kokning får du stoppa timern i Klocka själv.</p>
+
 <h2 class="hd">Ägg</h2>
   <div class="g">
     <div class="row"><span>Ägg från kylskåpet</span><button class="sw" role="switch" data-key="fridge" aria-label="Ägg från kylskåpet"><span></span></button></div>
@@ -236,11 +248,29 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
 </div>
 
 <div class="backdrop" id="backdrop"></div>
+<div id="onb" class="onb" hidden role="dialog" aria-labelledby="onbT">
+  <div class="onbIn">
+    <h1 id="onbT" class="title" style="margin:0">Larm med låst skärm</h1>
+    <p style="margin:0;font-size:17px;line-height:1.45">En webbapp kan inte ringa när skärmen är låst. Appen kan därför ställa iPhones vanliga timer åt dig via en genväg, så att du hör larmet även med låst skärm. Genvägen behöver skapas en gång.</p>
+    <ol class="steps">
+      <li>Öppna appen <b>Genvägar</b> och tryck på <b>+</b>.</li>
+      <li>Döp genvägen till exakt <b>Fysikalisk äggtimer</b>.</li>
+      <li>Lägg till åtgärden <b>Starta timer</b>.</li>
+      <li>Tryck på tiden i åtgärden, välj variabeln <b>Genvägsindata</b> och enheten <b>sekunder</b>. Tryck Klar.</li>
+      <li>Kom tillbaka hit och tryck <b>Testa</b>. Du ska få en timer på 10 sekunder i Klocka. Godkänn om iPhone frågar.</li>
+    </ol>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:auto">
+      <button class="btn sec" id="onbTest">Testa (10 s)</button>
+      <button class="btn" id="onbDone">Klar, använd iPhones timer</button>
+      <button class="lnk" id="onbSkip" style="align-self:center;color:var(--sec)">Hoppa över (larmet hörs bara med skärmen tänd)</button>
+    </div>
+  </div>
+</div>
 <div id="shade" class="shade" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 
 <script>
 {
-const DEF={target:63,size:'M',fridge:true,mode:'manual',profileId:null,fridgeT:5,roomT:20,weight:0,waterT:10,waterL:1.5,eggs:4,stove:'ind',press:'roll',after:'full',altMode:'manual',alt:25,apiKey:'',cool:'rinse'};
+const DEF={target:63,size:'M',fridge:true,mode:'manual',profileId:null,fridgeT:5,roomT:20,weight:0,waterT:10,waterL:1.5,eggs:4,stove:'ind',press:'roll',after:'full',altMode:'manual',alt:25,apiKey:'',cool:'rinse',sc:false,scName:'Fysikalisk äggtimer'};
 const band=t=>t<55?0:t<66?1:2;
 // Ungefärlig beskrivning av gulan efter högsta temperatur i mitten (samma zongränser som reglaget)
 const texture=t=>t<50?'rinnande, nästan rå gula':t<55?'rinnande gula':t<59?'krämig gula, rinner lite':t<64?'krämig gula':t<66?'krämig, nästan fast gula':t<70?'fast men saftig gula':t<75?'fast gula':'helt hårdkokt';
@@ -421,22 +451,38 @@ function renderHome(){
 async function keepAwake(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){wake=null}}
 function unlockAudio(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){audio=null}}
 function beep(){if(!audio)return;const t=audio.currentTime;[0,.25,.5].forEach(d=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.4,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.connect(g).connect(audio.destination);o.start(t+d);o.stop(t+d+.2)});try{navigator.vibrate?.([200,100,200])}catch(e){}}
+// Pågående kokning sparas, så att den fortsätter om sidan laddas om (t.ex. efter Genvägar)
+function saveRun(){try{run?localStorage.setItem('agg.run',JSON.stringify({t0:run.t0,auto:run.auto,phase:run.phase,pressed:run.pressed,extra:run.extra,p:run.p,profile:run.profile,pendingSave:run.pendingSave||null})):localStorage.removeItem('agg.run')}catch(e){}}
+function restoreRun(){try{const r=JSON.parse(localStorage.getItem('agg.run')||'null');
+  if(!r||r.phase==='done'||Date.now()-r.t0>3*3600e3){localStorage.removeItem('agg.run');return false}
+  run=r;show('run');tick(true);timer=setInterval(tick,250);keepAwake();
+  if(run.pendingSave!=null){const tp=run.pendingSave;run.pendingSave=null;saveRun();sheetSave(tp)}return true}catch(e){return false}}
+// Larm med låst skärm: kör en genväg som ställer iPhones timer på återstående sekunder
+const standalone=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+function phoneTimer(sec){if(!S.sc||!(sec>0))return;saveRun();
+  let url='shortcuts://x-callback-url/run-shortcut?name='+encodeURIComponent(S.scName||'Fysikalisk äggtimer')+'&input=text&text='+Math.max(1,Math.round(sec));
+  if(!standalone)url+='&x-success='+encodeURIComponent(location.href.split('#')[0]);
+  location.href=url}
 function start(){
   S.started=1;
   unlockAudio();keepAwake();save();
   const auto=S.mode==='auto'&&!!curProfile();
   if(auto&&!curProfile().boiling){S.lastP=Math.round(profP(curProfile()));save()}
   run={t0:Date.now(),auto,phase:'heat',pressed:false,extra:0,p:baseParams(),profile:auto?curProfile():null};
-  show('run');tick();timer=setInterval(tick,250);
+  show('run');tick();timer=setInterval(tick,250);saveRun();
+  if(auto)phoneTimer(run.A-now());
 }
-function stopRun(){clearInterval(timer);timer=null;clearInterval(beepT);beepT=null;run=null;try{wake?.release()}catch(e){}wake=null;closeSheet();show('home')}
+function stopRun(){run=null;saveRun();clearInterval(timer);timer=null;clearInterval(beepT);beepT=null;run=null;try{wake?.release()}catch(e){}wake=null;closeSheet();show('home')}
 const now=()=>(Date.now()-run.t0)/1000;
 function press(){
   const t=now();run.pressed=true;
   const old=run.p.tp;run.p={...run.p,tp:t};run.phase='boil';
   if(!run.p.boilStart){run.p.P=plateP(run.p);S.lastP=Math.round(run.p.P);save()}
+  if(!run.auto)run.pendingSave=t;
+  tick(true);saveRun();
   if(run.auto)sheetUpdate(old,t);else sheetSave(t);
-  tick(true);
+  run.pendingSave=null;
+  phoneTimer(run.A-now());
 }
 function tick(force){
   if(!run)return;const t=now();
@@ -456,8 +502,8 @@ function renderActions(){
   else if(run.phase==='heat'&&run.auto)el.innerHTML=`<p class="hint">Kokar det tidigare? Tryck, så rättas tiden.</p><button class="btn sec" id="aPress">Det kokar redan</button>`;
   else el.innerHTML=`<div class="two"><button class="btn sec" id="aPlus">+30 s</button><button class="btn" id="aNow">Klar nu</button></div>`;
   $('aOk')&&($('aOk').onclick=stopRun);$('aPress')&&($('aPress').onclick=press);
-  $('aPlus')&&($('aPlus').onclick=()=>{run.extra+=30;tick(true)});
-  $('aNow')&&($('aNow').onclick=()=>{run.extra-=run.A-now();tick(true)});
+  $('aPlus')&&($('aPlus').onclick=()=>{run.extra+=30;tick(true);saveRun();phoneTimer(run.A-now())});
+  $('aNow')&&($('aNow').onclick=()=>{run.extra-=run.A-now();tick(true);saveRun()});
 }
 function renderRun(t,A,force){
   renderActions();
@@ -557,7 +603,7 @@ function sheetUpdate(old,t){
 // ---------- Inställningar ----------
 function renderSettings(){
   renderSeg();
-  document.querySelector('.sw[data-key=fridge]').setAttribute('aria-checked',String(!!S.fridge));
+  document.querySelectorAll('.sw[data-key]').forEach(w=>w.setAttribute('aria-checked',String(!!S[w.dataset.key])));
   document.querySelectorAll('#settings [data-key]').forEach(el=>{if(el.tagName==='INPUT'||el.tagName==='SELECT')if(document.activeElement!==el)el.value=S[el.dataset.key]});
   $('gpsRows').hidden=S.altMode!=='gps';
   $('i-alt').readOnly=S.altMode==='gps';
@@ -621,12 +667,21 @@ document.querySelectorAll('.panel').forEach(p=>{p.querySelector('.pclose').oncli
 $('backdrop').addEventListener('pointerdown',e=>{e.preventDefault();closePanel()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
 $('kokInfo').onclick=()=>openPanel('infoPanel');
+$('scGuide').onclick=()=>{closePanel();showOnb()};
+$('scTest').onclick=()=>{const was=S.sc;S.sc=true;phoneTimer(10);S.sc=was};
 $('startBtn').onclick=start;$('cancelBtn').onclick=stopRun;
 $('gpsBtn').onclick=fetchAlt;
 $('resetBtn').onclick=()=>{S={...DEF};save();renderSettings()};
 $('shade').onclick=e=>{if(e.target===$('shade'))closeSheet()};
 new ResizeObserver(()=>{if(run)tick(true)}).observe($('fig'));
-load();show('home');
+load();if(!restoreRun())show('home');
+// Första gången: guide för larm med låst skärm (kan göras om under Inställningar)
+function showOnb(){$('onb').hidden=false}
+function closeOnb(useTimer){S.sc=useTimer;S.onboarded=1;save();$('onb').hidden=true;renderSettings()}
+$('onbTest').onclick=()=>{S.scName='Fysikalisk äggtimer';const was=S.sc;S.sc=true;phoneTimer(10);S.sc=was};
+$('onbDone').onclick=()=>closeOnb(true);$('onbSkip').onclick=()=>closeOnb(false);
+if(!S.onboarded&&!run)showOnb();
+document.addEventListener('visibilitychange',()=>{if(run&&document.visibilityState==='visible'){keepAwake();tick(true)}});
 }
 </script>
 
