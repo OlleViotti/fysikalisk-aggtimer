@@ -98,9 +98,9 @@ select{color:var(--tint);cursor:pointer}
 .more{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--sec);margin:4px auto 0;min-height:44px}
 .more svg{animation:nudge 2.4s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
-.xsec{display:flex;align-items:center;gap:14px;padding:0 4px}
-.xsec svg{flex-shrink:0}
-.now{margin:0;font-size:17px;line-height:1.35}
+.xsec{display:flex;flex-direction:column;gap:8px;padding:0 4px}
+.xsec svg{width:100%;height:clamp(92px,17svh,150px)}
+.now{margin:0;font-size:17px;line-height:1.35;text-align:center}
 .xs{margin:0;font-size:13px;line-height:1.4;color:var(--sec)}
 .now b{font-weight:600}
 .bands{display:flex;gap:2px;font-size:12px;margin:0 2px}
@@ -216,10 +216,8 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
     <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Vattnets och gulans temperatur över tid"></svg></div>
   </div>
   <div class="xsec">
-    <svg id="xsec" width="96" height="112" viewBox="0 0 120 140" role="img" aria-label="Tvärsnitt av ägget: andel stelnad och temperatur i vitan och gulans mitt"></svg>
-    <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
-      <p class="now" id="nowTxt" aria-live="polite"></p>
-    </div>
+    <svg id="xsec" viewBox="0 0 340 140" role="img" aria-label="Tvärsnitt av ägget med temperatur och andel stelnad i vitan och gulan"></svg>
+    <p class="now" id="nowTxt" aria-live="polite"></p>
   </div>
   <div id="runActions" style="display:flex;flex-direction:column;gap:10px"></div>
   <button class="handle" id="runMore" aria-label="Öppna detaljer"><svg width="20" height="11" viewBox="0 0 20 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5l8-8 8 8"/></svg><span>Detaljer</span></button>
@@ -497,14 +495,24 @@ function eggSVG(sn,labels){
   for(let i=IYOLK;i>=0;i--){const f=sn?yolkDeg(teq(sn.D[i])):0,r=30*Math.min(1,(i+.5)/(IYOLK+.5));
     out+=`<circle cx="60" cy="86" r="${r.toFixed(2)}" fill="${mix('#F29A00','#F5D46E',f)}"/>`;
     const v=(i+.5)**2;ySum+=v;ySet+=v*f}
-  const yd=ySet/ySum;
+  const yd=ySet/ySum;eggSVG.w=wSet/wSum;eggSVG.y=yd;
   out+=`<circle cx="60" cy="86" r="30" fill="none" stroke="#8A4A00" stroke-opacity=".2" stroke-width="1.2"/><ellipse cx="49" cy="75" rx="9" ry="5" transform="rotate(-32 49 75)" fill="#FFF" opacity="${(0.55*(1-yd)+0.08).toFixed(2)}"/>`;
   if(labels&&sn){const w=Math.round(100*wSet/wSum),y=Math.round(100*yd);
     out+=`<text x="60" y="34" text-anchor="middle" font-size="14" font-weight="700" fill="#2C2C2E">${w} %</text><text x="60" y="48" text-anchor="middle" font-size="11" fill="#48484A">${Math.round(sn.T[IWHITE])}°</text>`+
       `<text x="60" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#3D2200">${y} %</text><text x="60" y="102" text-anchor="middle" font-size="11" fill="#3D2200">${Math.round(sn.T[0])}°</text>`}
   return out;
 }
-function drawXsec(sn){$('xsec').innerHTML=eggSVG(sn,true)}
+function drawXsec(sn){
+  const egg=eggSVG(sn,false),w=Math.round(100*eggSVG.w),y=Math.round(100*eggSVG.y);
+  // Ägget till vänster, linjer ut till etiketter till höger
+  $('xsec').innerHTML=`<g transform="translate(6 0)">${egg}</g>`+
+   `<path d="M100 40 L138 40" stroke="var(--sec)" stroke-width="1"/><circle cx="100" cy="40" r="2.5" fill="var(--sec)"/>`+
+   `<path d="M72 86 L104 86 L138 98" fill="none" stroke="var(--sec)" stroke-width="1"/><circle cx="72" cy="86" r="2.5" fill="#4A2600"/>`+
+   `<text x="146" y="36" font-size="16" font-weight="600" fill="var(--ink)">Vitan</text>`+
+   `<text x="146" y="57" font-size="15" fill="var(--sec)">${Math.round(sn.T[IWHITE])} °C · ${w} % stelnad</text>`+
+   `<text x="146" y="96" font-size="16" font-weight="600" fill="var(--ink)">Gulan</text>`+
+   `<text x="146" y="117" font-size="15" fill="var(--sec)">mitten ${Math.round(sn.T[0])} °C · ${y} % stelnad</text>`;
+}
 function drawChart(s,t,A,p){
   const svg=$('chart'),W=svg.clientWidth||320,H=svg.clientHeight||170,L=30,Rm=8,Tp=8,B=18;
   const tmax=Math.max(s[s.length-1].t,t+10),x=v=>L+(W-L-Rm)*v/tmax,y=v=>Tp+(H-Tp-B)*(1-v/105);
