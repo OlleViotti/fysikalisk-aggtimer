@@ -197,6 +197,16 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
   </div>
 </div>
 
+<div class="panel" id="infoPanel" role="dialog" aria-label="Kokgrad" inert>
+  <div class="phead"><span class="gbar" aria-hidden="true"></span><div class="prow"><h2>Kokgrad</h2><button class="lnk pclose" style="font-weight:600">Klar</button></div></div>
+  <div class="pbody">
+  <div style="font-size:16px;line-height:1.45;margin:0 4px;display:flex;flex-direction:column;gap:10px">
+  <p style="margin:0">Kokgraden anger hur mycket gulan har stelnat, inte en temperatur som ska nås. Stelningen beror på både temperatur och tid.</p>
+  <p style="margin:0"><b>Kokgrad 63</b> betyder att gulans mitt stelnar lika mycket som hos ett medelstort ägg (58 g) direkt från kylen som läggs i kokande vatten och spolas kallt när mitten precis når 63 °C.</p>
+  <p style="margin:0">Samma kokgrad ger därför samma gula, oavsett om du startar i kallt eller kokande vatten, kokar fullt eller sjuder. Appen räknar ut tiden så att det blir så.</p>
+  <p style="margin:0;font-size:13px;color:var(--sec)">Mer om fysiken finns längst ner under Inställningar.</p></div>
+  </div>
+</div>
 <div id="run" class="screen" hidden>
 
   <div class="nav"><button class="lnk" id="cancelBtn" style="justify-self:start">Avbryt</button><span class="t" id="runTitle">Uppvärmning</span><span></span></div>
@@ -602,12 +612,7 @@ $('moreBtn').onclick=()=>openPanel('setPanel');$('runMore').onclick=()=>openPane
 document.querySelectorAll('.panel').forEach(p=>{p.querySelector('.pclose').onclick=closePanel});
 $('backdrop').addEventListener('pointerdown',e=>{e.preventDefault();closePanel()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
-$('kokInfo').onclick=()=>{openSheet(`<div class="nav"><span></span><span class="t">Kokgrad</span><button class="lnk r" id="kiOk" style="font-weight:600">Klar</button></div>
-  <div style="font-size:16px;line-height:1.45;margin:0 4px;display:flex;flex-direction:column;gap:10px">
-  <p style="margin:0">Kokgraden anger hur mycket gulan har stelnat, inte en temperatur som ska nås. Stelningen beror på både temperatur och tid.</p>
-  <p style="margin:0"><b>Kokgrad 63</b> betyder att gulans mitt stelnar lika mycket som hos ett medelstort ägg (58 g) direkt från kylen som läggs i kokande vatten och spolas kallt när mitten precis når 63 °C.</p>
-  <p style="margin:0">Samma kokgrad ger därför samma gula, oavsett om du startar i kallt eller kokande vatten, kokar fullt eller sjuder. Appen räknar ut tiden så att det blir så.</p>
-  <p style="margin:0;font-size:13px;color:var(--sec)">Mer om fysiken finns längst ner under Inställningar.</p></div>`);$('kiOk').onclick=closeSheet};
+$('kokInfo').onclick=()=>openPanel('infoPanel');
 $('startBtn').onclick=start;$('cancelBtn').onclick=stopRun;
 $('gpsBtn').onclick=fetchAlt;
 $('resetBtn').onclick=()=>{S={...DEF};save();renderSettings()};
