@@ -158,7 +158,7 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
   <div class="g" style="padding:14px 16px;font-size:15px;line-height:1.45">
     <p style="margin:0 0 10px"><b>1. Kokpunkt.</b> Lufttrycket räknas från höjden med standardatmosfären, p = 1013,25·(1 − 2,256·10⁻⁵·h)^5,256 hPa. Kokpunkten fås ur Clausius–Clapeyron med ångbildningsvärmet 40,66 kJ/mol: ca 99,9 °C på 25 m och 93,2 °C på 2000 m. Vädrets tryck används inte. Det flyttar kokpunkten mindre än 1 °C.</p>
     <p style="margin:0 0 10px"><b>2. Uppvärmning.</b> Plattan antas ge konstant effekt efter en startfördröjning τ (induktion 15 s, keramik 90 s, gjutjärn 180 s): T(t) = T₀ + K·(t − τ(1 − e^(−t/τ))). K bestäms av mellantiden, då vattnet når kokpunkten, eller 6 °C under den om du trycker vid första bubblorna. I Auto kommer mellantiden från profilen. Andra antal ägg än i profilen skalar tiden efter fördröjningen med kvoten mellan värmekapaciteterna (vatten 4,186, ägg 3,7 J/(g·K)).</p>
-    <p style="margin:0 0 10px"><b>3. Efter kokpunkten.</b> Fullt kok håller kokpunkten. Sjud antas ligga 5 °C under. Avstängd platta håller kokpunkten under restvärmen (τ), sedan svalnar vattnet mot 21 °C med en antagen tidskonstant på 40 min (kastrull med lock). Samtidigt tar äggen värme ur vattnet enligt energibalansen.</p>
+    <p style="margin:0 0 10px"><b>3. Efter kokpunkten.</b> Fullt kok håller kokpunkten. Sjud antas ligga 5 °C under. Läggs äggen i kokande vatten kyler de vattnet enligt energibalansen, och plattan värmer tillbaka med en antagen effekt på 1,8 kW i vattnet. Avstängd platta håller kokpunkten under restvärmen (τ), sedan svalnar vattnet mot 21 °C med en antagen tidskonstant på 40 min (kastrull med lock). Samtidigt tar äggen värme ur vattnet enligt energibalansen.</p>
     <p style="margin:0 0 10px"><b>4. Ägget.</b> Ägget räknas som ett homogent klot med samma volym som ägget, med densitet 1,038 g/cm³, värmeledningsförmåga 0,54 W/(m·K) och specifik värme 3,7 J/(g·K), samma som i Williams modell. Värmeledningsekvationen i sfäriska koordinater löses numeriskt (explicita finita differenser, 24 skal). Ytan har vattnets temperatur så länge ägget ligger i vattnet.</p>
     <p style="margin:0 0 10px"><b>5. Efter larmet.</b> ”Häll av + kallt” ger ytan 15 °C. ”Häll av” ger värmeövergång till luft (h = 25 W/(m²·K), 30 °C). ”Kvar i vattnet” håller vattnet varmt under plattans restvärme (τ) och låter det sedan svalna som vid avstängd platta, med äggen i vattnet. Beräkningen sträcker sig 20 min efter larmet. Gulans mitt fortsätter att bli varmare en stund, och det räknas med.</p>
     <p style="margin:0 0 10px"><b>6. Kokgrad.</b> Stelningen räknas som en integral över tiden av en Arrhenius-faktor för temperaturen i gulans mitt, med aktiveringsenergin 470 kJ/mol för förtjockning och gelning av äggula (Vega &amp; Mercadé-Prieto 2011). Måltemperaturen definieras som den integral ett M-ägg (58 g, 5 °C) i kokande vatten får när mitten når just den temperaturen och ägget sedan spolas kallt. Larmet sätts så att ditt förlopp ger samma integral, så långsam uppvärmning och eftervärme räknas in.</p>
@@ -240,6 +240,9 @@ const EA=4.7e5,RG=8.314;
 // sedan Newton-avsvalning mot rummet (antagen tidskonstant TAU_OFF, kastrull med lock) samtidigt som
 // äggen tar värme ur vattnet (energibalans: vattnets och äggens värmekapacitet).
 const TAU_OFF=2400,T_ROOM=21;
+// Äggen i kokande vatten: kalla ägg kyler vattnet (energibalans) och plattan värmer tillbaka med
+// antagen effektiv effekt P_EFF (W) i vattnet. Vattnet kan inte bli varmare än kokpunkten.
+const P_EFF=1800;
 function simulate(p,A,series){
   const R=radius(p.m),dr=R/(NODES-1),dt=0.15*dr*dr/ALPHA,w=water(p),iTref=1/(p.target+273.15);
   let T=new Array(NODES).fill(p.egg0),N=new Array(NODES),t=0,peak=-1,peakT=0,out=[],nextS=0,down=0,D=0;
@@ -251,7 +254,9 @@ function simulate(p,A,series){
   while(t<=end){
     let ts,wt=null;
     if(t<A){
-      if(off&&t>=tOff){const mN=mean();if(lastMean!=null)tw+=-(tw-T_ROOM)/TAU_OFF*dt-kEgg*(mN-lastMean);lastMean=mN;wt=tw}
+      if(p.boilStart){const mN=mean();if(lastMean!=null){const on=!(off&&t>=tOff),cap=p.after==='simmer'&&t>30?p.Tb-5:p.Tb;
+        tw+=(on?P_EFF/((p.L||1.5)*4186)*dt:-(tw-T_ROOM)/TAU_OFF*dt)-kEgg*(mN-lastMean);tw=Math.min(tw,cap)}lastMean=mN;wt=tw}
+      else if(off&&t>=tOff){const mN=mean();if(lastMean!=null)tw+=-(tw-T_ROOM)/TAU_OFF*dt-kEgg*(mN-lastMean);lastMean=mN;wt=tw}
       else wt=w.Tw(t);
       ts=wt;lastWt=wt}
     else if(p.cool==='stay'){
@@ -303,7 +308,7 @@ function baseParams(){
   const auto=S.mode==='auto'&&curProfile(),pr=auto?curProfile():{stove:S.stove,waterT:S.waterT,press:S.press,waterL:S.waterL};
   const Tb=boilPoint(+S.alt||0),drop=pr.press==='bubb'?6:0,boil=auto&&pr.boiling,T0=boil?Tb:+pr.waterT;
   const est=LAG[pr.stove]+(Tb-drop-T0)/(RATE[pr.stove]/60)*heatCap(+S.waterL||1.5,S.eggs,eggMass())/heatCap(1.5,4,58);
-  return {m:eggMass(),egg0:S.fridge?+S.fridgeT:+S.roomT,Tb,T0,lag:boil?1:LAG[pr.stove],drop,after:S.after,n:S.eggs,L:+pr.waterL||+S.waterL||1.5,cool:S.cool,target:+S.target,
+  return {m:eggMass(),egg0:S.fridge?+S.fridgeT:+S.roomT,Tb,T0,lag:boil?1:LAG[pr.stove],drop,boilStart:!!boil,after:S.after,n:S.eggs,L:+pr.waterL||+S.waterL||1.5,cool:S.cool,target:+S.target,
     tp:auto?profileTp(pr):est};
 }
 
