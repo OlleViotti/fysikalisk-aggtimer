@@ -143,7 +143,7 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
 .kslide input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:1px;border-radius:50%;background:#FFF;border:.5px solid rgba(0,0,0,.08);box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .kslide input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#FFF;border:0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .kslide input[type=range]::-moz-range-track{background:transparent}
-.eggbox{position:relative;width:min(100%,calc(32svh*236/142));aspect-ratio:236/142;margin:0 auto;container-type:size}
+.eggbox{position:relative;width:min(100%,calc(32svh*262/142));aspect-ratio:262/142;margin:0 auto;container-type:size}
 .eggbox svg{position:absolute;inset:0;width:100%!important;height:100%!important}
 .big-time.in{position:absolute;z-index:1;left:50%;transform:translateX(-50%);white-space:nowrap;top:16%;padding:0;gap:0;pointer-events:none;align-items:center;text-align:center}
 #main .big-time.in b{font-size:15.5cqh;font-weight:400;letter-spacing:-.5px;color:#2C2C2E}
@@ -200,11 +200,11 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
 
 <div id="main" class="screen">
   <div class="g chart"><button class="more-btn" id="moreBtn" aria-label="Inställningar"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="7.5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="16.5" cy="12" r="1.5" fill="currentColor"/></svg></button>
-    <div class="leg" id="leg"><span class="lg"><span class="lgl">Temperatur</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--water)" stroke-width="3" stroke-linecap="round"/></svg>Vatten</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3" stroke-linecap="round"/></svg>Vitan</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3" stroke-linecap="round"/></svg>Gulan</span></span><span class="lg"><span class="lgl">Stelningsgrad</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 5"/></svg>Vitan</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 5"/></svg>Gulan</span></span></div>
+    <div class="leg" id="leg"><span class="lg"><span class="lgl">Temperatur</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--water)" stroke-width="3" stroke-linecap="round"/></svg>Vatten</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3" stroke-linecap="round"/></svg>Vitan</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3" stroke-linecap="round"/></svg>Gulan</span></span><span class="lg"><span class="lgl">Koaguleringsgrad</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 5"/></svg>Vitan</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 5"/></svg>Gulan</span></span></div>
     <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Vattnets och gulans temperatur över tid"></svg></div>
   </div>
   <div class="xsec">
-    <div class="eggbox" id="eggBox" role="button" tabindex="0"><span class="eggact" id="eggAct" aria-hidden="true"></span><div class="big-time in"><b id="bigTime">00:00</b><span id="bigPre"></span></div><svg id="xsec" viewBox="0 0 236 142" role="img" aria-label="Tvärsnitt av ägget med temperatur och andel stelnad i vitan och gulan"></svg></div>
+    <div class="eggbox" id="eggBox" role="button" tabindex="0"><span class="eggact" id="eggAct" aria-hidden="true"></span><div class="big-time in"><b id="bigTime">00:00</b><span id="bigPre"></span></div><svg id="xsec" viewBox="0 0 262 142" role="img" aria-label="Tvärsnitt av ägget med temperatur och andel koagulerad i vitan och gulan"></svg></div>
     <p class="xs" id="bigPost" style="text-align:center;margin:-4px 0 0"></p>
     <p class="now" id="nowTxt" aria-live="polite"></p>
   </div>
@@ -267,8 +267,8 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
     <p style="margin:0 0 10px"><b>3. Efter kokpunkten.</b> Fullt kok håller kokpunkten. Sjud antas ligga 5 °C under. Läggs äggen i kokande vatten kyler de vattnet enligt energibalansen, och plattan värmer tillbaka. Plattans effektiva effekt i vattnet räknas baklänges ur den senaste uppvärmningen, P = K·C, där K är uppvärmningstakten och C vattnets och äggens värmekapacitet. Finns ingen uppvärmning används 1,8 kW. Avstängd platta håller kokpunkten under restvärmen (τ), sedan svalnar vattnet mot rumstemperaturen (inställning, 20 °C från början) med en antagen tidskonstant på 40 min (kastrull med lock). Samtidigt tar äggen värme ur vattnet enligt energibalansen.</p>
     <p style="margin:0 0 10px"><b>4. Ägget.</b> Ägget räknas som ett homogent klot med samma volym som ägget, med densitet 1,038 g/cm³, värmeledningsförmåga 0,54 W/(m·K) och specifik värme 3,7 J/(g·K), samma som i Williams modell. Värmeledningsekvationen i sfäriska koordinater löses numeriskt (explicita finita differenser, 24 skal). Ytan har vattnets temperatur så länge ägget ligger i vattnet.</p>
     <p style="margin:0 0 10px"><b>5. Efter larmet.</b> ”Häll av + kallt” ger ytan 15 °C. ”Häll av” ger värmeövergång till luft (h = 25 W/(m²·K), 30 °C). ”Kvar i vattnet” håller vattnet varmt under plattans restvärme (τ) och låter det sedan svalna som vid avstängd platta, med äggen i vattnet. Beräkningen sträcker sig 20 min efter larmet. Gulans mitt fortsätter att bli varmare en stund, och det räknas med.</p>
-    <p style="margin:0 0 10px"><b>6. Kokgrad.</b> Stelningen räknas som en första ordningens reaktion, dX/dt = A·e^(−Eₐ/RT)·(1 − X), alltså X = 1 − e^(−∫k dt). För gulan används A = 2,72·10⁵⁰ s⁻¹ och Eₐ = 344,3 kJ/mol (Di Lorenzo m.fl. 2025). <i>Kokgrad X</i> definieras som den integral ∫k dt som gulans mitt får hos ett M-ägg (58 g, 5 °C) i kokande vatten (100 °C) som spolas kallt just när mitten når X °C. Larmet sätts så att ditt förlopp ger samma integral, så uppvärmning, sjud och eftervärme räknas in. Kokgraden är alltså ett mått på stelning uttryckt på en temperaturskala, inte en temperatur som nås. Zonerna är löskokt under 55, krämigt 55–66 och hårdkokt över 66.</p>
-    <p style="margin:0 0 10px"><b>7. Tvärsnittet.</b> Varje skal i ägget får sin egen stelningsgrad X = 1 − e^(−∫k dt) med samma modell. För vitan gäller A = 4,85·10⁶⁰ s⁻¹ och Eₐ = 418,5 kJ/mol, för gulan värdena ovan (Di Lorenzo m.fl. 2025, som hämtar dem från Abbasnezhad m.fl. 2016 och Clark m.fl. 1981). Gulans radie antas vara 0,69 av äggets, alltså en tredjedel av volymen. Vitans temperatur i grafen mäts vid 0,85 av radien.</p>
+    <p style="margin:0 0 10px"><b>6. Kokgrad.</b> Koaguleringen räknas som en första ordningens reaktion, dX/dt = A·e^(−Eₐ/RT)·(1 − X), alltså X = 1 − e^(−∫k dt). För gulan används A = 2,72·10⁵⁰ s⁻¹ och Eₐ = 344,3 kJ/mol (Di Lorenzo m.fl. 2025). <i>Kokgrad X</i> definieras som den integral ∫k dt som gulans mitt får hos ett M-ägg (58 g, 5 °C) i kokande vatten (100 °C) som spolas kallt just när mitten når X °C. Larmet sätts så att ditt förlopp ger samma integral, så uppvärmning, sjud och eftervärme räknas in. Kokgraden är alltså ett mått på koagulering uttryckt på en temperaturskala, inte en temperatur som nås. Zonerna är löskokt under 55, krämigt 55–66 och hårdkokt över 66.</p>
+    <p style="margin:0 0 10px"><b>7. Tvärsnittet.</b> Varje skal i ägget får sin egen koaguleringsgrad X = 1 − e^(−∫k dt) med samma modell. För vitan gäller A = 4,85·10⁶⁰ s⁻¹ och Eₐ = 418,5 kJ/mol, för gulan värdena ovan (Di Lorenzo m.fl. 2025, som hämtar dem från Abbasnezhad m.fl. 2016 och Clark m.fl. 1981). Gulans radie antas vara 0,69 av äggets, alltså en tredjedel av volymen. Vitans temperatur i grafen mäts vid 0,85 av radien.</p>
     <p style="margin:0 0 10px"><b>Osäkert:</b> zongränserna 55 och 66 är satta efter vanliga koktider (ca 7 respektive 9 min i kokande vatten). Gulan börjar få struktur vid ca 56 °C enligt Vega &amp; Mercadé-Prieto. Sjud antas ligga 5 °C under kokpunkten. Sjud definieras ofta som strax under kokpunkten, men ingen källa ger ett exakt värde. Avsvalningstiden och spisarnas fördröjning är antaganden. Verkliga ägg är ellipsoider med gula, vita och skal som har olika egenskaper.</p>
     <p style="margin:0;font-size:13px;color:var(--sec)">Källor: <a href="https://newton.ex.ac.uk/teaching/CDHW/egg" style="color:var(--tint)">C. D. H. Williams, The science of boiling an egg (Univ. of Exeter)</a> · <a href="https://doi.org/10.1038/s44172-024-00334-w" style="color:var(--tint)">Di Lorenzo m.fl., Periodic cooking of eggs, Communications Engineering 4, 5 (2025)</a> · <a href="https://doi.org/10.1007/s11483-010-9200-1" style="color:var(--tint)">Vega &amp; Mercadé-Prieto, Culinary Biophysics: on the Nature of the 6X °C Egg, Food Biophysics 6 (2011) 152–159</a></p>
   </div>
@@ -281,8 +281,8 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
   <div class="phead"><span class="gbar" aria-hidden="true"></span><div class="prow"><h2>Kokgrad</h2><button class="lnk pclose" style="font-weight:600">Klar</button></div></div>
   <div class="pbody">
   <div style="font-size:16px;line-height:1.45;margin:0 4px;display:flex;flex-direction:column;gap:10px">
-  <p style="margin:0">Kokgraden anger hur mycket gulan har stelnat, inte en temperatur som ska nås. Stelningen beror på både temperatur och tid.</p>
-  <p style="margin:0"><b>Kokgrad 63</b> betyder att gulans mitt stelnar lika mycket som hos ett medelstort ägg (58 g) direkt från kylen som läggs i kokande vatten och spolas kallt när mitten precis når 63 °C.</p>
+  <p style="margin:0">Kokgraden anger hur mycket gulan har koagulerat, inte en temperatur som ska nås. Koaguleringen beror på både temperatur och tid.</p>
+  <p style="margin:0"><b>Kokgrad 63</b> betyder att gulans mitt koagulerar lika mycket som hos ett medelstort ägg (58 g) direkt från kylen som läggs i kokande vatten och spolas kallt när mitten precis når 63 °C.</p>
   <p style="margin:0">Samma kokgrad ger därför samma gula, oavsett om du startar i kallt eller kokande vatten, kokar fullt eller sjuder. Appen räknar ut tiden så att det blir så.</p>
   <p style="margin:0;font-size:13px;color:var(--sec)">Mer om fysiken finns längst ner under Inställningar.</p></div>
   </div>
@@ -341,7 +341,7 @@ function water(p){
 
 // Radiell värmeledning i ett sfäriskt ägg (explicit finita differenser). A = larmtid (s).
 // Returnerar gulans högsta temperatur och D = ∫k(T)dt i gulans mitt.
-// Stelning (gelning) som första ordningens reaktion: dX/dt = A·exp(−Ea/(R·T))·(1 − X), alltså X = 1 − exp(−∫k dt).
+// Koagulering (gelning) som första ordningens reaktion: dX/dt = A·exp(−Ea/(R·T))·(1 − X), alltså X = 1 − exp(−∫k dt).
 // Parametrar från Di Lorenzo m.fl., Periodic cooking of eggs, Communications Engineering 4, 5 (2025), tabell 4
 // (där hämtade från Abbasnezhad m.fl. 2016 och Clark m.fl. 1981):
 //   gula: A = 2,72·10^50 1/s, Ea = 344,3 kJ/mol;  vita: A = 4,85·10^60 1/s, Ea = 418,5 kJ/mol.
@@ -367,7 +367,7 @@ function simulate(p,A,series,tSnap){
   let tw=p.Tb,lastMean=null,lastWt=p.Tb,stayT=null,stayHold=0,snap=null;
   const acc=tSnap!=null||series,Ds=acc?new Array(NODES).fill(0):null,Ko=acc?new Array(NODES).fill(0):null;
   let wY=0,wW=0;for(let i=0;i<NODES;i++){if(i<=IYOLK)wY+=(i+.5)**2;else wW+=(i+.5)**2}
-  // Volymviktat medelvärde av stelningsgraden. ∫k dt varierar nästan exponentiellt med radien, så den
+  // Volymviktat medelvärde av koaguleringsgraden. ∫k dt varierar nästan exponentiellt med radien, så den
   // interpoleras log-linjärt mellan noderna på ett fint radiellt rutnät (annars blir kurvan en trappa, ett steg per skal).
   const avgX=(arr,y)=>{const u0=y?0:IYOLK+.5,u1=y?IYOLK+.5:NODES-1,M=160;let a=0,wsum=0;
     for(let j=0;j<M;j++){const u=u0+(j+.5)/M*(u1-u0),i=Math.min(NODES-2,Math.floor(u)),f=u-i;
@@ -600,7 +600,7 @@ function renderRun(t,A,force){
 }
 function mix(a,b,f){const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),x=h(a),y=h(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*f).toString(16).padStart(2,'0')).join('')}
 const EGG='M60 5C89 5 113 48 113 85C113 115 89 133 60 133C31 133 7 115 7 85C7 48 31 5 60 5Z';
-// Tvärsnitt i äggform: vitans skal som skalade äggkonturer, gulans skal som cirklar. Färg efter stelningsgrad.
+// Tvärsnitt i äggform: vitans skal som skalade äggkonturer, gulans skal som cirklar. Färg efter koaguleringsgrad.
 function eggSVG(sn,labels){
   const N=NODES;let out=`<ellipse cx="60" cy="135" rx="34" ry="4" fill="#000" opacity=".1"/>`,wSum=0,wSet=0,ySum=0,ySet=0;
   for(let i=N-1;i>IYOLK;i--){const f=sn?1-Math.exp(-sn.K[i]):0,sc=Math.min(1,(i+.5)/(N-1));
@@ -619,16 +619,16 @@ function eggSVG(sn,labels){
 function drawXsec(sn){
   const egg=eggSVG(sn,false),w=Math.round(100*eggSVG.w),y=Math.round(100*eggSVG.y);
   // Stort ägg i mitten (timern ligger ovanpå vitan), etiketter till vänster och höger
-  const ox=58;
+  const ox=73;
   $('xsec').innerHTML=`<g transform="translate(${ox} 0)">${egg}</g>`+
    `<path d="M${ox+12} 104 L${ox-3} 104" stroke="var(--sec)" stroke-width=".8"/><circle cx="${ox+12}" cy="104" r="2" fill="var(--sec)"/>`+
    `<path d="M${ox+82} 100 L${ox+123} 100" stroke="var(--sec)" stroke-width=".8"/><circle cx="${ox+82}" cy="100" r="2" fill="#4A2600"/>`+
    `<text x="${ox-5}" y="99" text-anchor="end" font-size="8.5" font-weight="600" fill="var(--ink)">Vitan</text>`+
    `<text x="${ox-5}" y="112" text-anchor="end" font-size="7.5" fill="var(--sec)">${Math.round(sn.T[IWHITE])} °C</text>`+
-   `<text x="${ox-5}" y="121" text-anchor="end" font-size="7.5" fill="var(--sec)">${w} % stelnat</text>`+
+   `<text x="${ox-5}" y="121" text-anchor="end" font-size="7.5" fill="var(--sec)">${w} % koagulerat</text>`+
    `<text x="${ox+125}" y="95" font-size="8.5" font-weight="600" fill="var(--ink)">Gulan</text>`+
    `<text x="${ox+125}" y="108" font-size="7.5" fill="var(--sec)">${Math.round(sn.T[0])} °C</text>`+
-   `<text x="${ox+125}" y="117" font-size="7.5" fill="var(--sec)">${y} % stelnat</text>`;
+   `<text x="${ox+125}" y="117" font-size="7.5" fill="var(--sec)">${y} % koagulerat</text>`;
 }
 let CH=null,inspT=null,inspTimer=null;
 function drawChart(s,t,A,p){
@@ -638,7 +638,7 @@ function drawChart(s,t,A,p){
   const grid=[0,50,100].map(v=>`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--sep)" stroke-width=".5"/><text x="${L-4}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--sec)">${v}</text>`).join('')+
     `<text x="2" y="${H-4}" font-size="7.5" fill="var(--sec)">°C/%</text>`;
   const mins=[];for(let m=0;m*60<=tmax;m+=tmax>900?4:2)mins.push(`<text x="${x(m*60)}" y="${H-4}" text-anchor="middle" font-size="11" fill="var(--sec)">${m}</text>`);
-  // Temperatur: heldragen (hänt) / streckad (prognos). Stelnat: tjocka prickar (hänt) / tunna prickar (prognos).
+  // Temperatur: heldragen (hänt) / streckad (prognos). Koagulerat: tjocka prickar (hänt) / tunna prickar (prognos).
   const temp=(k,col,w)=>hide[k]?'':`<path d="${path(k,0,t)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${path(k,t,1e9)}" fill="none" stroke="${col}" stroke-width="${w-1}" stroke-dasharray="5 5" opacity=".8"/>`;
   const dots=(k,col)=>hide[k]?'':`<path d="${path(k,0,t)}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 6"/><path d="${path(k,t,1e9)}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 5" opacity=".85"/>`;
   svg.innerHTML=grid+mins.join('')+
@@ -652,8 +652,8 @@ function drawChart(s,t,A,p){
       ...(hide.w?[]:[['Vatten '+(q.w==null?'avhällt':f(q.w)+' °C'),'var(--water)']]),
       ...(hide.e?[]:[['Vitan '+f(q.e)+' °C','var(--white)']]),
       ...(hide.c?[]:[['Gulans mitt '+f(q.c)+' °C','var(--yolk)']]),
-      ...(hide.wx?[]:[['Vitan stelningsgrad '+f(q.wx)+' %','var(--white)']]),
-      ...(hide.yx?[]:[['Gulan stelningsgrad '+f(q.yx)+' %','var(--yolk)']])];
+      ...(hide.wx?[]:[['Vitan koaguleringsgrad '+f(q.wx)+' %','var(--white)']]),
+      ...(hide.yx?[]:[['Gulan koaguleringsgrad '+f(q.yx)+' %','var(--yolk)']])];
     const bw=170,bh=10+rows.length*16,bx=X+bw+10<W-Rm?X+8:X-bw-8,by=Tp+2;
     const pts=['w','e','c','wx','yx'].filter(k=>!hide[k]&&q[k]!=null).map(k=>`<circle cx="${X}" cy="${y(q[k])}" r="3.5" fill="var(--cell)" stroke="${{w:'var(--water)',e:'var(--white)',c:'var(--yolk)',wx:'var(--white)',yx:'var(--yolk)'}[k]}" stroke-width="2"/>`).join('');
     return `<line x1="${X}" x2="${X}" y1="${Tp}" y2="${H-B}" stroke="var(--sec)" stroke-width="1" stroke-dasharray="2 2"/>${pts}`+
@@ -776,8 +776,8 @@ $('gpsBtn').onclick=fetchAlt;
 // En ruta i taget pekar på ett element. ”Hoppa över” avslutar. Kan visas igen från inställningarna.
 const TOUR=[
  ['#eggBox','Ägget är knappen','Tryck på ägget för att starta. Tryck igen när vattnet kokar. Under kokningen stoppar du med två tryck. Tiden står i ägget.'],
- ['#eggBox','Tvärsnittet','Ägget visar hur långt vitan och gulan har stelnat. Före start visas ägget som det blir, under kokningen som det är just nu.'],
- ['.chart','Grafen','Vattnets, vitans och gulans temperatur och stelningsgrad. Heldraget har hänt, streckat är prognos. Den lodräta linjen är larmet. Tryck i grafen för att läsa av värden.'],
+ ['#eggBox','Tvärsnittet','Ägget visar hur långt vitan och gulan har koagulerat. Före start visas ägget som det blir, under kokningen som det är just nu.'],
+ ['.chart','Grafen','Vattnets, vitans och gulans temperatur och koaguleringsgrad. Heldraget har hänt, streckat är prognos. Den lodräta linjen är larmet. Tryck i grafen för att läsa av värden.'],
  ['.khead,.kslide','Kokgrad','Dra för att välja hur kokt gulan ska bli. Medan du drar visar ägget resultatet. Tryck på i:et för en förklaring.'],
  ['#heatPill','Uppvärmning','Manuellt: du trycker på ägget när det kokar. Har du sparat en profil vet appen hur lång tid det tar, och du behöver inte trycka.'],
  ['#sizeSel,#eggSel','Storlek och antal','Äggens storlek och hur många de är. Går att ändra även när timern är igång.'],
