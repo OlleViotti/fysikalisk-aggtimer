@@ -24,16 +24,18 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{overflow:hidden;overscroll-behavior:none}
-.screen{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 2px) max(16px,env(safe-area-inset-left,0px))}
+.screen{touch-action:pan-x pinch-zoom;height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 2px) max(16px,env(safe-area-inset-left,0px))}
 .title{margin:0 4px;font-size:clamp(28px,8vw,34px);font-weight:700;line-height:1.1}
 .hero{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .hero-egg{height:clamp(70px,26svh,230px);width:auto;min-height:0;flex-shrink:1}
 .eta{display:flex;flex-direction:column;align-items:center;gap:2px}
 .eta span{font-size:15px;color:var(--sec)}
 .eta b{font-size:clamp(34px,6svh,48px);font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1}
-.handle{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;color:var(--sec);font-size:13px;font-family:inherit;padding:4px 0 2px;min-height:44px;touch-action:none;cursor:pointer;flex-shrink:0}
+.handle{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--sec);font-size:13px;font-family:inherit;padding:4px 0 2px;min-height:44px;touch-action:none;cursor:pointer;flex-shrink:0}
 .pbody>*,.screen>*{flex-shrink:0}
 .screen>.hero,.screen>.chart{flex-shrink:1}
+.screen,.panel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.panel input{-webkit-user-select:text;user-select:text}
 .gbar{width:36px;height:5px;border-radius:3px;background:var(--sep)}
 .chart{padding:12px 14px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
 .panel{position:fixed;left:0;right:0;bottom:0;z-index:4;max-width:480px;margin:0 auto;max-height:calc(100% - env(safe-area-inset-top,0px) - 28px);background:var(--bg);border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);transform:translateY(calc(100% + 40px));transition:transform .34s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
@@ -120,13 +122,13 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
 <div id="home" class="screen">
   <h1 class="title">Fysikalisk äggtimer</h1>
   <div class="hero">
-    <svg class="hero-egg" viewBox="0 0 120 140" aria-hidden="true"><defs><linearGradient id="eggW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EFE9E0"/></linearGradient><radialGradient id="yolkG" cx=".4" cy=".36" r=".72"><stop offset="0" id="yolkIn" stop-color="#FFC23A"/><stop offset="1" id="yolkOut" stop-color="#E8960F"/></radialGradient></defs><ellipse cx="60" cy="135" rx="34" ry="4" fill="#000" opacity=".1"/><path d="M60 5C89 5 113 48 113 85C113 115 89 133 60 133C31 133 7 115 7 85C7 48 31 5 60 5Z" fill="url(#eggW)" stroke="#000" stroke-opacity=".09" stroke-width="1.5"/><circle cx="60" cy="86" r="30" fill="url(#yolkG)"/><circle cx="60" cy="86" r="30" fill="none" stroke="#8A4A00" stroke-opacity=".18" stroke-width="1.5"/><ellipse id="yolkHi" cx="49" cy="75" rx="9" ry="5" transform="rotate(-32 49 75)" fill="#FFFFFF" opacity=".5"/></svg>
+    <svg class="hero-egg" id="homeEgg" viewBox="0 0 120 140" role="img" aria-label="Ägget som det blir"></svg>
     <div class="eta"><span id="etaPre">Klart om ca</span><b id="etaVal"></b></div>
     <p class="ft" id="modeFt" style="margin:0;text-align:center"></p>
   </div>
   <div class="g">
     <div class="blk">
-      <div style="display:flex;justify-content:space-between;gap:12px"><label for="tgt">Gulans mitt</label><span class="v" id="tgtVal"></span></div>
+      <div style="display:flex;justify-content:space-between;gap:12px"><span style="display:flex;align-items:center;gap:6px"><label for="tgt">Kokgrad</label><button class="lnk" id="kokInfo" aria-label="Vad är kokgrad?" style="min-height:32px;padding:0 4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.3"/></svg></button></span><span class="v" id="tgtVal"></span></div>
       <div class="bands" aria-hidden="true"><span style="flex:10">Löskokt</span><span style="flex:11">Krämig</span><span style="flex:19">Hårdkokt</span></div>
       <input type="range" id="tgt" min="45" max="85" step="0.5" aria-describedby="tgtVal">
     </div>
@@ -136,7 +138,7 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
   </div>
   <p class="hint" id="startHint"></p>
   <button class="btn" id="startBtn">Starta</button>
-  <button class="handle" id="moreBtn" aria-label="Öppna inställningar"><span class="gbar" aria-hidden="true"></span><span>Inställningar</span></button>
+  <button class="handle" id="moreBtn" aria-label="Öppna inställningar"><svg width="20" height="11" viewBox="0 0 20 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5l8-8 8 8"/></svg><span>Inställningar</span></button>
 </div>
 <div class="panel" id="setPanel" role="dialog" aria-label="Inställningar" inert>
   <div class="phead"><span class="gbar" aria-hidden="true"></span><div class="prow"><h2>Inställningar</h2><button class="lnk pclose" style="font-weight:600">Klar</button></div></div>
@@ -186,7 +188,7 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
     <p style="margin:0 0 10px"><b>3. Efter kokpunkten.</b> Fullt kok håller kokpunkten. Sjud antas ligga 5 °C under. Läggs äggen i kokande vatten kyler de vattnet enligt energibalansen, och plattan värmer tillbaka. Plattans effektiva effekt i vattnet räknas baklänges ur den senaste uppvärmningen, P = K·C, där K är uppvärmningstakten och C vattnets och äggens värmekapacitet. Finns ingen uppvärmning används 1,8 kW. Avstängd platta håller kokpunkten under restvärmen (τ), sedan svalnar vattnet mot 21 °C med en antagen tidskonstant på 40 min (kastrull med lock). Samtidigt tar äggen värme ur vattnet enligt energibalansen.</p>
     <p style="margin:0 0 10px"><b>4. Ägget.</b> Ägget räknas som ett homogent klot med samma volym som ägget, med densitet 1,038 g/cm³, värmeledningsförmåga 0,54 W/(m·K) och specifik värme 3,7 J/(g·K), samma som i Williams modell. Värmeledningsekvationen i sfäriska koordinater löses numeriskt (explicita finita differenser, 24 skal). Ytan har vattnets temperatur så länge ägget ligger i vattnet.</p>
     <p style="margin:0 0 10px"><b>5. Efter larmet.</b> ”Häll av + kallt” ger ytan 15 °C. ”Häll av” ger värmeövergång till luft (h = 25 W/(m²·K), 30 °C). ”Kvar i vattnet” håller vattnet varmt under plattans restvärme (τ) och låter det sedan svalna som vid avstängd platta, med äggen i vattnet. Beräkningen sträcker sig 20 min efter larmet. Gulans mitt fortsätter att bli varmare en stund, och det räknas med.</p>
-    <p style="margin:0 0 10px"><b>6. Kokgrad.</b> Stelningen räknas som en integral över tiden av en Arrhenius-faktor för temperaturen i gulans mitt, med aktiveringsenergin 470 kJ/mol för förtjockning och gelning av äggula (Vega &amp; Mercadé-Prieto 2011). Måltemperaturen definieras som den integral ett M-ägg (58 g, 5 °C) i kokande vatten får när mitten når just den temperaturen och ägget sedan spolas kallt. Larmet sätts så att ditt förlopp ger samma integral, så långsam uppvärmning och eftervärme räknas in.</p>
+    <p style="margin:0 0 10px"><b>6. Kokgrad.</b> Stelningen räknas som en integral över tiden av en Arrhenius-faktor för temperaturen i gulans mitt, D = ∫ exp(−Eₐ/R·(1/T − 1/T₀)) dt, med Eₐ = 470 kJ/mol för förtjockning och gelning av äggula (Vega &amp; Mercadé-Prieto 2011). Kokgrad X definieras som den integral ett M-ägg (58 g, 5 °C) i kokande vatten (100 °C) får när det spolas kallt just när mitten når X °C. Larmet sätts så att ditt förlopp ger samma integral, så långsam uppvärmning, sjud och eftervärme räknas in. Kokgraden är alltså ett mått på stelning uttryckt på en temperaturskala, inte en temperatur som nås. Zonerna är löskokt under 55, krämigt 55–66 och hårdkokt över 66.</p>
     <p style="margin:0 0 10px"><b>7. Tvärsnittet.</b> <i>Vitan:</i> ovalbumin, ungefär 65 % av vitans protein, denatureras enligt första ordningens kinetik med Ea ≈ 490 kJ/mol och halveringstid 37 min vid 72 °C (Weijers m.fl. 2003, mätt vid pH 7; färsk äggvita har högre pH). Andelen stelnad är 1 − e^(−∫k dt). Ovotransferrin, ungefär 14 %, stelnar tidigare men ingår inte. <i>Gulan:</i> integralen (470 kJ/mol) uttrycks som den temperatur som under 1 minut ger samma integral och skalas från 56 °C, där gulan börjar få struktur (Vega &amp; Mercadé-Prieto), till 72 °C. Den övre gränsen är ett antagande. Gulans radie antas vara 0,69 av äggets, alltså en tredjedel av volymen. Vitans temperatur i grafen mäts mitt i vitan, vid 0,85 av radien.</p>
     <p style="margin:0 0 10px"><b>Osäkert:</b> zongränserna 55 och 66 °C är satta efter vanliga koktider (ca 7 respektive 9 min i kokande vatten). Gulan börjar få struktur vid ca 56 °C enligt Vega &amp; Mercadé-Prieto. Sjudtemperaturen, avsvalningstiden och spisarnas fördröjning är antaganden. Verkliga ägg är ellipsoider med gula, vita och skal som har olika egenskaper.</p>
     <p style="margin:0;font-size:13px;color:var(--sec)">Källor: <a href="https://newton.ex.ac.uk/teaching/CDHW/egg" style="color:var(--tint)">C. D. H. Williams, The science of boiling an egg (Univ. of Exeter)</a> · <a href="https://doi.org/10.1007/s11483-010-9200-1" style="color:var(--tint)">Vega &amp; Mercadé-Prieto, Culinary Biophysics: on the Nature of the 6X °C Egg, Food Biophysics 6 (2011) 152–159</a> · <a href="https://doi.org/10.1110/ps.03242803" style="color:var(--tint)">Weijers m.fl., Heat-induced denaturation and aggregation of ovalbumin at neutral pH described by irreversible first-order kinetics, Protein Science 12 (2003) 2693–2703</a> · <a href="https://www.mt.com/us/en/home/supportive_content/matchar_apps/MatChar_HB1004.html" style="color:var(--tint)">Mettler Toledo, Egg protein denaturation (DSC, äggvitans sammansättning)</a></p>
@@ -204,14 +206,13 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
     <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Vattnets och gulans temperatur över tid"></svg></div>
   </div>
   <div class="xsec">
-    <svg id="xsec" width="104" height="104" viewBox="-52 -52 104 104" role="img" aria-label="Tvärsnitt av ägget med stelningsgrad"></svg>
+    <svg id="xsec" width="96" height="112" viewBox="0 0 120 140" role="img" aria-label="Tvärsnitt av ägget: andel stelnad och temperatur i vitan och gulans mitt"></svg>
     <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
       <p class="now" id="nowTxt" aria-live="polite"></p>
-      <p class="xs" id="xsTxt"></p>
     </div>
   </div>
   <div id="runActions" style="display:flex;flex-direction:column;gap:10px"></div>
-  <button class="handle" id="runMore" aria-label="Öppna detaljer"><span class="gbar" aria-hidden="true"></span><span>Detaljer</span></button>
+  <button class="handle" id="runMore" aria-label="Öppna detaljer"><svg width="20" height="11" viewBox="0 0 20 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5l8-8 8 8"/></svg><span>Detaljer</span></button>
 </div>
 <div class="panel" id="detPanel" role="dialog" aria-label="Detaljer" inert>
   <div class="phead"><span class="gbar" aria-hidden="true"></span><div class="prow"><h2>Detaljer</h2><button class="lnk pclose" style="font-weight:600">Klar</button></div></div>
@@ -300,7 +301,7 @@ const P_EFF=1800;
 // Gulans radie ca 0,69·R (gula ≈ 1/3 av äggets volym). Vitans temperatur mäts mitt i vitan (≈ 0,85·R).
 const IYOLK=Math.round(0.69*(NODES-1)),IWHITE=Math.round(0.85*(NODES-1));
 function simulate(p,A,series,tSnap){
-  const R=radius(p.m),dr=R/(NODES-1),dt=0.15*dr*dr/ALPHA,w=water(p),iTref=1/(p.target+273.15);
+  const R=radius(p.m),dr=R/(NODES-1),dt=0.15*dr*dr/ALPHA,w=water(p),iTref=ITREF0;
   let T=new Array(NODES).fill(p.egg0),N=new Array(NODES),t=0,peak=-1,peakT=0,out=[],nextS=0,down=0,D=0;
   const end=A+1200,c=ALPHA*dt/(dr*dr);
   const off=p.after==='off',tOff=w.tBoil+p.lag,wsum=(NODES-1)*NODES*(2*NODES-1)/6;
@@ -334,17 +335,22 @@ function simulate(p,A,series,tSnap){
     N[NODES-1]=ts;const x=T;T=N;N=x;t+=dt;
   }
   if(peak<0)peak=T[0];
+  if(Ds&&!snap)snap={T:T.slice(),D:Ds.slice(),K:Ko.slice()};
   return {peak,peakT,D,series:out,tBoil:w.tBoil,snap};
 }
 // Referens: M-ägg från kylskåpet i kokande vatten (100 °C), spolas kallt, gulans mitt når exakt måltemperaturen.
 // Dess tids-temperaturintegral D blir målet för alla andra förlopp.
-const refCache={};
-function refD(target){
-  if(refCache[target])return refCache[target];
-  const p={m:58,egg0:5,Tb:100,T0:100,lag:1,drop:0,after:'full',cool:'rinse',target,tp:1};
-  let lo=0,hi=3600;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(simulate(p,m).peak>=target)hi=m;else lo=m}
-  return refCache[target]=simulate(p,hi).D;
-}
+// Kokgrad: referensförloppet är ett M-ägg (58 g, 5 °C) i kokande vatten (100 °C) som spolas kallt.
+// Tabell över larmtid → (gulans högsta mittemperatur, tids-temperaturintegral D). Kokgrad X = den integral
+// referensägget får när mitten precis når X °C. Byggs en gång (ca 450 simuleringar).
+const REF={pk:null,D:null};
+function refTable(){if(REF.pk)return REF;const p={m:58,egg0:5,Tb:100,T0:100,lag:1,drop:0,after:'full',cool:'rinse',target:45,tp:1},pk=[],D=[];
+  for(let A=0;A<=1800;A+=4){const r=simulate(p,A);pk.push(r.peak);D.push(r.D)}REF.pk=pk;REF.D=D;return REF}
+function interp(xs,ys,x,logY){let j=xs.findIndex(v=>v>=x);if(j<=0)return j===0?ys[0]:ys[ys.length-1];
+  const f=(x-xs[j-1])/(xs[j]-xs[j-1]);return logY?Math.exp(Math.log(ys[j-1])+f*(Math.log(ys[j])-Math.log(ys[j-1]))):ys[j-1]+f*(ys[j]-ys[j-1])}
+function refD(target){const r=refTable();return interp(r.pk,r.D,target,true)}
+function kokOf(D){const r=refTable();if(D<=r.D[0])return r.pk[0];return interp(r.D,r.pk,D,false)}
+const fmtK=v=>(Math.round(v*2)/2).toFixed(v%1?1:0).replace('.',',');
 function findAlarm(p){
   const key=JSON.stringify(p);if(cache.key===key)return cache.A;
   const goal=refD(p.target),tb=water(p).tBoil;let lo=0,hi=tb+3600;
@@ -384,13 +390,13 @@ function renderHome(){
   if(S.mode==='auto'&&!curProfile())S.mode='manual';
   renderSeg();
   const b=band(+S.target),col=[['#F2A60C','#FFD04A',.6],['#E8960F','#FFC23A',.45],['#E3B24A','#F8DA80',.15]][b];
-  $('tgt').value=S.target;$('tgtVal').textContent=deg(+S.target,1)+' · '+NAMES[b];
+  $('tgt').value=S.target;$('tgtVal').textContent=fmtK(+S.target)+' · '+NAMES[b];
   document.querySelectorAll('.bands span').forEach((s,i)=>s.classList.toggle('on',i===b));
-  $('yolkOut').setAttribute('stop-color',col[0]);$('yolkIn').setAttribute('stop-color',col[1]);$('yolkHi').setAttribute('opacity',col[2]);
   $('heatSel').innerHTML='<option value="manual">Jag trycker vid kok</option>'+P.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
   $('heatSel').value=S.mode==='auto'?S.profileId:'manual';
   const pr=S.mode==='auto'?curProfile():null;
   const p=baseParams(),A=findAlarm(p);
+  $('homeEgg').innerHTML=eggSVG(simulate(p,A,false,A+1200).snap,false);
   $('eggN').textContent=S.eggs;$('eggMinus').disabled=S.eggs<=1;$('eggPlus').disabled=S.eggs>=24;
   const diff=pr&&!pr.boiling&&pr.eggs!=null&&pr.eggs!==S.eggs;
   const hint=pr&&pr.boiling?'Lägg äggen i vatten som redan kokar och tryck Starta samtidigt.':!S.started?'Lägg äggen i kallt vatten, slå på plattan och tryck Starta.':'';
@@ -453,33 +459,42 @@ function renderRun(t,A,force){
   $('runChip').hidden=!run.auto;if(run.auto)$('runChip').textContent='Auto · '+run.profile.name;
   if(ph==='heat'&&!run.auto){$('bigPre').textContent='';$('bigTime').textContent=fmt(t);$('bigPost').textContent='sedan start'}
   else if(ph==='heat'){$('bigPre').textContent='Kokar om ungefär';$('bigTime').textContent=fmt(run.p.tp-t);$('bigPost').textContent=''}
-  else if(ph==='boil'){$('bigPre').textContent='';$('bigTime').textContent=fmt(A-t);$('bigPost').textContent='kvar till '+NAMES[band(run.p.target)]+' ('+deg(run.p.target,1)+')'}
+  else if(ph==='boil'){$('bigPre').textContent='';$('bigTime').textContent=fmt(A-t);$('bigPost').textContent='kvar till kokgrad '+fmtK(run.p.target)+' ('+NAMES[band(run.p.target)]+')'}
   else{$('bigPre').textContent='';$('bigTime').textContent='Klart!';$('bigPost').textContent='Larmet gick för '+fmtShort(t-A)+' sedan'}
   if(!force&&Date.now()-lastDraw<1000)return;lastDraw=Date.now();
   const sim=simulate(run.p,A,true,Math.min(t,A+1100)),s=sim.series;
   if(sim.snap)drawXsec(sim.snap);
   // Statusrad: hur blir ägget om det tas upp just nu (med valt sätt efter larmet, eftervärme inräknad)?
-  if(ph==='done'){$('nowTxt').innerHTML=`Gulans mitt når <b>${deg(sim.peak)}</b>: ${esc(texture(sim.peak))}.`}
-  else{const pk=simulate(run.p,Math.max(t,1)).peak;
-    $('nowTxt').innerHTML=pk<40?'Tar du upp ägget nu är gulan fortfarande rå.':`Tar du upp ägget nu: <b>${esc(texture(pk))}</b> (gulans mitt ca ${deg(pk)}).`}
+  if(ph==='done'){const k=kokOf(sim.D);$('nowTxt').innerHTML=`Kokgrad ${fmtK(k)}: <b>${esc(texture(k))}</b>.`}
+  else{const k=kokOf(simulate(run.p,Math.max(t,1)).D);
+    $('nowTxt').innerHTML=k<45?'Tar du upp ägget nu är gulan fortfarande rå.':`Tar du upp ägget nu: <b>${esc(texture(k))}</b> (kokgrad ${fmtK(k)}).`}
   const at=x=>{let i=s.findIndex(q=>q.t>=x);if(i<0)i=s.length-1;return s[i]};
   const cur=at(t);
   $('rWater').textContent=cur.w==null?(run.p.cool==='rinse'?'kallt vatten':'avhällt'):(run.pressed||ph!=='heat'?'':'~ ')+deg(cur.w);
-  $('rYolk').textContent=deg(cur.c)+' → '+deg(run.p.target)+(ph==='done'?'':' (max '+deg(sim.peak)+')');
+  $('rYolk').textContent=deg(cur.c)+' (max '+deg(sim.peak)+')';
   const clock=new Date(run.t0+A*1000);
   $('rAlarm').textContent=cache.unreach?'nås inte, slå på plattan igen':cache.over?'när det kokar (gulan når ca '+deg(cache.over)+')':clock.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})+' · efter '+fmtShort(A);
   drawChart(s,t,A,run.p);
 }
 function mix(a,b,f){const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),x=h(a),y=h(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*f).toString(16).padStart(2,'0')).join('')}
-function drawXsec(sn){
-  const N=NODES,Rp=48;let out='<circle r="50" fill="#E9E1D3"/>',wSum=0,wSet=0,ySum=0,ySet=0;
-  for(let i=N-1;i>=0;i--){const yolk=i<=IYOLK,f=yolk?yolkDeg(teq(sn.D[i])):1-Math.exp(-sn.K[i]),r=Rp*(i+0.5)/(N-1);
-    out+=`<circle r="${Math.min(Rp,r).toFixed(2)}" fill="${yolk?mix('#F29A00','#F5D46E',f):mix('#D5E3EC','#FFFFFF',f)}"/>`;
-    const v=(i+.5)**2;if(yolk){ySum+=v;ySet+=v*f}else{wSum+=v;wSet+=v*f}}
-  out+=`<circle r="${(Rp*(IYOLK+0.5)/(N-1)).toFixed(2)}" fill="none" stroke="#8A4A00" stroke-opacity=".25"/>`;
-  $('xsec').innerHTML=out;
-  $('xsTxt').textContent=`Stelnat: vitan ${Math.round(100*wSet/wSum)} %, gulan ${Math.round(100*ySet/ySum)} %. Vitan ${deg(sn.T[IWHITE])}, mitten ${deg(sn.T[0])}.`;
+const EGG='M60 5C89 5 113 48 113 85C113 115 89 133 60 133C31 133 7 115 7 85C7 48 31 5 60 5Z';
+// Tvärsnitt i äggform: vitans skal som skalade äggkonturer, gulans skal som cirklar. Färg efter stelningsgrad.
+function eggSVG(sn,labels){
+  const N=NODES;let out=`<ellipse cx="60" cy="135" rx="34" ry="4" fill="#000" opacity=".1"/>`,wSum=0,wSet=0,ySum=0,ySet=0;
+  for(let i=N-1;i>IYOLK;i--){const f=sn?1-Math.exp(-sn.K[i]):0,sc=Math.min(1,(i+.5)/(N-1));
+    out+=`<path d="${EGG}" transform="translate(60 86) scale(${sc.toFixed(3)}) translate(-60 -86)" fill="${mix('#D3E2EC','#FFFFFF',f)}"${i===N-1?' stroke="#000" stroke-opacity=".1" stroke-width="1.5"':''}/>`;
+    const v=(i+.5)**2;wSum+=v;wSet+=v*f}
+  for(let i=IYOLK;i>=0;i--){const f=sn?yolkDeg(teq(sn.D[i])):0,r=30*Math.min(1,(i+.5)/(IYOLK+.5));
+    out+=`<circle cx="60" cy="86" r="${r.toFixed(2)}" fill="${mix('#F29A00','#F5D46E',f)}"/>`;
+    const v=(i+.5)**2;ySum+=v;ySet+=v*f}
+  const yd=ySet/ySum;
+  out+=`<circle cx="60" cy="86" r="30" fill="none" stroke="#8A4A00" stroke-opacity=".2" stroke-width="1.2"/><ellipse cx="49" cy="75" rx="9" ry="5" transform="rotate(-32 49 75)" fill="#FFF" opacity="${(0.55*(1-yd)+0.08).toFixed(2)}"/>`;
+  if(labels&&sn){const w=Math.round(100*wSet/wSum),y=Math.round(100*yd);
+    out+=`<text x="60" y="34" text-anchor="middle" font-size="14" font-weight="700" fill="#2C2C2E">${w} %</text><text x="60" y="48" text-anchor="middle" font-size="11" fill="#48484A">${Math.round(sn.T[IWHITE])}°</text>`+
+      `<text x="60" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#3D2200">${y} %</text><text x="60" y="102" text-anchor="middle" font-size="11" fill="#3D2200">${Math.round(sn.T[0])}°</text>`}
+  return out;
 }
+function drawXsec(sn){$('xsec').innerHTML=eggSVG(sn,true)}
 function drawChart(s,t,A,p){
   const svg=$('chart'),W=svg.clientWidth||320,H=svg.clientHeight||170,L=30,Rm=8,Tp=8,B=18;
   const tmax=Math.max(s[s.length-1].t,t+10),x=v=>L+(W-L-Rm)*v/tmax,y=v=>Tp+(H-Tp-B)*(1-v/105);
@@ -487,7 +502,6 @@ function drawChart(s,t,A,p){
   const grid=[0,50,100].map(v=>`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--sep)" stroke-width=".5"/><text x="${L-4}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--sec)">${v}°</text>`).join('');
   const mins=[];for(let m=0;m*60<=tmax;m+=tmax>900?4:2)mins.push(`<text x="${x(m*60)}" y="${H-4}" text-anchor="middle" font-size="11" fill="var(--sec)">${m}</text>`);
   svg.innerHTML=grid+mins.join('')+
-   `<line x1="${L}" x2="${W-Rm}" y1="${y(p.target)}" y2="${y(p.target)}" stroke="var(--yolk)" stroke-dasharray="2 4"/><text x="${W-Rm}" y="${y(p.target)-5}" text-anchor="end" font-size="11" fill="var(--yolk)">mål ${p.target}°</text>`+
    `<line x1="${x(A)}" x2="${x(A)}" y1="${Tp}" y2="${H-B}" stroke="var(--tint)" stroke-width="1" stroke-dasharray="3 3"/>`+
    `<path d="${path('w',0,t)}" fill="none" stroke="var(--water)" stroke-width="3" stroke-linecap="round"/><path d="${path('w',t,1e9)}" fill="none" stroke="var(--water)" stroke-width="2" stroke-dasharray="5 5" opacity=".8"/>`+
    `<path d="${path('e',0,t)}" fill="none" stroke="var(--white)" stroke-width="2.5" stroke-linecap="round"/><path d="${path('e',t,1e9)}" fill="none" stroke="var(--white)" stroke-width="1.5" stroke-dasharray="4 5" opacity=".8"/>`+
@@ -566,22 +580,34 @@ $('heatSel').onchange=e=>{const v=e.target.value;if(v==='manual')S.mode='manual'
 // Blad som dras upp nerifrån (inställningar och detaljer)
 let openP=null;
 function openPanel(id){const p=$(id);if(id==='setPanel')renderSettings();p.inert=false;p.style.transform='';p.classList.add('open');$('backdrop').classList.add('on');openP=p}
-function closePanel(){if(!openP)return;const p=openP;p.style.transition='';p.style.transform='';p.classList.remove('open');p.inert=true;$('backdrop').classList.remove('on');openP=null}
-function handleGesture(btn,id){let y0=null,done=false;
-  btn.addEventListener('pointerdown',e=>{y0=e.clientY;done=false});
-  btn.addEventListener('pointermove',e=>{if(y0!=null&&!done&&y0-e.clientY>24){done=true;openPanel(id)}});
-  btn.addEventListener('pointerup',()=>{y0=null});
-  btn.addEventListener('click',()=>{if(!done)openPanel(id);done=false})}
-handleGesture($('moreBtn'),'setPanel');handleGesture($('runMore'),'detPanel');
-document.querySelectorAll('.panel').forEach(p=>{
-  const h=p.querySelector('.phead');let y0=null,dy=0;
-  h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;y0=e.clientY;dy=0;p.style.transition='none';h.setPointerCapture(e.pointerId)});
-  h.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);p.style.transform=`translateY(${dy}px)`});
-  const end=()=>{if(y0==null)return;y0=null;p.style.transition='';if(dy>80)closePanel();else p.style.transform=''};
-  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
-  p.querySelector('.pclose').onclick=closePanel});
-$('backdrop').onclick=closePanel;
+function closePanel(){if(!openP)return;const p=openP;p.style.transition='';p.style.transform='';p.classList.remove('open');p.inert=true;const bd=$('backdrop');bd.classList.remove('on');bd.style.pointerEvents='auto';setTimeout(()=>bd.style.pointerEvents='',450);openP=null}
+// Öppna: tryck på pilen eller svep uppåt var som helst på skärmen. Stäng: tryck utanför eller svep nedåt.
+$('moreBtn').onclick=()=>openPanel('setPanel');$('runMore').onclick=()=>openPanel('detPanel');
+{let y0=null,x0=0,dy=0,mode=null,panel=null;
+ const skip=el=>el.closest('input[type=range],select,input[type=text],input[type=number],.sheet');
+ document.addEventListener('pointerdown',e=>{if(!$('shade').hidden||skip(e.target)){y0=null;return}
+   y0=e.clientY;x0=e.clientX;dy=0;
+   if(openP){const inPanel=e.target.closest('.panel');const body=openP.querySelector('.pbody');
+     mode=(!inPanel||e.target.closest('.phead')||body.scrollTop<=0)?'close':null;panel=openP}
+   else mode='open'},{passive:true});
+ document.addEventListener('pointermove',e=>{if(y0==null||!mode)return;dy=e.clientY-y0;
+   if(mode==='open'&&dy<-40&&Math.abs(e.clientX-x0)<Math.abs(dy)){openPanel($('run').hidden?'setPanel':'detPanel');y0=null}
+   else if(mode==='close'&&panel&&dy>0){panel.style.transition='none';panel.style.transform=`translateY(${dy}px)`}},{passive:true});
+ const end=()=>{if(y0!=null&&mode==='close'&&panel){panel.style.transition='';if(dy>80)closePanel();else panel.style.transform=''}y0=null;mode=null};
+ document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+ // Hindra att bladets innehåll börjar scrolla när man drar nedåt från toppen (annars avbryts gesten)
+ let ty0=null;document.addEventListener('touchstart',e=>{ty0=e.touches[0].clientY},{passive:true});
+ document.addEventListener('touchmove',e=>{if(mode==='close'&&openP&&ty0!=null&&e.touches[0].clientY>ty0&&openP.querySelector('.pbody').scrollTop<=0)e.preventDefault();
+   if(mode==='open'&&!openP&&e.cancelable)e.preventDefault()},{passive:false});}
+document.querySelectorAll('.panel').forEach(p=>{p.querySelector('.pclose').onclick=closePanel});
+$('backdrop').addEventListener('pointerdown',e=>{e.preventDefault();closePanel()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
+$('kokInfo').onclick=()=>{openSheet(`<div class="nav"><span></span><span class="t">Kokgrad</span><button class="lnk r" id="kiOk" style="font-weight:600">Klar</button></div>
+  <div style="font-size:16px;line-height:1.45;margin:0 4px;display:flex;flex-direction:column;gap:10px">
+  <p style="margin:0">Kokgraden anger hur mycket gulan har stelnat, inte en temperatur som ska nås. Stelningen beror på både temperatur och tid.</p>
+  <p style="margin:0"><b>Kokgrad 63</b> betyder att gulans mitt stelnar lika mycket som hos ett medelstort ägg (58 g) direkt från kylen som läggs i kokande vatten och spolas kallt när mitten precis når 63 °C.</p>
+  <p style="margin:0">Samma kokgrad ger därför samma gula, oavsett om du startar i kallt eller kokande vatten, kokar fullt eller sjuder. Appen räknar ut tiden så att det blir så.</p>
+  <p style="margin:0;font-size:13px;color:var(--sec)">Mer om fysiken finns längst ner under Inställningar.</p></div>`);$('kiOk').onclick=closeSheet};
 $('startBtn').onclick=start;$('cancelBtn').onclick=stopRun;
 $('gpsBtn').onclick=fetchAlt;
 $('resetBtn').onclick=()=>{S={...DEF};save();renderSettings()};

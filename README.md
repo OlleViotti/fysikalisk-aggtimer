@@ -8,14 +8,14 @@ På iPhone: öppna länken i Safari → Dela → *Lägg till på hemskärmen*.
 
 ## Så används den
 
-1. Välj måltemperatur i gulans mitt med reglaget (zoner för löskokt, krämigt och hårdkokt visas ovanför), storlek, antal ägg och om äggen kommer från kylskåpet.
+1. Välj **kokgrad** med reglaget (zoner för löskokt, krämigt och hårdkokt visas ovanför; tryck på i-knappen för en förklaring), storlek, antal ägg och om äggen kommer från kylskåpet.
 2. Lägg äggen i kallt vatten, slå på plattan och tryck **Starta**.
 3. **Jag trycker:** tryck *Det kokar nu* när vattnet kokar. Uppvärmningstiden kan sparas som en **profil** (spis, vattnets starttemperatur, vattenmängd, antal ägg och tid till kok).
 4. **Auto:** välj en profil. Tre finns från början: *Lägg äggen i kokande vatten* (lägg i äggen och tryck Starta samtidigt), *Induktion (uppskattad)*, 6:00 till kok, och *Gammaldags spis (uppskattad)*, 11:00 till kok. Spistiderna är grova uppskattningar för 1,5 l vatten från 10 °C och 4 M-ägg. Eller välj en egen sparad profil, så räknar appen ut när det kokar. Kokar det tidigare kan du trycka *Det kokar redan* och uppdatera profilen.
 5. Under kokningen visas tiden, grafen över vattnets och gulans temperatur och en rad som beskriver hur gulan blir om du tar upp ägget just nu. Detaljerna finns i bladet som dras upp nerifrån.
 6. Välj vad du gör när larmet går: *Häll av*, *Häll av + kallt* (spola i kallt vatten) eller *Kvar i vattnet* (plattan stängs av och äggen ligger kvar). Eftervärmen räknas med.
 
-Startskärmen visar bara det viktigaste. Dra upp bladet längst ner (eller tryck på Inställningar) för alla inställningar, profiler och en beskrivning av fysiken. Appen öppnar i samma läge och med samma profil som senast. Inställningar och profiler sparas lokalt i webbläsaren.
+Startskärmen visar bara det viktigaste. Svep uppåt var som helst (eller tryck på pilen längst ner) för alla inställningar, profiler och en beskrivning av fysiken. Appen öppnar i samma läge och med samma profil som senast. Inställningar och profiler sparas lokalt i webbläsaren.
 
 ## Fysiken
 
@@ -24,8 +24,7 @@ Startskärmen visar bara det viktigaste. Dra upp bladet längst ner (eller tryck
 3. **Efter kokpunkten.** *Fullt kok* håller kokpunkten. *Sjud* antas ligga 5 °C under. Läggs äggen i kokande vatten kyler de vattnet enligt energibalansen (antal ägg, vikt och vattenmängd), och plattan värmer tillbaka. Plattans effektiva effekt i vattnet räknas baklänges ur uppvärmningen, P = K·C, där K är uppvärmningstakten efter fördröjningen och C vattnets och äggens värmekapacitet. Vid kokande vatten används den senast beräknade effekten, eller 1,8 kW om ingen finns. *Stänger av plattan* håller kokpunkten under restvärmen (τ). Sedan svalnar vattnet mot 21 °C med tidskonstanten 40 min, samtidigt som äggen tar värme ur vattnet enligt energibalansen.
 4. **Ägget.** Ägget räknas som ett homogent klot med samma volym, med densitet 1,038 g/cm³, värmeledningsförmåga 0,54 W/(m·K) och specifik värme 3,7 J/(g·K) (Williams). Värmeledningsekvationen i sfäriska koordinater löses med explicita finita differenser (24 skal). Ytan har vattnets temperatur så länge ägget ligger i vattnet.
 5. **Efter larmet.** *Häll av + kallt* ger ytan 15 °C. *Häll av* ger värmeövergång till luft (h = 25 W/(m²·K), 30 °C). *Kvar i vattnet* håller vattnet varmt under plattans restvärme (τ) och låter det sedan svalna som vid avstängd platta, med äggen i vattnet. Beräkningen sträcker sig 20 min efter larmet. Räcker det att stänga av plattan när det kokar för att gulan ska bli varmare än målet, så säger appen det.
-6. **Kokgrad.** Stelningen räknas som en integral över tiden av en Arrhenius-faktor för temperaturen i gulans mitt, med aktiveringsenergin 470 kJ/mol för förtjockning och gelning av äggula (Vega & Mercadé-Prieto 2011). Måltemperaturen definieras som den integral ett M-ägg (58 g, 5 °C) i kokande vatten får när mitten når just den temperaturen och ägget sedan spolas kallt. Larmet sätts så att det verkliga förloppet ger samma integral, så långsam uppvärmning och eftervärme räknas med.
-
+6. **Kokgrad.** Stelningen räknas som en integral över tiden av en Arrhenius-faktor för temperaturen i gulans mitt, D = ∫ exp(−Eₐ/R·(1/T − 1/T₀)) dt, med Eₐ = 470 kJ/mol (Vega & Mercadé-Prieto 2011). *Kokgrad X* definieras som den integral ett M-ägg (58 g, 5 °C) i kokande vatten (100 °C) får när det spolas kallt just när mitten når X °C. Kokgraden är alltså ett mått på stelning uttryckt på en temperaturskala, inte en temperatur som nås. Larmet sätts så att det verkliga förloppet ger samma integral, så uppvärmning, sjud och eftervärme räknas med.
 7. **Tvärsnittet och vitan.** *Vitan:* ovalbumin (ca 65 % av vitans protein) denatureras enligt irreversibel första ordningens kinetik, Ea ≈ 490 kJ/mol och halveringstid 37 min vid 72 °C (Weijers m.fl. 2003, pH 7). Andelen stelnad är 1 − e^(−∫k dt). *Gulan:* integralen (470 kJ/mol) uttrycks som den temperatur som under 1 minut ger samma integral och skalas från 56 °C, där gulan börjar få struktur enligt Vega & Mercadé-Prieto, till 72 °C. Vitans temperatur i grafen mäts vid 0,85·R och gulans radie antas vara 0,69·R.
 
 ### Antaganden utan källa
