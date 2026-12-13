@@ -154,9 +154,8 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
 .eggbox{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .eggbox:active svg{transform:scale(.97);transition:transform .08s}
 .eggbox svg{transition:transform .15s}
-.eggact{position:absolute;z-index:1;left:50%;top:57%;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;
+.eggact{position:absolute;z-index:1;left:50%;top:60.6%;transform:translate(-50%,-50%);line-height:1;pointer-events:none;white-space:nowrap;
   font-size:7.5cqh;font-weight:700;letter-spacing:.3px;color:#FFF;text-shadow:0 1px 3px rgba(90,40,0,.55)}
-.eggact.warn{color:#FFF;background:var(--red);padding:.15em .55em;border-radius:1em;text-shadow:none}
 .ctl{display:flex;flex-direction:column;gap:6px;padding:0 2px}
 .khead{display:flex;justify-content:space-between;align-items:center;padding:0 2px}
 .klab{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--sec);text-transform:uppercase;letter-spacing:.4px}
@@ -218,7 +217,7 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
   </div>
   <p class="ft">Ägg direkt från kylen håller ca 5 °C. Rumstemperaturen används när vattnet och äggen svalnar.</p>
 
-  <h2 class="hd">Vatten och spis (läget Jag trycker)</h2>
+  <h2 class="hd">Vatten och spis (läget Manuellt)</h2>
   <div class="g">
     <label class="row">Vattnets starttemperatur<span><input class="in" type="number" inputmode="decimal" data-key="waterT" id="i-waterT"> °C</span></label>
     <label class="row">Vattenmängd<span><input class="in" type="number" inputmode="decimal" step="0.1" data-key="waterL" id="i-waterL"> l</span></label>
@@ -439,7 +438,7 @@ function renderControls(){
   const tg=run?run.p.target:+S.target,b=band(tg);
   if(document.activeElement!==$('tgt'))$('tgt').value=tg;$('tgtVal').textContent=fmtK(tg)+' · '+NAMES[b];
   document.querySelectorAll('.bands span').forEach((s,i)=>s.classList.toggle('on',i===b));
-  const opts='<option value="manual">Jag trycker vid kok</option>'+P.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  const opts='<option value="manual">Manuellt: tryck då det kokar</option>'+P.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
   if($('heatSel').__o!==opts){$('heatSel').innerHTML=opts;$('heatSel').__o=opts}
   $('heatSel').value=run?(run.auto?run.profile.id:'manual'):S.mode==='auto'?S.profileId:'manual';
   const hs=$('heatSel');$('heatTxt').textContent=hs.value==='manual'?'Manuellt':hs.selectedIndex>=0?hs.options[hs.selectedIndex].text:'';
@@ -555,10 +554,10 @@ let stopArm=0,stopT=null;
 function armStop(){
   if(Date.now()<stopArm){stopArm=0;clearTimeout(stopT);stopRun();return}
   stopArm=Date.now()+3000;const st=$('aStop'),ea=$('eggAct'),old=ea.textContent;
-  if(st){st.textContent='Stoppa?';st.classList.remove('sec');st.style.background='var(--red)';st.style.color='#FFF'}
-  ea.textContent='Stoppa?';ea.classList.add('warn');
+  if(st){st.textContent='Säkert?';}
+  ea.textContent='Säkert?';ea.classList.add('warn');
   clearTimeout(stopT);stopT=setTimeout(()=>{stopArm=0;const st=$('aStop');if(st){st.textContent='Stopp';st.style.background='';st.style.color='';st.classList.add('sec')}
-    if(ea.textContent==='Stoppa?'){ea.textContent=old;ea.classList.remove('warn')}},3000);
+    if(ea.textContent==='Säkert?'){ea.textContent=old;ea.classList.remove('warn')}},3000);
 }
 function renderRun(t,A,force){
   renderActions();
