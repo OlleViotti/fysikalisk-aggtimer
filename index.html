@@ -413,7 +413,7 @@ function renderHome(){
   const diff=pr&&!pr.boiling&&pr.eggs!=null&&pr.eggs!==S.eggs;
   const hint=pr&&pr.boiling?'Lägg äggen i vatten som redan kokar och tryck Starta samtidigt.':!S.started?'Lägg äggen i kallt vatten, slå på plattan och tryck Starta. Håll skärmen tänd och appen öppen. Larmet hörs inte om skärmen låses eller om du byter till en annan app.':'';
   $('startHint').textContent=hint;$('startHint').hidden=!hint;
-  $('etaPre').textContent=pr?'Klart om ca':'Uppskattat klart om ca';$('etaVal').textContent=Math.round(A/60)+' min';
+  $('etaPre').textContent=pr?'Klart om':'Uppskattat klart om';$('etaVal').textContent=fmtShort(A)+' min';
   let ft=pr?'':'Exakt tid när du har tryckt att det kokar.';
   if(diff)ft=`Tiden till kok är justerad för ${S.eggs} ägg (profilen: ${pr.eggs}).`;
   if(cache.unreach){ft=`Med avstängd platta svalnar vattnet innan gulan når ${deg(+S.target,1)}. Sänk måltemperaturen eller ändra ”Efter kokning” i inställningarna.`;$('etaVal').textContent='–'}
