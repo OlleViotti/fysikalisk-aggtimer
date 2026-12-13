@@ -412,11 +412,27 @@ function renderHome(){
 
 // ---------- Körning ----------
 async function keepAwake(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){wake=null}}
-function unlockAudio(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){audio=null}}
-function beep(){if(!audio)return;const t=audio.currentTime;[0,.25,.5].forEach(d=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.4,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.connect(g).connect(audio.destination);o.start(t+d);o.stop(t+d+.2)});try{navigator.vibrate?.([200,100,200])}catch(e){}}
+// Larmljud. På iPhone tystas Web Audio av ljudlöst läge, men ett <audio>-element spelar som media.
+// Ljudet (tre pip, 1,5 s) genereras som WAV i minnet och låses upp vid ett tryck (Starta).
+let alarmEl=null;
+function makeBeepWav(){const sr=16000,n=Math.round(sr*1.5),b=new DataView(new ArrayBuffer(44+n*2));
+  const w=(o,str)=>{for(let i=0;i<str.length;i++)b.setUint8(o+i,str.charCodeAt(i))};
+  w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);
+  b.setUint32(24,sr,true);b.setUint32(28,sr*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const t=i/sr,ph=t%0.25,on=t<0.75&&ph<0.18,env=on?Math.min(1,ph/0.01,(0.18-ph)/0.02):0;
+    b.setInt16(44+i*2,Math.round(env*0.8*32767*Math.sin(2*Math.PI*880*t)),true)}
+  let bin='';const u=new Uint8Array(b.buffer);for(let i=0;i<u.length;i++)bin+=String.fromCharCode(u[i]);return 'data:audio/wav;base64,'+btoa(bin)}
+function unlockAudio(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{if(!alarmEl){alarmEl=new Audio(makeBeepWav());alarmEl.loop=true;alarmEl.preload='auto'}
+    alarmEl.muted=true;const pr=alarmEl.play();const done=()=>{alarmEl.pause();alarmEl.currentTime=0;alarmEl.muted=false};pr&&pr.then?pr.then(done).catch(()=>{}):done()}catch(e){}
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){audio=null}}
+function startAlarm(){try{if(alarmEl){alarmEl.muted=false;alarmEl.currentTime=0;alarmEl.play().catch(()=>{})}}catch(e){}beep();beepT=setInterval(beep,2500)}
+function stopAlarm(){clearInterval(beepT);beepT=null;try{alarmEl&&alarmEl.pause()}catch(e){}}
+function beep(){if(!audio)return;if(audio.state!=='running'){try{audio.resume()}catch(e){}}const t=audio.currentTime;[0,.25,.5].forEach(d=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.4,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.connect(g).connect(audio.destination);o.start(t+d);o.stop(t+d+.2)});try{navigator.vibrate?.([200,100,200])}catch(e){}}
 // Pågående kokning sparas, så att den fortsätter om sidan laddas om (t.ex. efter Genvägar)
 function saveRun(){try{run?localStorage.setItem('agg.run',JSON.stringify({t0:run.t0,auto:run.auto,phase:run.phase,pressed:run.pressed,extra:run.extra,p:run.p,profile:run.profile,pendingSave:run.pendingSave||null})):localStorage.removeItem('agg.run')}catch(e){}}
-function restoreRun(){try{const r=JSON.parse(localStorage.getItem('agg.run')||'null');
+function restoreRun(){document.addEventListener('pointerdown',()=>{if(run)unlockAudio()},{once:true});try{const r=JSON.parse(localStorage.getItem('agg.run')||'null');
   if(!r||r.phase==='done'||Date.now()-r.t0>3*3600e3){localStorage.removeItem('agg.run');return false}
   run=r;show('run');tick(true);timer=setInterval(tick,250);keepAwake();
   if(run.pendingSave!=null){const tp=run.pendingSave;run.pendingSave=null;saveRun();sheetSave(tp)}return true}catch(e){return false}}
@@ -428,7 +444,7 @@ function start(){
   run={t0:Date.now(),auto,phase:'heat',pressed:false,extra:0,p:baseParams(),profile:auto?curProfile():null};
   show('run');tick();timer=setInterval(tick,250);saveRun();
 }
-function stopRun(){run=null;saveRun();clearInterval(timer);timer=null;clearInterval(beepT);beepT=null;run=null;try{wake?.release()}catch(e){}wake=null;closeSheet();show('home')}
+function stopRun(){run=null;saveRun();clearInterval(timer);timer=null;stopAlarm();run=null;try{wake?.release()}catch(e){}wake=null;closeSheet();show('home')}
 const now=()=>(Date.now()-run.t0)/1000;
 function press(){
   const t=now();run.pressed=true;
@@ -445,7 +461,7 @@ function tick(force){
   run.p={...run.p,cool:S.cool};
   const A=findAlarm(run.p)+run.extra;run.A=A;
   if(run.phase==='heat'&&run.auto&&t>=run.p.tp)run.phase='boil';
-  if(run.phase!=='done'&&t>=A){run.phase='done';beep();beepT=setInterval(beep,2500);renderActions()}
+  if(run.phase!=='done'&&t>=A){run.phase='done';startAlarm();renderActions()}
   renderRun(t,A,force);
 }
 let actionsKey='';
