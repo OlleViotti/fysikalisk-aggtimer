@@ -136,7 +136,7 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
   <h1 style="margin-top:-10px">Inställningar</h1>
   <h2 class="hd">Profiler</h2>
   <div class="g" id="profList"></div>
-  <p class="ft">En profil sparas när du trycker ”Det kokar nu”. Den innehåller spis, vattnets starttemperatur och tiden till kok.</p>
+  <p class="ft">Tre profiler finns från början. Tiderna för induktion och gammaldags spis är uppskattade, så rätta dem med ”Det kokar redan” första gången. En egen profil sparas när du trycker ”Det kokar nu”. Den innehåller spis, vattnets starttemperatur och tiden till kok.</p>
 
   <h2 class="hd">Ägg</h2>
   <div class="g">
@@ -202,7 +202,14 @@ const RHO=1038,KEGG=0.54,CEGG=3700,ALPHA=KEGG/(RHO*CEGG),NODES=24;
 let S={...DEF},P=[],run=null,timer=null,lastDraw=0,audio=null,wake=null,beepT=null,cache={};
 const $=id=>document.getElementById(id);
 
-function load(){try{S={...DEF,...JSON.parse(localStorage.getItem('agg.s')||'{}')};P=JSON.parse(localStorage.getItem('agg.p')||'[]')}catch(e){}}
+// Färdiga profiler. Tiderna för spisarna är uppskattningar (1,5 l vatten från 10 °C och 4 M-ägg,
+// ca 640 kJ till kokpunkten: induktion ca 1,8 kW effektivt ≈ 6 min, gjutjärnsplatta ca 1 kW + trög start ≈ 11 min).
+const BUILTIN=[
+  {id:'b-kok',name:'Lägg äggen i kokande vatten',boiling:true,stove:'ind',waterT:100,waterL:1.5,press:'roll',boilTime:0},
+  {id:'b-ind',name:'Induktion (uppskattad)',stove:'ind',waterT:10,waterL:1.5,eggs:4,m:58,press:'roll',boilTime:360},
+  {id:'b-gjut',name:'Gammaldags spis (uppskattad)',stove:'gjut',waterT:10,waterL:1.5,eggs:4,m:58,press:'roll',boilTime:660}];
+function load(){try{S={...DEF,...JSON.parse(localStorage.getItem('agg.s')||'{}')};P=JSON.parse(localStorage.getItem('agg.p')||'[]')}catch(e){}
+  if(!S.seeded){P=[...BUILTIN.map(x=>({...x})),...P.filter(x=>!BUILTIN.some(b=>b.id===x.id))];S.seeded=1;save()}}
 function save(){try{localStorage.setItem('agg.s',JSON.stringify(S));localStorage.setItem('agg.p',JSON.stringify(P))}catch(e){}}
 const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const fmtShort=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -291,12 +298,12 @@ const heatCap=(liters,n,m)=>liters*4186+n*m*3.7;
 // Fler ägg i kastrullen gör uppvärmningen långsammare: delen efter spisens startfördröjning skalas
 // med kvoten mellan värmekapaciteterna. Används bara i Auto, där tiden kommer från en profil.
 function eggRatio(pr){const L=+pr.waterL||1.5,n0=pr.eggs??S.eggs,m0=pr.m??eggMass();return heatCap(L,S.eggs,eggMass())/heatCap(L,n0,m0)}
-function profileTp(pr){const lag=LAG[pr.stove];return lag+(pr.boilTime-lag)*eggRatio(pr)}
+function profileTp(pr){if(pr.boiling)return 1;const lag=LAG[pr.stove];return lag+(pr.boilTime-lag)*eggRatio(pr)}
 function baseParams(){
   const auto=S.mode==='auto'&&curProfile(),pr=auto?curProfile():{stove:S.stove,waterT:S.waterT,press:S.press,waterL:S.waterL};
-  const Tb=boilPoint(+S.alt||0),drop=pr.press==='bubb'?6:0,T0=+pr.waterT;
+  const Tb=boilPoint(+S.alt||0),drop=pr.press==='bubb'?6:0,boil=auto&&pr.boiling,T0=boil?Tb:+pr.waterT;
   const est=LAG[pr.stove]+(Tb-drop-T0)/(RATE[pr.stove]/60)*heatCap(+S.waterL||1.5,S.eggs,eggMass())/heatCap(1.5,4,58);
-  return {m:eggMass(),egg0:S.fridge?+S.fridgeT:+S.roomT,Tb,T0,lag:LAG[pr.stove],drop,after:S.after,n:S.eggs,L:+pr.waterL||+S.waterL||1.5,cool:S.cool,target:+S.target,
+  return {m:eggMass(),egg0:S.fridge?+S.fridgeT:+S.roomT,Tb,T0,lag:boil?1:LAG[pr.stove],drop,after:S.after,n:S.eggs,L:+pr.waterL||+S.waterL||1.5,cool:S.cool,target:+S.target,
     tp:auto?profileTp(pr):est};
 }
 
@@ -318,7 +325,8 @@ function renderHome(){
   const p=baseParams(),A=findAlarm(p);
   $('eggN').textContent=S.eggs;$('eggMinus').disabled=S.eggs<=1;$('eggPlus').disabled=S.eggs>=24;
   const diff=pr&&pr.eggs!=null&&pr.eggs!==S.eggs;
-  $('modeFt').textContent=S.mode==='auto'&&pr?`${STOVE[pr.stove]} · vatten ${deg(+pr.waterT)} · kokar efter ${fmtShort(diff?profileTp(pr):pr.boilTime)}${diff?` (sparad med ${pr.eggs} ägg, ${fmtShort(pr.boilTime)}; justerad för ${S.eggs} ägg)`:''}. Klart om ca ${Math.round(A/60)} min.`
+  $('startHint').textContent=S.mode==='auto'&&pr&&pr.boiling?'Lägg äggen i vatten som redan kokar och tryck Starta samtidigt.':'Lägg äggen i kallt vatten, slå på plattan och tryck Starta.';
+  $('modeFt').textContent=S.mode==='auto'&&pr&&pr.boiling?`Äggen läggs i kokande vatten. Klart om ca ${Math.round(A/60)} min.`:S.mode==='auto'&&pr?`${STOVE[pr.stove]} · vatten ${deg(+pr.waterT)} · kokar efter ${fmtShort(diff?profileTp(pr):pr.boilTime)}${diff?` (sparad med ${pr.eggs} ägg, ${fmtShort(pr.boilTime)}; justerad för ${S.eggs} ägg)`:''}. Klart om ca ${Math.round(A/60)} min.`
     :P.length?`Du trycker när det kokar. Uppskattat klart om ca ${Math.round(A/60)} min.`:'Du trycker när det kokar. Auto blir tillgängligt när du har sparat en profil.';
   if(cache.unreach)$('modeFt').textContent=`Med avstängd platta svalnar vattnet innan gulan når ${deg(+S.target,1)}. Sänk måltemperaturen eller välj fullt kok eller sjud under Inställningar → Efter kokning.`;
   else if(cache.over)$('modeFt').textContent=`Med ”Kvar i vattnet” blir gulan ca ${deg(cache.over)} även om plattan stängs av direkt när det kokar. Höj måltemperaturen eller välj ”Häll av”.`;
@@ -417,7 +425,7 @@ function sheetSave(tp){
   $('sYes').onclick=()=>{const id='p'+Date.now();const L=parseFloat($('sL').value)||1.5;S.waterL=L;P.push({id,name:($('sName').value||n).trim(),stove:S.stove,waterT:+S.waterT,waterL:L,eggs:S.eggs,m:eggMass(),press:S.press,boilTime:Math.round(tp)});S.profileId=id;save();closeSheet()};
 }
 function sheetUpdate(old,t){
-  if(Math.abs(old-t)<5)return;
+  if(Math.abs(old-t)<5||run.profile.boiling)return;
   const pr=run.profile;
   openSheet(`<div class="nav"><span></span><span class="t">Uppdatera profilen?</span><span></span></div>
   <p style="margin:0 4px">Det kokade efter <b>${fmtShort(t)}</b> i stället för ${fmtShort(old)}. Ska profilen ”${esc(pr.name)}” använda den nya tiden?</p>
@@ -434,7 +442,7 @@ function renderSettings(){
   $('i-alt').readOnly=S.altMode==='gps';
   $('bpSet').textContent=deg(boilPoint(+S.alt||0),1);
   $('altFt').textContent=S.altMode==='gps'?'Telefonens position används bara för att slå upp markhöjden. Lufttrycket räknas från höjden (standardatmosfär), vädret används inte.':'Ingen position delas. Lufttrycket räknas från höjden (standardatmosfär). På 2000 m kokar vattnet vid ca 93 °C.';
-  $('profList').innerHTML=P.length?P.map(x=>`<div class="blk"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><input class="in wide" style="text-align:left;text-align-last:left;width:auto;flex:1" data-pid="${esc(x.id)}" value="${esc(x.name)}" aria-label="Profilens namn"><button class="btn del" data-del="${esc(x.id)}">Ta bort</button></div><span style="font-size:13px;color:var(--sec)">${STOVE[x.stove]} · vatten ${deg(+x.waterT)} · ${x.press==='bubb'?'första bubblor':'rullande kok'} ${x.eggs!=null?' · '+x.eggs+' ägg · '+String(x.waterL).replace('.',',')+' l':''} · kokar efter ${fmtShort(x.boilTime)}</span></div>`).join(''):'<div class="row"><span class="v">Inga profiler än</span></div>';
+  $('profList').innerHTML=P.length?P.map(x=>`<div class="blk"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><input class="in wide" style="text-align:left;text-align-last:left;width:auto;flex:1" data-pid="${esc(x.id)}" value="${esc(x.name)}" aria-label="Profilens namn"><button class="btn del" data-del="${esc(x.id)}">Ta bort</button></div><span style="font-size:13px;color:var(--sec)">${x.boiling?'Äggen läggs i vatten som redan kokar':`${STOVE[x.stove]} · vatten ${deg(+x.waterT)} · ${x.press==='bubb'?'första bubblor':'rullande kok'} ${x.eggs!=null?' · '+x.eggs+' ägg · '+String(x.waterL).replace('.',',')+' l':''} · kokar efter ${fmtShort(x.boilTime)}`}</span></div>`).join(''):'<div class="row"><span class="v">Inga profiler än</span></div>';
 }
 async function fetchAlt(){
   const msg=$('gpsMsg');msg.classList.remove('err');msg.textContent='Hämtar position…';
