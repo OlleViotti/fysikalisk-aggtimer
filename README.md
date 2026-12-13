@@ -17,15 +17,9 @@ På iPhone: öppna länken i Safari → Dela → *Lägg till på hemskärmen*.
 
 Startskärmen visar bara det viktigaste. Svep uppåt var som helst (eller tryck på pilen längst ner) för alla inställningar, profiler och en beskrivning av fysiken. Appen öppnar i samma läge och med samma profil som senast. Inställningar och profiler sparas lokalt i webbläsaren.
 
-## Larm med låst skärm
+## Skärmen och larmet
 
-En webbapp kan inte ringa när skärmen är låst. Appen kan i stället starta en genväg som ställer iPhones vanliga timer på tiden som är kvar. Det sker vid Starta i Auto, när man trycker att det kokar och vid +30 s. Första gången visas en guide.
-
-1. Öppna **Genvägar**, tryck **+** och döp genvägen till exakt **Fysikalisk äggtimer**.
-2. Lägg till åtgärden **Starta timer**, tryck på tiden och välj variabeln **Genvägsindata** med enheten sekunder.
-3. Tryck **Testa** i appen. Du ska få en timer på 10 sekunder i Klocka.
-
-Appen anropar `shortcuts://x-callback-url/run-shortcut?name=…&input=text&text=<sekunder>`. En pågående kokning sparas i webbläsaren, så att den fortsätter om sidan laddas om när man kommer tillbaka från Genvägar.
+Appen försöker hålla skärmen tänd under kokningen (Wake Lock). Larmet spelas av sidan själv och hörs därför inte om skärmen låses. Byter du till en annan app och tillbaka räknas allt om från klockan, och en pågående kokning sparas i webbläsaren så att den fortsätter även om sidan laddas om.
 
 ## Fysiken
 
