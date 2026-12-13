@@ -160,7 +160,7 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
   <div class="g" style="padding:14px 16px;font-size:15px;line-height:1.45">
     <p style="margin:0 0 10px"><b>1. Kokpunkt.</b> Lufttrycket räknas från höjden med standardatmosfären, p = 1013,25·(1 − 2,256·10⁻⁵·h)^5,256 hPa. Kokpunkten fås ur Clausius–Clapeyron med ångbildningsvärmet 40,66 kJ/mol: ca 99,9 °C på 25 m och 93,2 °C på 2000 m. Vädrets tryck används inte. Det flyttar kokpunkten mindre än 1 °C.</p>
     <p style="margin:0 0 10px"><b>2. Uppvärmning.</b> Plattan antas ge konstant effekt efter en startfördröjning τ (induktion 15 s, keramik 90 s, gjutjärn 180 s): T(t) = T₀ + K·(t − τ(1 − e^(−t/τ))). K bestäms av mellantiden, då vattnet når kokpunkten, eller 6 °C under den om du trycker vid första bubblorna. I Auto kommer mellantiden från profilen. Andra antal ägg än i profilen skalar tiden efter fördröjningen med kvoten mellan värmekapaciteterna (vatten 4,186, ägg 3,7 J/(g·K)).</p>
-    <p style="margin:0 0 10px"><b>3. Efter kokpunkten.</b> Fullt kok håller kokpunkten. Sjud antas ligga 5 °C under. Läggs äggen i kokande vatten kyler de vattnet enligt energibalansen, och plattan värmer tillbaka med en antagen effekt på 1,8 kW i vattnet. Avstängd platta håller kokpunkten under restvärmen (τ), sedan svalnar vattnet mot 21 °C med en antagen tidskonstant på 40 min (kastrull med lock). Samtidigt tar äggen värme ur vattnet enligt energibalansen.</p>
+    <p style="margin:0 0 10px"><b>3. Efter kokpunkten.</b> Fullt kok håller kokpunkten. Sjud antas ligga 5 °C under. Läggs äggen i kokande vatten kyler de vattnet enligt energibalansen, och plattan värmer tillbaka. Plattans effektiva effekt i vattnet räknas baklänges ur den senaste uppvärmningen, P = K·C, där K är uppvärmningstakten och C vattnets och äggens värmekapacitet. Finns ingen uppvärmning används 1,8 kW. Avstängd platta håller kokpunkten under restvärmen (τ), sedan svalnar vattnet mot 21 °C med en antagen tidskonstant på 40 min (kastrull med lock). Samtidigt tar äggen värme ur vattnet enligt energibalansen.</p>
     <p style="margin:0 0 10px"><b>4. Ägget.</b> Ägget räknas som ett homogent klot med samma volym som ägget, med densitet 1,038 g/cm³, värmeledningsförmåga 0,54 W/(m·K) och specifik värme 3,7 J/(g·K), samma som i Williams modell. Värmeledningsekvationen i sfäriska koordinater löses numeriskt (explicita finita differenser, 24 skal). Ytan har vattnets temperatur så länge ägget ligger i vattnet.</p>
     <p style="margin:0 0 10px"><b>5. Efter larmet.</b> ”Häll av + kallt” ger ytan 15 °C. ”Häll av” ger värmeövergång till luft (h = 25 W/(m²·K), 30 °C). ”Kvar i vattnet” håller vattnet varmt under plattans restvärme (τ) och låter det sedan svalna som vid avstängd platta, med äggen i vattnet. Beräkningen sträcker sig 20 min efter larmet. Gulans mitt fortsätter att bli varmare en stund, och det räknas med.</p>
     <p style="margin:0 0 10px"><b>6. Kokgrad.</b> Stelningen räknas som en integral över tiden av en Arrhenius-faktor för temperaturen i gulans mitt, med aktiveringsenergin 470 kJ/mol för förtjockning och gelning av äggula (Vega &amp; Mercadé-Prieto 2011). Måltemperaturen definieras som den integral ett M-ägg (58 g, 5 °C) i kokande vatten får när mitten når just den temperaturen och ägget sedan spolas kallt. Larmet sätts så att ditt förlopp ger samma integral, så långsam uppvärmning och eftervärme räknas in.</p>
@@ -190,6 +190,7 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
     <div class="row"><span>Vatten</span><span class="v" id="rWater"></span></div>
     <div class="row"><span>Gulans mitt</span><span class="v" id="rYolk"></span></div>
     <div class="row"><span>Larm</span><span class="v" id="rAlarm"></span></div>
+    <div class="row"><span>Plattans effekt i vattnet</span><span class="v" id="rP"></span></div>
     <label class="row" id="coolRow">När larmet går<select data-key="cool" id="r-cool"><option value="leave">Häll av</option><option value="rinse">Häll av + spola kallt</option><option value="stay">Kvar i vattnet</option></select></label>
   </div>
   <p class="ft">Valet påverkar när larmet går, eftersom eftervärmen räknas med.</p>
@@ -268,7 +269,7 @@ function simulate(p,A,series){
     let ts,wt=null;
     if(t<A){
       if(p.boilStart){const mN=mean();if(lastMean!=null){const on=!(off&&t>=tOff),cap=p.after==='simmer'&&t>30?p.Tb-5:p.Tb;
-        tw+=(on?P_EFF/((p.L||1.5)*4186)*dt:-(tw-T_ROOM)/TAU_OFF*dt)-kEgg*(mN-lastMean);tw=Math.min(tw,cap)}lastMean=mN;wt=tw}
+        tw+=(on?(p.P||P_EFF)/((p.L||1.5)*4186)*dt:-(tw-T_ROOM)/TAU_OFF*dt)-kEgg*(mN-lastMean);tw=Math.min(tw,cap)}lastMean=mN;wt=tw}
       else if(off&&t>=tOff){const mN=mean();if(lastMean!=null)tw+=-(tw-T_ROOM)/TAU_OFF*dt-kEgg*(mN-lastMean);lastMean=mN;wt=tw}
       else wt=w.Tw(t);
       ts=wt;lastWt=wt}
@@ -321,9 +322,17 @@ function baseParams(){
   const auto=S.mode==='auto'&&curProfile(),pr=auto?curProfile():{stove:S.stove,waterT:S.waterT,press:S.press,waterL:S.waterL};
   const Tb=boilPoint(+S.alt||0),drop=pr.press==='bubb'?6:0,boil=auto&&pr.boiling,T0=boil?Tb:+pr.waterT;
   const est=LAG[pr.stove]+(Tb-drop-T0)/(RATE[pr.stove]/60)*heatCap(+S.waterL||1.5,S.eggs,eggMass())/heatCap(1.5,4,58);
-  return {m:eggMass(),egg0:S.fridge?+S.fridgeT:+S.roomT,Tb,T0,lag:boil?1:LAG[pr.stove],drop,boilStart:!!boil,after:S.after,n:S.eggs,L:+pr.waterL||+S.waterL||1.5,cool:S.cool,target:+S.target,
+  const p={m:eggMass(),egg0:S.fridge?+S.fridgeT:+S.roomT,Tb,T0,lag:boil?1:LAG[pr.stove],drop,boilStart:!!boil,after:S.after,n:S.eggs,L:+pr.waterL||+S.waterL||1.5,cool:S.cool,target:+S.target,
     tp:auto?profileTp(pr):est};
+  // Plattans effektiva effekt räknas baklänges ur uppvärmningen. Vid kokande vatten finns ingen
+  // uppvärmning att räkna på, då används senast beräknade effekt (eller 1,8 kW om ingen finns).
+  p.P=boil?(+S.lastP||P_EFF):plateP(p);
+  return p;
 }
+// Effektiv effekt i vattnet (W): P = K·C, där K är uppvärmningstakten efter spisens fördröjning
+// (T(t) = T0 + K·(t − τ(1 − e^(−t/τ))), ankrad i trycktiden) och C vattnets + äggens värmekapacitet.
+function profP(x){const lag=LAG[x.stove];return plateP({tp:x.boilTime,lag,Tb:boilPoint(+S.alt||0),drop:x.press==='bubb'?6:0,T0:+x.waterT,L:+x.waterL||1.5,n:x.eggs??S.eggs,m:x.m??eggMass()})}
+function plateP(p){const f=p.tp-p.lag*(1-Math.exp(-p.tp/p.lag));return (p.Tb-p.drop-p.T0)/f*heatCap(p.L,p.n,p.m)}
 
 // ---------- Hem ----------
 function renderSeg(){document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S[s.dataset.key]===b.dataset.v))))}
@@ -357,6 +366,7 @@ function start(){
   S.started=1;
   unlockAudio();keepAwake();save();
   const auto=S.mode==='auto'&&!!curProfile();
+  if(auto&&!curProfile().boiling){S.lastP=Math.round(profP(curProfile()));save()}
   run={t0:Date.now(),auto,phase:'heat',pressed:false,extra:0,p:baseParams(),profile:auto?curProfile():null};
   show('run');tick();timer=setInterval(tick,250);
 }
@@ -365,6 +375,7 @@ const now=()=>(Date.now()-run.t0)/1000;
 function press(){
   const t=now();run.pressed=true;
   const old=run.p.tp;run.p={...run.p,tp:t};run.phase='boil';
+  if(!run.p.boilStart){run.p.P=plateP(run.p);S.lastP=Math.round(run.p.P);save()}
   if(run.auto)sheetUpdate(old,t);else sheetSave(t);
   tick(true);
 }
@@ -409,6 +420,7 @@ function renderRun(t,A,force){
   const cur=at(t);
   $('rWater').textContent=cur.w==null?(run.p.cool==='rinse'?'kallt vatten':'avhällt'):(run.pressed||ph!=='heat'?'':'~ ')+deg(cur.w);
   $('rYolk').textContent=deg(cur.c)+' → '+deg(run.p.target)+(ph==='done'?'':' (max '+deg(sim.peak)+')');
+  $('rP').textContent=(run.p.P/1000).toFixed(1).replace('.',',')+' kW'+(run.p.boilStart?' (senast beräknad)':run.pressed||run.auto?' (beräknad)':' (uppskattad)');
   const clock=new Date(run.t0+A*1000);
   $('rAlarm').textContent=cache.unreach?'nås inte, slå på plattan igen':cache.over?'när det kokar (gulan når ca '+deg(cache.over)+')':clock.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})+' · efter '+fmtShort(A);
   drawChart(s,t,A,run.p);
@@ -463,7 +475,7 @@ function renderSettings(){
   $('i-alt').readOnly=S.altMode==='gps';
   $('bpSet').textContent=deg(boilPoint(+S.alt||0),1);
   $('altFt').textContent=S.altMode==='gps'?'Telefonens position används bara för att slå upp markhöjden. Lufttrycket räknas från höjden (standardatmosfär), vädret används inte.':'Ingen position delas. Lufttrycket räknas från höjden (standardatmosfär). På 2000 m kokar vattnet vid ca 93 °C.';
-  $('profList').innerHTML=P.length?P.map(x=>`<div class="blk"><input class="in" style="text-align:left;text-align-last:left;width:100%;max-width:100%" data-pid="${esc(x.id)}" value="${esc(x.name)}" aria-label="Profilens namn"><div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><span style="font-size:13px;color:var(--sec)">${x.boiling?'Äggen läggs i vatten som redan kokar':`${STOVE[x.stove]} · vatten ${deg(+x.waterT)} · ${x.press==='bubb'?'första bubblor':'rullande kok'} ${x.eggs!=null?' · '+x.eggs+' ägg · '+String(x.waterL).replace('.',',')+' l':''} · kokar efter ${fmtShort(x.boilTime)}`}</span><button class="btn del" style="font-size:15px;flex-shrink:0" data-del="${esc(x.id)}">Ta bort</button></div></div>`).join(''):'<div class="row"><span class="v">Inga profiler än</span></div>';
+  $('profList').innerHTML=P.length?P.map(x=>`<div class="blk"><input class="in" style="text-align:left;text-align-last:left;width:100%;max-width:100%" data-pid="${esc(x.id)}" value="${esc(x.name)}" aria-label="Profilens namn"><div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><span style="font-size:13px;color:var(--sec)">${x.boiling?'Äggen läggs i vatten som redan kokar':`${STOVE[x.stove]} · vatten ${deg(+x.waterT)} · ${x.press==='bubb'?'första bubblor':'rullande kok'} ${x.eggs!=null?' · '+x.eggs+' ägg · '+String(x.waterL).replace('.',',')+' l':''} · kokar efter ${fmtShort(x.boilTime)} · ca ${(profP(x)/1000).toFixed(1).replace('.',',')} kW`}</span><button class="btn del" style="font-size:15px;flex-shrink:0" data-del="${esc(x.id)}">Ta bort</button></div></div>`).join(''):'<div class="row"><span class="v">Inga profiler än</span></div>';
 }
 async function fetchAlt(){
   const msg=$('gpsMsg');msg.classList.remove('err');msg.textContent='Hämtar position…';
