@@ -183,7 +183,7 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
 
 <div id="main" class="screen">
   <div class="g chart">
-    <div class="leg" id="leg"><span class="lg"><span class="lgl">Temperatur</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--water)" stroke-width="3" stroke-linecap="round"/></svg>Vatten</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3" stroke-linecap="round"/></svg>Vitan</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3" stroke-linecap="round"/></svg>Gulan</span></span><span class="lg"><span class="lgl">Stelnat</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 5"/></svg>Vitan</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 5"/></svg>Gulan</span></span></div>
+    <div class="leg" id="leg"><span class="lg"><span class="lgl">Temperatur</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--water)" stroke-width="3" stroke-linecap="round"/></svg>Vatten</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3" stroke-linecap="round"/></svg>Vitan</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3" stroke-linecap="round"/></svg>Gulan</span></span><span class="lg"><span class="lgl">Stelningsgrad</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 5"/></svg>Vitan</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 5"/></svg>Gulan</span></span></div>
     <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Vattnets och gulans temperatur över tid"></svg></div>
   </div>
   <div class="xsec">
@@ -633,9 +633,9 @@ function drawChart(s,t,A,p){
       ...(hide.w?[]:[['Vatten '+(q.w==null?'avhällt':f(q.w)+' °C'),'var(--water)']]),
       ...(hide.e?[]:[['Vitan '+f(q.e)+' °C','var(--white)']]),
       ...(hide.c?[]:[['Gulans mitt '+f(q.c)+' °C','var(--yolk)']]),
-      ...(hide.wx?[]:[['Vitan stelnad '+f(q.wx)+' %','var(--white)']]),
-      ...(hide.yx?[]:[['Gulan stelnad '+f(q.yx)+' %','var(--yolk)']])];
-    const bw=150,bh=10+rows.length*16,bx=X+bw+10<W-Rm?X+8:X-bw-8,by=Tp+2;
+      ...(hide.wx?[]:[['Vitan stelningsgrad '+f(q.wx)+' %','var(--white)']]),
+      ...(hide.yx?[]:[['Gulan stelningsgrad '+f(q.yx)+' %','var(--yolk)']])];
+    const bw=170,bh=10+rows.length*16,bx=X+bw+10<W-Rm?X+8:X-bw-8,by=Tp+2;
     const pts=['w','e','c','wx','yx'].filter(k=>!hide[k]&&q[k]!=null).map(k=>`<circle cx="${X}" cy="${y(q[k])}" r="3.5" fill="var(--cell)" stroke="${{w:'var(--water)',e:'var(--white)',c:'var(--yolk)',wx:'var(--white)',yx:'var(--yolk)'}[k]}" stroke-width="2"/>`).join('');
     return `<line x1="${X}" x2="${X}" y1="${Tp}" y2="${H-B}" stroke="var(--sec)" stroke-width="1" stroke-dasharray="2 2"/>${pts}`+
       `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="8" fill="var(--cell)" stroke="var(--sep)" opacity=".96"/>`+
