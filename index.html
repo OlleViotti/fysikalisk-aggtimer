@@ -118,51 +118,74 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
 .grab{width:36px;height:5px;border-radius:3px;background:var(--sep);align-self:center}
 .done b{color:var(--tint)}
 .err{color:var(--red)}
+.nav.top{min-height:30px;margin-bottom:-8px}
+#main .leg{gap:0 10px;font-size:11px}
+#main .leg button{min-height:22px;font-size:11px;padding:2px 1px}
+#main .leg .lgl{font-size:11px}
+.ctl .bands{font-size:11px}.ctl .bands span{padding:2px 6px}
+#main .handle{min-height:36px;padding:2px 0 0}
+@media (max-height:740px){#main .xsec svg{height:64px}#main .big-time>span:first-child{display:none}#main.idle .nav.top{display:none}#main .chart{min-height:96px}.ctl .blk{padding:6px 16px 2px!important}.ctl .row{min-height:40px}#main{gap:8px}}
+.nav.top .lnk{min-height:32px}
+#main{gap:10px}
+#main .big-time{padding:0}
+#main .big-time b{font-size:clamp(38px,6.5svh,64px)}
+#main .big-time span{font-size:14px;text-align:center}
+#main .chart{min-height:110px;padding:10px 12px}
+#main .xsec svg{height:clamp(64px,12svh,130px)}
+#main .now{font-size:15px}
+.ctl .row{min-height:44px}
+.ctl.lock .seg[data-key] button[aria-pressed=false],.ctl.lock .step,.ctl.lock #eggN,.ctl.lock select{opacity:.45}
+.ctl #eggN{font-variant-numeric:tabular-nums}
+.big-time span:empty{display:none}
+.kslide{position:relative;height:30px;margin:2px 0}
+.kslide .bands{position:absolute;left:0;right:0;top:5px;height:20px;margin:0}
+.kslide .bands span{display:flex;align-items:center}
+.kslide input[type=range]{position:absolute;inset:0;height:30px;-webkit-appearance:none;appearance:none;background:transparent;margin:0;touch-action:none}
+.kslide input[type=range]::-webkit-slider-runnable-track{height:30px;background:transparent}
+.kslide input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:1px;border-radius:50%;background:#FFF;border:.5px solid rgba(0,0,0,.08);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.kslide input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#FFF;border:0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.kslide input[type=range]::-moz-range-track{background:transparent}
 @media (prefers-reduced-motion:reduce){.sw,.sw span,.panel,.backdrop{transition:none}.more svg{animation:none}}
 </style>
 </head>
 <body>
 
 
-<div id="home" class="screen">
-  <h1 class="title">Fysikalisk äggtimer</h1>
-  <div class="hero">
-    <svg class="hero-egg" id="homeEgg" viewBox="0 0 120 140" role="img" aria-label="Ägget som det blir"></svg>
-    <div class="eta"><span id="etaPre">Klart om ca</span><b id="etaVal"></b></div>
-    <p class="ft" id="modeFt" style="margin:0;text-align:center"></p>
+<div id="main" class="screen">
+  <div class="nav top"><button class="lnk" id="cancelBtn" style="justify-self:start;visibility:hidden">Avbryt</button><span class="t" id="runTitle">Fysikalisk äggtimer</span><span></span></div>
+  <div class="big-time"><span id="bigPre"></span><b id="bigTime">00:00</b><span id="bigPost"></span></div>
+  <div class="g chart">
+    <div class="leg" id="leg"><span class="lg"><span class="lgl">Temperatur</span><button data-s="w" aria-pressed="true"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--water)" stroke-width="3" stroke-linecap="round"/></svg>Vatten</button><button data-s="e" aria-pressed="true"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3" stroke-linecap="round"/></svg>Vitan</button><button data-s="c" aria-pressed="true"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3" stroke-linecap="round"/></svg>Gulan</button></span><span class="lg"><span class="lgl">Stelnat</span><button data-s="wx" aria-pressed="true"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 5"/></svg>Vitan</button><button data-s="yx" aria-pressed="true"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 5"/></svg>Gulan</button></span></div>
+    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Vattnets och gulans temperatur över tid"></svg></div>
   </div>
-  <div class="g">
-    <div class="blk">
+  <div class="xsec">
+    <svg id="xsec" viewBox="0 0 340 140" role="img" aria-label="Tvärsnitt av ägget med temperatur och andel stelnad i vitan och gulan"></svg>
+    <p class="now" id="nowTxt" aria-live="polite"></p>
+  </div>
+  <div class="g ctl">
+    <div class="blk" style="padding:8px 16px 4px;gap:4px">
       <div style="display:flex;justify-content:space-between;gap:12px"><span style="display:flex;align-items:center;gap:6px"><label for="tgt">Kokgrad</label><button class="lnk" id="kokInfo" aria-label="Vad är kokgrad?" style="min-height:32px;padding:0 4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.3"/></svg></button></span><span class="v" id="tgtVal"></span></div>
-      <div class="bands" aria-hidden="true"><span style="flex:10">Löskokt</span><span style="flex:11">Krämig</span><span style="flex:19">Hårdkokt</span></div>
-      <input type="range" id="tgt" min="45" max="85" step="0.5" aria-describedby="tgtVal">
+      <div class="kslide"><div class="bands" aria-hidden="true"><span style="flex:10">Löskokt</span><span style="flex:11">Krämig</span><span style="flex:19">Hårdkokt</span></div><input type="range" id="tgt" min="45" max="85" step="0.5" aria-describedby="tgtVal"></div>
     </div>
-    <div class="row"><span>Storlek</span><div class="seg" data-key="size" style="width:196px"><button data-v="S">S</button><button data-v="M">M</button><button data-v="L">L</button><button data-v="XL">XL</button></div></div>
-    <div class="row"><span>Antal ägg</span><span style="display:flex;align-items:center;gap:12px"><span class="v" id="eggN" style="min-width:1.5em;text-align:right;color:var(--ink)"></span><span class="seg step"><button id="eggMinus" aria-label="Färre ägg">−</button><button id="eggPlus" aria-label="Fler ägg">+</button></span></span></div>
     <label class="row">Uppvärmning<select id="heatSel" aria-label="Uppvärmning"></select></label>
+    <div class="row"><div class="seg" data-key="size" style="width:172px" aria-label="Storlek"><button data-v="S">S</button><button data-v="M">M</button><button data-v="L">L</button><button data-v="XL">XL</button></div><span style="display:flex;align-items:center;gap:10px"><span id="eggN" style="white-space:nowrap"></span><span class="seg step"><button id="eggMinus" aria-label="Färre ägg">−</button><button id="eggPlus" aria-label="Fler ägg">+</button></span></span></div>
   </div>
-  <p class="hint" id="startHint"></p>
-  <button class="btn" id="startBtn">Starta</button>
+  <div id="runActions" style="display:flex;flex-direction:column;gap:8px"></div>
   <button class="handle" id="moreBtn" aria-label="Öppna inställningar"><svg width="20" height="11" viewBox="0 0 20 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5l8-8 8 8"/></svg><span>Inställningar</span></button>
 </div>
 <div class="panel" id="setPanel" role="dialog" aria-label="Inställningar" inert>
   <div class="phead"><span class="gbar" aria-hidden="true"></span><div class="prow"><h2>Inställningar</h2><button class="lnk pclose" style="font-weight:600">Klar</button></div></div>
   <div class="pbody" id="settings">
-<h2 class="hd">Ägg</h2>
-  <div class="g">
-    <div class="row"><span>Ägg från kylskåpet</span><button class="sw" role="switch" data-key="fridge" aria-label="Ägg från kylskåpet"><span></span></button></div>
-    <label class="row">Kylskåpstemperatur<span><input class="in" type="number" inputmode="decimal" data-key="fridgeT" id="i-fridgeT"> °C</span></label>
-    <label class="row">Rumstemperatur<span><input class="in" type="number" inputmode="decimal" data-key="roomT" id="i-roomT"> °C</span></label>
-    <label class="row">Egen vikt (0 = från storlek)<span><input class="in" type="number" inputmode="numeric" data-key="weight" id="i-weight" style="width:60px"> g</span></label>
-  </div>
 
   <h2 class="hd">Efter larmet</h2>
   <div class="g"><div class="blk"><div class="seg" data-key="cool"><button data-v="leave">Häll av</button><button data-v="rinse">Häll av + kallt</button><button data-v="stay">Kvar i vattnet</button></div></div></div>
   <p class="ft">”Häll av”: vattnet hälls av och äggen ligger kvar i kastrullen. ”Häll av + kallt”: äggen spolas i kallt vatten. ”Kvar i vattnet”: plattan stängs av vid larmet och äggen ligger kvar i det svalnande vattnet (appen räknar med upp till 20 min). Gulans mitt blir varmare en stund efteråt, och appen larmar så att eftervärmen tar den precis till målet.</p>
-
-  <h2 class="hd">Profiler</h2>
-  <div class="g" id="profList"></div>
-  <p class="ft">Tre profiler finns från början. Tiderna för induktion och gammaldags spis är uppskattade, så rätta dem med ”Det kokar redan” första gången. En egen profil sparas när du trycker ”Det kokar nu”. Den innehåller spis, vattnets starttemperatur och tiden till kok.</p>
+<h2 class="hd">Ägg</h2>
+  <div class="g">
+    <label class="row">Äggens temperatur<span><input class="in" type="number" inputmode="decimal" data-key="eggT" id="i-eggT"> °C</span></label>
+    <label class="row">Rumstemperatur<span><input class="in" type="number" inputmode="decimal" data-key="roomT" id="i-roomT"> °C</span></label>
+  </div>
+  <p class="ft">Ägg direkt från kylen håller ca 5 °C. Rumstemperaturen används när vattnet och äggen svalnar.</p>
 
   <h2 class="hd">Vatten och spis (läget Jag trycker)</h2>
   <div class="g">
@@ -186,11 +209,15 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
   </div>
   <p class="ft" id="altFt"></p>
 
+  <h2 class="hd">Profiler</h2>
+  <div class="g" id="profList"></div>
+  <p class="ft">Tre profiler finns från början. Tiderna för induktion och gammaldags spis är uppskattade, så rätta dem med ”Det kokar redan” första gången. En egen profil sparas när du trycker ”Det kokar nu”. Den innehåller spis, vattnets starttemperatur och tiden till kok.</p>
+
   <h2 class="hd">Fysiken bakom</h2>
   <div class="g" style="padding:14px 16px;font-size:15px;line-height:1.45">
     <p style="margin:0 0 10px"><b>1. Kokpunkt.</b> Lufttrycket räknas från höjden med standardatmosfären, p = 1013,25·(1 − 2,256·10⁻⁵·h)^5,256 hPa. Kokpunkten fås ur Clausius–Clapeyron med ångbildningsvärmet 40,66 kJ/mol: ca 99,9 °C på 25 m och 93,2 °C på 2000 m. Vädrets tryck används inte. Det flyttar kokpunkten mindre än 1 °C.</p>
     <p style="margin:0 0 10px"><b>2. Uppvärmning.</b> Plattan antas ge konstant effekt efter en startfördröjning τ (induktion 15 s, keramik 90 s, gjutjärn 180 s): T(t) = T₀ + K·(t − τ(1 − e^(−t/τ))). K bestäms av mellantiden, då vattnet når kokpunkten, eller 6 °C under den om du trycker vid första bubblorna. I Auto kommer mellantiden från profilen. Andra antal ägg än i profilen skalar tiden efter fördröjningen med kvoten mellan värmekapaciteterna (vatten 4,186, ägg 3,7 J/(g·K)).</p>
-    <p style="margin:0 0 10px"><b>3. Efter kokpunkten.</b> Fullt kok håller kokpunkten. Sjud antas ligga 5 °C under. Läggs äggen i kokande vatten kyler de vattnet enligt energibalansen, och plattan värmer tillbaka. Plattans effektiva effekt i vattnet räknas baklänges ur den senaste uppvärmningen, P = K·C, där K är uppvärmningstakten och C vattnets och äggens värmekapacitet. Finns ingen uppvärmning används 1,8 kW. Avstängd platta håller kokpunkten under restvärmen (τ), sedan svalnar vattnet mot 21 °C med en antagen tidskonstant på 40 min (kastrull med lock). Samtidigt tar äggen värme ur vattnet enligt energibalansen.</p>
+    <p style="margin:0 0 10px"><b>3. Efter kokpunkten.</b> Fullt kok håller kokpunkten. Sjud antas ligga 5 °C under. Läggs äggen i kokande vatten kyler de vattnet enligt energibalansen, och plattan värmer tillbaka. Plattans effektiva effekt i vattnet räknas baklänges ur den senaste uppvärmningen, P = K·C, där K är uppvärmningstakten och C vattnets och äggens värmekapacitet. Finns ingen uppvärmning används 1,8 kW. Avstängd platta håller kokpunkten under restvärmen (τ), sedan svalnar vattnet mot rumstemperaturen (inställning, 20 °C från början) med en antagen tidskonstant på 40 min (kastrull med lock). Samtidigt tar äggen värme ur vattnet enligt energibalansen.</p>
     <p style="margin:0 0 10px"><b>4. Ägget.</b> Ägget räknas som ett homogent klot med samma volym som ägget, med densitet 1,038 g/cm³, värmeledningsförmåga 0,54 W/(m·K) och specifik värme 3,7 J/(g·K), samma som i Williams modell. Värmeledningsekvationen i sfäriska koordinater löses numeriskt (explicita finita differenser, 24 skal). Ytan har vattnets temperatur så länge ägget ligger i vattnet.</p>
     <p style="margin:0 0 10px"><b>5. Efter larmet.</b> ”Häll av + kallt” ger ytan 15 °C. ”Häll av” ger värmeövergång till luft (h = 25 W/(m²·K), 30 °C). ”Kvar i vattnet” håller vattnet varmt under plattans restvärme (τ) och låter det sedan svalna som vid avstängd platta, med äggen i vattnet. Beräkningen sträcker sig 20 min efter larmet. Gulans mitt fortsätter att bli varmare en stund, och det räknas med.</p>
     <p style="margin:0 0 10px"><b>6. Kokgrad.</b> Stelningen räknas som en första ordningens reaktion, dX/dt = A·e^(−Eₐ/RT)·(1 − X), alltså X = 1 − e^(−∫k dt). För gulan används A = 2,72·10⁵⁰ s⁻¹ och Eₐ = 344,3 kJ/mol (Di Lorenzo m.fl. 2025). <i>Kokgrad X</i> definieras som den integral ∫k dt som gulans mitt får hos ett M-ägg (58 g, 5 °C) i kokande vatten (100 °C) som spolas kallt just när mitten når X °C. Larmet sätts så att ditt förlopp ger samma integral, så uppvärmning, sjud och eftervärme räknas in. Kokgraden är alltså ett mått på stelning uttryckt på en temperaturskala, inte en temperatur som nås. Zonerna är löskokt under 55, krämigt 55–66 och hårdkokt över 66.</p>
@@ -212,44 +239,12 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
   <p style="margin:0;font-size:13px;color:var(--sec)">Mer om fysiken finns längst ner under Inställningar.</p></div>
   </div>
 </div>
-<div id="run" class="screen" hidden>
-
-  <div class="nav"><button class="lnk" id="cancelBtn" style="justify-self:start">Avbryt</button><span class="t" id="runTitle">Uppvärmning</span><span></span></div>
-  <div class="big-time"><span id="bigPre"></span><b id="bigTime">00:00</b><span id="bigPost"></span><span class="chip" id="runChip" hidden></span></div>
-  <div class="g chart">
-    <div class="leg" id="leg"><span class="lg"><span class="lgl">Temperatur</span><button data-s="w" aria-pressed="true"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--water)" stroke-width="3" stroke-linecap="round"/></svg>Vatten</button><button data-s="e" aria-pressed="true"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3" stroke-linecap="round"/></svg>Vitan</button><button data-s="c" aria-pressed="true"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3" stroke-linecap="round"/></svg>Gulan</button></span><span class="lg"><span class="lgl">Stelnat</span><button data-s="wx" aria-pressed="true"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 5"/></svg>Vitan</button><button data-s="yx" aria-pressed="true"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 5"/></svg>Gulan</button></span></div>
-    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Vattnets och gulans temperatur över tid"></svg></div>
-  </div>
-  <div class="xsec">
-    <svg id="xsec" viewBox="0 0 340 140" role="img" aria-label="Tvärsnitt av ägget med temperatur och andel stelnad i vitan och gulan"></svg>
-    <p class="now" id="nowTxt" aria-live="polite"></p>
-  </div>
-  <div class="g" id="runKok"><div class="blk" style="padding:8px 16px 6px;gap:2px">
-    <div style="display:flex;justify-content:space-between;gap:12px;font-size:15px"><label for="rtgt">Kokgrad</label><span class="v" id="rtgtVal"></span></div>
-    <input type="range" id="rtgt" min="45" max="85" step="0.5" aria-describedby="rtgtVal">
-  </div></div>
-  <div id="runActions" style="display:flex;flex-direction:column;gap:10px"></div>
-  <button class="handle" id="runMore" aria-label="Öppna detaljer"><svg width="20" height="11" viewBox="0 0 20 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5l8-8 8 8"/></svg><span>Detaljer</span></button>
-</div>
-<div class="panel" id="detPanel" role="dialog" aria-label="Detaljer" inert>
-  <div class="phead"><span class="gbar" aria-hidden="true"></span><div class="prow"><h2>Detaljer</h2><button class="lnk pclose" style="font-weight:600">Klar</button></div></div>
-  <div class="pbody" id="runDetails">
-  <div class="g">
-    <div class="row"><span>Vatten</span><span class="v" id="rWater"></span></div>
-    <div class="row"><span>Gulans mitt</span><span class="v" id="rYolk"></span></div>
-    <div class="row"><span>Larm</span><span class="v" id="rAlarm"></span></div>
-    <label class="row" id="coolRow">När larmet går<select data-key="cool" id="r-cool"><option value="leave">Häll av</option><option value="rinse">Häll av + spola kallt</option><option value="stay">Kvar i vattnet</option></select></label>
-  </div>
-  <p class="ft">Valet påverkar när larmet går, eftersom eftervärmen räknas med. Appen försöker hålla skärmen tänd. Larmet hörs inte om skärmen låses eller om du byter till en annan app, men nedräkningen stämmer när du kommer tillbaka.</p>
-  </div>
-</div>
-
 <div class="backdrop" id="backdrop"></div>
 <div id="shade" class="shade" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 
 <script>
 {
-const DEF={target:63,size:'M',fridge:true,mode:'manual',profileId:null,fridgeT:5,roomT:20,weight:0,waterT:10,waterL:1.5,eggs:4,stove:'ind',press:'roll',after:'full',altMode:'manual',alt:25,apiKey:'',cool:'rinse'};
+const DEF={target:63,size:'M',mode:'manual',profileId:null,eggT:5,roomT:20,waterT:10,waterL:1.5,eggs:4,stove:'ind',press:'roll',after:'full',altMode:'manual',alt:25,apiKey:'',cool:'rinse'};
 const band=t=>t<55?0:t<66?1:2;
 // Ungefärlig beskrivning av gulan efter högsta temperatur i mitten (samma zongränser som reglaget)
 const texture=t=>t<50?'rinnande, nästan rå gula':t<55?'rinnande gula':t<59?'krämig gula, rinner lite':t<64?'krämig gula':t<66?'krämig, nästan fast gula':t<70?'fast men saftig gula':t<75?'fast gula':'helt hårdkokt';
@@ -270,7 +265,10 @@ const BUILTIN=[
   {id:'b-kok',name:'Lägg äggen i kokande vatten',boiling:true,stove:'ind',waterT:100,waterL:1.5,press:'roll',boilTime:0},
   {id:'b-ind',name:'Induktion (uppskattad)',stove:'ind',waterT:10,waterL:1.5,eggs:4,m:58,press:'roll',boilTime:360},
   {id:'b-gjut',name:'Gammaldags spis (uppskattad)',stove:'gjut',waterT:10,waterL:1.5,eggs:4,m:58,press:'roll',boilTime:660}];
-function load(){try{S={...DEF,...JSON.parse(localStorage.getItem('agg.s')||'{}')};P=JSON.parse(localStorage.getItem('agg.p')||'[]')}catch(e){}
+function load(){try{const o=JSON.parse(localStorage.getItem('agg.s')||'{}');
+  // Äldre versioner: kylskåp ja/nej + kylskåpstemperatur, och egen vikt
+  if(o.eggT==null&&'fridge' in o)o.eggT=o.fridge===false?(o.roomT??20):(o.fridgeT??5);delete o.fridge;delete o.fridgeT;delete o.weight;
+  S={...DEF,...o};P=JSON.parse(localStorage.getItem('agg.p')||'[]')}catch(e){}
   if(!S.seeded){P=[...BUILTIN.map(x=>({...x})),...P.filter(x=>!BUILTIN.some(b=>b.id===x.id))];S.seeded=1;save()}}
 function save(){try{localStorage.setItem('agg.s',JSON.stringify(S));localStorage.setItem('agg.p',JSON.stringify(P))}catch(e){}}
 const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
@@ -304,13 +302,14 @@ const kY=T=>A_Y*Math.exp(-EA_Y/(RG*(T+273.15))),kW=T=>A_W*Math.exp(-EA_W/(RG*(T+
 // Avstängd platta: vattnet håller kokpunkten så länge plattan har restvärme (≈ spisens fördröjning),
 // sedan Newton-avsvalning mot rummet (antagen tidskonstant TAU_OFF, kastrull med lock) samtidigt som
 // äggen tar värme ur vattnet (energibalans: vattnets och äggens värmekapacitet).
-const TAU_OFF=2400,T_ROOM=21;
+const TAU_OFF=2400;
 // Äggen i kokande vatten: kalla ägg kyler vattnet (energibalans) och plattan värmer tillbaka med
 // antagen effektiv effekt P_EFF (W) i vattnet. Vattnet kan inte bli varmare än kokpunkten.
 const P_EFF=1800;
 // Gulans radie ca 0,69·R (gula ≈ 1/3 av äggets volym). Vitans temperatur mäts mitt i vitan (≈ 0,85·R).
 const IYOLK=Math.round(0.69*(NODES-1)),IWHITE=Math.round(0.85*(NODES-1));
 function simulate(p,A,series,tSnap){
+  const T_ROOM=p.room??21;
   const R=radius(p.m),dr=R/(NODES-1),dt=0.15*dr*dr/ALPHA,w=water(p);
   let T=new Array(NODES).fill(p.egg0),N=new Array(NODES),t=0,peak=-1,peakT=0,out=[],nextS=0,down=0,D=0;
   const end=A+1200,c=ALPHA*dt/(dr*dr);
@@ -377,7 +376,7 @@ function findAlarm(p){
   if(!unreach)for(let i=0;i<22;i++){const m=(lo+hi)/2;if(simulate(p,m).D>=goal)hi=m;else lo=m}
   cache={key,A:hi,unreach};return hi;
 }
-function eggMass(){return S.weight>0?S.weight:WEIGHT[S.size]}
+function eggMass(){return WEIGHT[S.size]||58}
 function curProfile(){return P.find(x=>x.id===S.profileId)||null}
 // Värmekapacitet för vatten + ägg (J/K). Vatten 4,186 J/(g·K), ägg 3,7 J/(g·K) (Williams).
 const heatCap=(liters,n,m)=>liters*4186+n*m*3.7;
@@ -389,7 +388,7 @@ function baseParams(){
   const auto=S.mode==='auto'&&curProfile(),pr=auto?curProfile():{stove:S.stove,waterT:S.waterT,press:S.press,waterL:S.waterL};
   const Tb=boilPoint(+S.alt||0),drop=pr.press==='bubb'?6:0,boil=auto&&pr.boiling,T0=boil?Tb:+pr.waterT;
   const est=LAG[pr.stove]+(Tb-drop-T0)/(RATE[pr.stove]/60)*heatCap(+S.waterL||1.5,S.eggs,eggMass())/heatCap(1.5,4,58);
-  const p={m:eggMass(),egg0:S.fridge?+S.fridgeT:+S.roomT,Tb,T0,lag:boil?1:LAG[pr.stove],drop,boilStart:!!boil,after:S.after,n:S.eggs,L:+pr.waterL||+S.waterL||1.5,cool:S.cool,target:+S.target,
+  const p={m:eggMass(),egg0:+S.eggT,room:+S.roomT,Tb,T0,lag:boil?1:LAG[pr.stove],drop,boilStart:!!boil,after:S.after,n:S.eggs,L:+pr.waterL||+S.waterL||1.5,cool:S.cool,target:+S.target,
     tp:auto?profileTp(pr):est};
   // Plattans effektiva effekt räknas baklänges ur uppvärmningen. Vid kokande vatten finns ingen
   // uppvärmning att räkna på, då används senast beräknade effekt (eller 1,8 kW om ingen finns).
@@ -403,28 +402,42 @@ function plateP(p){const f=p.tp-p.lag*(1-Math.exp(-p.tp/p.lag));return (p.Tb-p.d
 
 // ---------- Hem ----------
 function renderSeg(){document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S[s.dataset.key]===b.dataset.v))))}
-function renderHome(){
+function renderControls(){
   if(S.mode==='auto'&&!curProfile())S.mode='manual';
   renderSeg();
-  const b=band(+S.target),col=[['#F2A60C','#FFD04A',.6],['#E8960F','#FFC23A',.45],['#E3B24A','#F8DA80',.15]][b];
-  $('tgt').value=S.target;$('tgtVal').textContent=fmtK(+S.target)+' · '+NAMES[b];
+  const tg=run?run.p.target:+S.target,b=band(tg);
+  if(document.activeElement!==$('tgt'))$('tgt').value=tg;$('tgtVal').textContent=fmtK(tg)+' · '+NAMES[b];
   document.querySelectorAll('.bands span').forEach((s,i)=>s.classList.toggle('on',i===b));
-  $('heatSel').innerHTML='<option value="manual">Jag trycker vid kok</option>'+P.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
-  $('heatSel').value=S.mode==='auto'?S.profileId:'manual';
-  const pr=S.mode==='auto'?curProfile():null;
-  const p=baseParams(),A=findAlarm(p);
-  $('homeEgg').innerHTML=eggSVG(simulate(p,A,false,A+1200).snap,false);
-  $('eggN').textContent=S.eggs;$('eggMinus').disabled=S.eggs<=1;$('eggPlus').disabled=S.eggs>=24;
-  const diff=pr&&!pr.boiling&&pr.eggs!=null&&pr.eggs!==S.eggs;
-  const hint=pr&&pr.boiling?'Lägg äggen i vatten som redan kokar och tryck Starta samtidigt.':!S.started?'Lägg äggen i kallt vatten, slå på plattan och tryck Starta. Håll skärmen tänd och appen öppen. Larmet hörs inte om skärmen låses eller om du byter till en annan app.':'';
-  $('startHint').textContent=hint;$('startHint').hidden=!hint;
-  $('etaPre').textContent=pr?'Klart om':'Uppskattat klart om';$('etaVal').textContent=fmtShort(A)+' min';
-  let ft=pr?'':'Exakt tid när du har tryckt att det kokar.';
-  if(diff)ft=`Tiden till kok är justerad för ${S.eggs} ägg (profilen: ${pr.eggs}).`;
-  if(cache.unreach){ft=`Med avstängd platta svalnar vattnet innan gulan når ${deg(+S.target,1)}. Sänk måltemperaturen eller ändra ”Efter kokning” i inställningarna.`;$('etaVal').textContent='–'}
-  else if(cache.over)ft=`Med ”Kvar i vattnet” blir gulan ca ${deg(cache.over)} även om plattan stängs av direkt när det kokar.`;
-  $('modeFt').textContent=ft;
+  const opts='<option value="manual">Jag trycker vid kok</option>'+P.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  if($('heatSel').__o!==opts){$('heatSel').innerHTML=opts;$('heatSel').__o=opts}
+  $('heatSel').value=run?(run.auto?run.profile.id:'manual'):S.mode==='auto'?S.profileId:'manual';
+  $('eggN').textContent=S.eggs+' ägg';
+  // Under kokningen går bara kokgraden att ändra
+  const lock=!!run;$('heatSel').disabled=lock;$('eggMinus').disabled=lock||S.eggs<=1;$('eggPlus').disabled=lock||S.eggs>=24;
+  document.querySelectorAll('.ctl .seg[data-key] button').forEach(x=>x.disabled=lock);
+  document.querySelector('.ctl').classList.toggle('lock',lock);
 }
+function render(){if(run)tick(true);else renderIdle()}
+// Före start: prognos för hela förloppet och ägget som det blir
+function renderIdle(){
+  renderControls();renderActions();
+  const pr=S.mode==='auto'?curProfile():null,p=baseParams(),A=findAlarm(p);
+  $('main').classList.add('idle');$('runTitle').textContent='Fysikalisk äggtimer';$('cancelBtn').style.visibility='hidden';
+  $('bigPre').textContent='';$('bigTime').textContent=fmt(A);
+  let ft=pr?(pr.boiling?'Koktid från att äggen läggs i':'Koktid från start'):'Uppskattad koktid. Exakt när du trycker att det kokar';
+  if(pr&&!pr.boiling&&pr.eggs!=null&&pr.eggs!==S.eggs)ft=`Tiden till kok är justerad för ${S.eggs} ägg (profilen: ${pr.eggs})`;
+  if(cache.unreach){ft=`Med avstängd platta svalnar vattnet innan gulan når kokgrad ${fmtK(+S.target)}`;$('bigTime').textContent='–'}
+  else if(cache.over)ft=`Med ”Kvar i vattnet” blir gulan ca ${deg(cache.over)} även om plattan stängs av när det kokar`;
+  $('bigPost').textContent=ft;
+  const sim=simulate(p,A,true,A+1200);
+  drawXsec(sim.snap);
+  const hint=pr&&pr.boiling?'Lägg i äggen och tryck Starta samtidigt.':S.started?'':'Kallt vatten, plattan på, tryck Starta. Håll skärmen tänd, annars hörs inte larmet.';
+  $('nowTxt').innerHTML=hint?`<span class="xs" style="font-size:14px">${esc(hint)}</span>`:`Målbild: <b>${esc(texture(+S.target))}</b>.`;
+  drawChart(sim.series,null,A,p);
+}
+// Visar ägget som det blir (vid målet) en stund medan man drar i kokgraden
+let previewTo=0;
+function showTarget(p,A){const sn=simulate(p,A,false,A+1200).snap;drawXsec(sn);$('nowTxt').innerHTML=`Målbild: <b>${esc(texture(p.target))}</b> (kokgrad ${fmtK(p.target)}).`}
 
 // ---------- Körning ----------
 async function keepAwake(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){wake=null}}
@@ -455,7 +468,7 @@ function beep(){if(!audio)return;if(audio.state!=='running'){try{audio.resume()}
 function saveRun(){try{run?localStorage.setItem('agg.run',JSON.stringify({t0:run.t0,auto:run.auto,phase:run.phase,pressed:run.pressed,extra:run.extra,p:run.p,profile:run.profile,pendingSave:run.pendingSave||null})):localStorage.removeItem('agg.run')}catch(e){}}
 function restoreRun(){document.addEventListener('pointerdown',()=>{if(run)unlockAudio()},{once:true});try{const r=JSON.parse(localStorage.getItem('agg.run')||'null');
   if(!r||r.phase==='done'||Date.now()-r.t0>3*3600e3){localStorage.removeItem('agg.run');return false}
-  run=r;show('run');tick(true);timer=setInterval(tick,250);keepAwake();
+  run=r;closePanel();cache={};tick(true);timer=setInterval(tick,250);keepAwake();
   if(run.pendingSave!=null){const tp=run.pendingSave;run.pendingSave=null;saveRun();sheetSave(tp)}return true}catch(e){return false}}
 function start(){
   S.started=1;
@@ -463,9 +476,9 @@ function start(){
   const auto=S.mode==='auto'&&!!curProfile();
   if(auto&&!curProfile().boiling){S.lastP=Math.round(profP(curProfile()));save()}
   run={t0:Date.now(),auto,phase:'heat',pressed:false,extra:0,p:baseParams(),profile:auto?curProfile():null};
-  show('run');tick();timer=setInterval(tick,250);saveRun();
+  closePanel();actionsKey='';tick(true);timer=setInterval(tick,250);saveRun();
 }
-function stopRun(){run=null;saveRun();clearInterval(timer);timer=null;stopAlarm();run=null;try{wake?.release()}catch(e){}wake=null;closeSheet();show('home')}
+function stopRun(){run=null;saveRun();clearInterval(timer);timer=null;stopAlarm();run=null;try{wake?.release()}catch(e){}wake=null;closeSheet();actionsKey='';cache={};renderIdle()}
 const now=()=>(Date.now()-run.t0)/1000;
 function press(){
   const t=now();run.pressed=true;
@@ -487,39 +500,34 @@ function tick(force){
 }
 let actionsKey='';
 function renderActions(){
-  const k=run.phase+(run.auto?'a':'m')+run.pressed;if(k===actionsKey)return;actionsKey=k;
+  const k=run?run.phase+(run.auto?'a':'m')+run.pressed:'idle';if(k===actionsKey)return;actionsKey=k;
   const el=$('runActions');
-  if(run.phase==='done')el.innerHTML=`<p class="hint">${S.cool==='rinse'?'Häll av och spola äggen i kallt vatten.':S.cool==='stay'?'Stäng av plattan och låt äggen ligga kvar i vattnet.':'Häll av vattnet och låt äggen ligga kvar i kastrullen.'}</p><button class="btn" id="aOk">Stäng larmet</button>`;
-  else if(run.phase==='heat'&&!run.auto)el.innerHTML=`<button class="btn big" id="aPress">Det kokar nu<small>${S.press==='bubb'?'Tryck vid första bubblorna':'Tryck vid rullande kok'}</small></button>`;
-  else if(run.phase==='heat'&&run.auto)el.innerHTML=`<p class="hint">Kokar det tidigare? Tryck, så rättas tiden.</p><button class="btn sec" id="aPress">Det kokar redan</button>`;
+  if(!run)el.innerHTML=`<button class="btn" id="startBtn">Starta</button>`;
+  else if(run.phase==='done')el.innerHTML=`<p class="hint">${S.cool==='rinse'?'Häll av och spola äggen i kallt vatten.':S.cool==='stay'?'Stäng av plattan och låt äggen ligga kvar i vattnet.':'Häll av vattnet och låt äggen ligga kvar i kastrullen.'}</p><button class="btn" id="aOk">Stäng larmet</button>`;
+  else if(run.phase==='heat'&&!run.auto)el.innerHTML=`<button class="btn big" id="aPress" style="height:64px;gap:0">Det kokar nu<small>${S.press==='bubb'?'Tryck vid första bubblorna':'Tryck vid rullande kok'}</small></button>`;
+  else if(run.phase==='heat'&&run.auto)el.innerHTML=`<button class="btn sec" id="aPress">Det kokar redan</button>`;
   else el.innerHTML='';
   el.hidden=!el.innerHTML;
-  $('aOk')&&($('aOk').onclick=stopRun);$('aPress')&&($('aPress').onclick=press);
+  $('startBtn')&&($('startBtn').onclick=start);$('aOk')&&($('aOk').onclick=stopRun);$('aPress')&&($('aPress').onclick=press);
 }
 function renderRun(t,A,force){
   renderActions();
   const ph=run.phase;
-  $('runTitle').textContent=ph==='heat'?'Uppvärmning':ph==='boil'?'Kokar':'Klart';
-  $('coolRow').hidden=ph==='done';$('runKok').hidden=ph==='done';
-  if(document.activeElement!==$('rtgt'))$('rtgt').value=run.p.target;$('rtgtVal').textContent=fmtK(run.p.target)+' · '+NAMES[band(run.p.target)];if(document.activeElement!==$('r-cool'))$('r-cool').value=S.cool;
-  $('runChip').hidden=!run.auto;if(run.auto)$('runChip').textContent='Auto · '+run.profile.name;
+  $('runTitle').textContent=ph==='heat'?'Uppvärmning':ph==='boil'?'Kokar':'Klart';$('cancelBtn').style.visibility=ph==='done'?'hidden':'visible';$('main').classList.remove('idle');
+  renderControls();
   if(ph==='heat'&&!run.auto){$('bigPre').textContent='';$('bigTime').textContent=fmt(t);$('bigPost').textContent='sedan start'}
-  else if(ph==='heat'){$('bigPre').textContent='Kokar om ungefär';$('bigTime').textContent=fmt(run.p.tp-t);$('bigPost').textContent=''}
+  else if(ph==='heat'){$('bigPre').textContent='';$('bigTime').textContent=fmt(run.p.tp-t);$('bigPost').textContent='till kok (ungefär)'}
   else if(ph==='boil'){$('bigPre').textContent='';$('bigTime').textContent=fmt(A-t);$('bigPost').textContent='kvar till kokgrad '+fmtK(run.p.target)+' ('+NAMES[band(run.p.target)]+')'}
   else{$('bigPre').textContent='';$('bigTime').textContent='Klart!';$('bigPost').textContent='Larmet gick för '+fmtShort(t-A)+' sedan'}
   if(!force&&Date.now()-lastDraw<1000)return;lastDraw=Date.now();
   const sim=simulate(run.p,A,true,Math.min(t,A+1100)),s=sim.series;
-  if(sim.snap)drawXsec(sim.snap);
+  const pv=Date.now()<previewTo;
+  if(sim.snap&&!pv)drawXsec(sim.snap);
   // Statusrad: hur blir ägget om det tas upp just nu (med valt sätt efter larmet, eftervärme inräknad)?
-  if(ph==='done'){const k=kokOf(sim.D);$('nowTxt').innerHTML=`Kokgrad ${fmtK(k)}: <b>${esc(texture(k))}</b>.`}
+  if(pv)showTarget(run.p,A);
+  else if(ph==='done'){const k=kokOf(sim.D);$('nowTxt').innerHTML=`Kokgrad ${fmtK(k)}: <b>${esc(texture(k))}</b>.`}
   else{const k=kokOf(simulate(run.p,Math.max(t,1)).D);
-    $('nowTxt').innerHTML=k<45?'Tar du upp ägget nu är gulan fortfarande rå.':`Tar du upp ägget nu: <b>${esc(texture(k))}</b> (kokgrad ${fmtK(k)}).`}
-  const at=x=>{let i=s.findIndex(q=>q.t>=x);if(i<0)i=s.length-1;return s[i]};
-  const cur=at(t);
-  $('rWater').textContent=cur.w==null?(run.p.cool==='rinse'?'kallt vatten':'avhällt'):(run.pressed||ph!=='heat'?'':'~ ')+deg(cur.w);
-  $('rYolk').textContent=deg(cur.c)+' (max '+deg(sim.peak)+')';
-  const clock=new Date(run.t0+A*1000);
-  $('rAlarm').textContent=cache.unreach?'nås inte, slå på plattan igen':cache.over?'när det kokar (gulan når ca '+deg(cache.over)+')':clock.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})+' · efter '+fmtShort(A);
+    $('nowTxt').innerHTML=k<45?'Upptaget nu: gulan är fortfarande rå.':`Upptaget nu: <b>${esc(texture(k))}</b> (kokgrad ${fmtK(k)}).`}
   drawChart(s,t,A,run.p);
 }
 function mix(a,b,f){const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),x=h(a),y=h(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*f).toString(16).padStart(2,'0')).join('')}
@@ -553,7 +561,7 @@ function drawXsec(sn){
 }
 let CH=null,inspT=null,inspTimer=null;
 function drawChart(s,t,A,p){
-  CH={s,t,A,p};const svg=$('chart'),W=svg.clientWidth||320,H=svg.clientHeight||170,L=34,Rm=8,Tp=8,B=18,hide=S.hide||{};
+  const idle=t==null;t=t||0;CH={s,t:idle?null:t,A,p};const svg=$('chart'),W=svg.clientWidth||320,H=svg.clientHeight||170,L=34,Rm=8,Tp=8,B=18,hide=S.hide||{};
   const tmax=Math.max(s[s.length-1].t,t+10),x=v=>L+(W-L-Rm)*v/tmax,y=v=>Tp+(H-Tp-B)*(1-v/105);
   const path=(k,from,to)=>s.filter(q=>q[k]!=null&&q.t>=from&&q.t<=to).map((q,i)=>(i?'L':'M')+x(q.t).toFixed(1)+' '+y(q[k]).toFixed(1)).join('');
   const grid=[0,50,100].map(v=>`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--sep)" stroke-width=".5"/><text x="${L-4}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--sec)">${v}</text>`).join('')+
@@ -565,7 +573,7 @@ function drawChart(s,t,A,p){
   svg.innerHTML=grid+mins.join('')+
    `<line x1="${x(A)}" x2="${x(A)}" y1="${Tp}" y2="${H-B}" stroke="var(--tint)" stroke-width="1" stroke-dasharray="3 3"/>`+
    temp('w','var(--water)',3)+temp('e','var(--white)',2.5)+temp('c','var(--yolk)',3)+dots('wx','var(--white)')+dots('yx','var(--yolk)')+
-   `<line x1="${x(t)}" x2="${x(t)}" y1="${Tp}" y2="${H-B}" stroke="var(--ink)" stroke-width="1"/>`+inspect();
+   (idle?'':`<line x1="${x(t)}" x2="${x(t)}" y1="${Tp}" y2="${H-B}" stroke="var(--ink)" stroke-width="1"/>`)+inspect();
   // Avläsning: tryck/dra i grafen
   function inspect(){if(inspT==null)return '';
     const q=s.reduce((a,b)=>Math.abs(b.t-inspT)<Math.abs(a.t-inspT)?b:a),X=x(q.t),f=v=>v==null?'–':Math.round(v);
@@ -582,7 +590,7 @@ function drawChart(s,t,A,p){
       rows.map((r,i)=>`<text x="${bx+10}" y="${by+18+i*16}" font-size="12" ${r[2]?'font-weight="600"':''} fill="${r[1]==='var(--ink)'?'var(--ink)':'var(--ink)'}"><tspan fill="${r[1]}">${r[2]?'':'● '}</tspan>${r[0]}</text>`).join('')}
 }
 {const fig=$('fig');
- const at=e=>{if(!CH)return;const r=$('chart').getBoundingClientRect(),L=34,Rm=8,W=r.width,tmax=Math.max(CH.s[CH.s.length-1].t,CH.t+10);
+ const at=e=>{if(!CH)return;const r=$('chart').getBoundingClientRect(),L=34,Rm=8,W=r.width,tmax=Math.max(CH.s[CH.s.length-1].t,(CH.t||0)+10);
    inspT=Math.max(0,Math.min(tmax,(e.clientX-r.left-L)/(W-L-Rm)*tmax));drawChart(CH.s,CH.t,CH.A,CH.p);
    clearTimeout(inspTimer);inspTimer=setTimeout(()=>{inspT=null;CH&&drawChart(CH.s,CH.t,CH.A,CH.p)},6000)};
  let down=false;fig.addEventListener('pointerdown',e=>{down=true;e.__fig=true;at(e)});fig.addEventListener('pointermove',e=>{if(down)at(e)});
@@ -642,28 +650,33 @@ async function fetchAlt(){
 }
 
 // ---------- Navigering och händelser ----------
-function show(v){closePanel();['home','run'].forEach(x=>$(x).hidden=x!==v);if(v==='home'){renderHome();renderSettings()}window.scrollTo(0,0)}
 document.addEventListener('click',e=>{
   const b=e.target.closest('.seg[data-key] button');
-  if(b&&!b.disabled){S[b.closest('.seg').dataset.key]=b.dataset.v;save();if(run){cache={};tick(true)}renderSeg();if(!$('home').hidden)renderHome();if(!$('settings').hidden)renderSettings();return}
-  const sw=e.target.closest('.sw');if(sw){S[sw.dataset.key]=!S[sw.dataset.key];save();renderHome();renderSettings();return}
+  if(b&&!b.disabled){S[b.closest('.seg').dataset.key]=b.dataset.v;save();cache={};renderSeg();render();renderSettings();return}
+  const sw=e.target.closest('.sw');if(sw){S[sw.dataset.key]=!S[sw.dataset.key];save();render();renderSettings();return}
   const d=e.target.closest('[data-del]');if(d){P=P.filter(x=>x.id!==d.dataset.del);if(S.profileId===d.dataset.del)S.profileId=null;save();renderSettings()}
 });
 document.addEventListener('change',e=>{
   const el=e.target;
   if(el.dataset.pid){const x=P.find(q=>q.id===el.dataset.pid);if(x){x.name=el.value.trim()||x.name;save()}return}
-  if(el.dataset.key){S[el.dataset.key]=el.type==='number'?(parseFloat(el.value)||0):el.value;save();renderSettings();if(run){cache={};tick(true)}else renderHome()}
+  if(el.dataset.key){S[el.dataset.key]=el.type==='number'?(parseFloat(el.value)||0):el.value;save();renderSettings();cache={};render()}
 });
-$('eggMinus').onclick=()=>{S.eggs=Math.max(1,S.eggs-1);save();renderHome()};
-$('eggPlus').onclick=()=>{S.eggs=Math.min(24,S.eggs+1);save();renderHome()};
-$('tgt').oninput=e=>{S.target=+e.target.value;save();renderHome()};
-$('heatSel').onchange=e=>{const v=e.target.value;if(v==='manual')S.mode='manual';else{S.mode='auto';S.profileId=v}save();renderHome()};
+$('eggMinus').onclick=()=>{if(run)return;S.eggs=Math.max(1,S.eggs-1);save();render()};
+$('eggPlus').onclick=()=>{if(run)return;S.eggs=Math.min(24,S.eggs+1);save();render()};
+// Kokgraden: medan man drar visas målbilden. Under kokningen hoppar ägget sedan tillbaka till hur det är nu.
+$('tgt').oninput=e=>{const v=+e.target.value;S.target=v;save();
+  $('tgtVal').textContent=fmtK(v)+' · '+NAMES[band(v)];document.querySelectorAll('.bands span').forEach((x,i)=>x.classList.toggle('on',i===band(v)));
+  if(run){run.p={...run.p,target:v};run.extra=0;previewTo=Date.now()+60000}
+  clearTimeout(window.__rt);window.__rt=setTimeout(()=>{if(run){tick(true);saveRun()}else renderIdle()},60)};
+{const end=()=>{if(run&&previewTo>Date.now()){previewTo=Date.now()+1500;clearTimeout(window.__pv);window.__pv=setTimeout(()=>run&&tick(true),1600)}};
+ $('tgt').addEventListener('change',end);$('tgt').addEventListener('pointerup',end);$('tgt').addEventListener('touchend',end)}
+$('heatSel').onchange=e=>{const v=e.target.value;if(v==='manual')S.mode='manual';else{S.mode='auto';S.profileId=v}if(run)return;save();render()};
 // Blad som dras upp nerifrån (inställningar och detaljer)
 let openP=null;
 function openPanel(id){const p=$(id);if(id==='setPanel')renderSettings();p.inert=false;p.style.transform='';p.classList.add('open');$('backdrop').classList.add('on');openP=p}
 function closePanel(){if(!openP)return;const p=openP;p.style.transition='';p.style.transform='';p.classList.remove('open');p.inert=true;const bd=$('backdrop');bd.classList.remove('on');bd.style.pointerEvents='auto';setTimeout(()=>bd.style.pointerEvents='',450);openP=null}
 // Öppna: tryck på pilen eller svep uppåt var som helst på skärmen. Stäng: tryck utanför eller svep nedåt.
-$('moreBtn').onclick=()=>openPanel('setPanel');$('runMore').onclick=()=>openPanel('detPanel');
+$('moreBtn').onclick=()=>openPanel('setPanel');
 {let y0=null,x0=0,dy=0,mode=null,panel=null;
  const skip=el=>el.closest('input[type=range],select,input[type=text],input[type=number],.sheet,#fig');
  document.addEventListener('pointerdown',e=>{if(!$('shade').hidden||skip(e.target)){y0=null;return}
@@ -672,7 +685,7 @@ $('moreBtn').onclick=()=>openPanel('setPanel');$('runMore').onclick=()=>openPane
      mode=(!inPanel||e.target.closest('.phead')||body.scrollTop<=0)?'close':null;panel=openP}
    else mode='open'},{passive:true});
  document.addEventListener('pointermove',e=>{if(y0==null||!mode)return;dy=e.clientY-y0;
-   if(mode==='open'&&dy<-40&&Math.abs(e.clientX-x0)<Math.abs(dy)){openPanel($('run').hidden?'setPanel':'detPanel');y0=null}
+   if(mode==='open'&&dy<-40&&Math.abs(e.clientX-x0)<Math.abs(dy)){openPanel('setPanel');y0=null}
    else if(mode==='close'&&panel&&dy>0){panel.style.transition='none';panel.style.transform=`translateY(${dy}px)`}},{passive:true});
  const end=()=>{if(y0!=null&&mode==='close'&&panel){panel.style.transition='';if(dy>80)closePanel();else panel.style.transform=''}y0=null;mode=null};
  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
@@ -687,14 +700,12 @@ $('kokInfo').onclick=()=>openPanel('infoPanel');
 $('leg').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;S.hide=S.hide||{};S.hide[b.dataset.s]=!S.hide[b.dataset.s];save();
   document.querySelectorAll('#leg button').forEach(x=>x.setAttribute('aria-pressed',String(!S.hide[x.dataset.s])));if(run)tick(true)});
 document.querySelectorAll('#leg button').forEach(x=>x.setAttribute('aria-pressed',String(!(S.hide||{})[x.dataset.s])));
-$('rtgt').oninput=e=>{if(!run)return;const v=+e.target.value;run.p={...run.p,target:v};run.extra=0;S.target=v;save();
-  $('rtgtVal').textContent=fmtK(v)+' · '+NAMES[band(v)];clearTimeout(window.__rt);window.__rt=setTimeout(()=>{tick(true);saveRun()},60)};
-$('startBtn').onclick=start;$('cancelBtn').onclick=stopRun;
+$('cancelBtn').onclick=stopRun;
 $('gpsBtn').onclick=fetchAlt;
-$('resetBtn').onclick=()=>{S={...DEF};save();renderSettings()};
+$('resetBtn').onclick=()=>{S={...DEF,seeded:1,started:S.started};save();renderSettings();cache={};render()};
 $('shade').onclick=e=>{if(e.target===$('shade'))closeSheet()};
-new ResizeObserver(()=>{if(run)tick(true)}).observe($('fig'));
-load();if(!restoreRun())show('home');
+new ResizeObserver(()=>render()).observe($('fig'));
+load();renderSettings();if(!restoreRun())renderIdle();
 
 document.addEventListener('visibilitychange',()=>{if(run&&document.visibilityState==='visible'){keepAwake();tick(true)}});
 }
