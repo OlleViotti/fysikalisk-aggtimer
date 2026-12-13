@@ -28,20 +28,20 @@ Appen försöker hålla skärmen tänd under kokningen (Wake Lock). Larmet spela
 3. **Efter kokpunkten.** *Fullt kok* håller kokpunkten. *Sjud* antas ligga 5 °C under. Läggs äggen i kokande vatten kyler de vattnet enligt energibalansen (antal ägg, vikt och vattenmängd), och plattan värmer tillbaka. Plattans effektiva effekt i vattnet räknas baklänges ur uppvärmningen, P = K·C, där K är uppvärmningstakten efter fördröjningen och C vattnets och äggens värmekapacitet. Vid kokande vatten används den senast beräknade effekten, eller 1,8 kW om ingen finns. *Stänger av plattan* håller kokpunkten under restvärmen (τ). Sedan svalnar vattnet mot 21 °C med tidskonstanten 40 min, samtidigt som äggen tar värme ur vattnet enligt energibalansen.
 4. **Ägget.** Ägget räknas som ett homogent klot med samma volym, med densitet 1,038 g/cm³, värmeledningsförmåga 0,54 W/(m·K) och specifik värme 3,7 J/(g·K) (Williams). Värmeledningsekvationen i sfäriska koordinater löses med explicita finita differenser (24 skal). Ytan har vattnets temperatur så länge ägget ligger i vattnet.
 5. **Efter larmet.** *Häll av + kallt* ger ytan 15 °C. *Häll av* ger värmeövergång till luft (h = 25 W/(m²·K), 30 °C). *Kvar i vattnet* håller vattnet varmt under plattans restvärme (τ) och låter det sedan svalna som vid avstängd platta, med äggen i vattnet. Beräkningen sträcker sig 20 min efter larmet. Räcker det att stänga av plattan när det kokar för att gulan ska bli varmare än målet, så säger appen det.
-6. **Kokgrad.** Stelningen räknas som en integral över tiden av en Arrhenius-faktor för temperaturen i gulans mitt, D = ∫ exp(−Eₐ/R·(1/T − 1/T₀)) dt, med Eₐ = 470 kJ/mol (Vega & Mercadé-Prieto 2011). *Kokgrad X* definieras som den integral ett M-ägg (58 g, 5 °C) i kokande vatten (100 °C) får när det spolas kallt just när mitten når X °C. Kokgraden är alltså ett mått på stelning uttryckt på en temperaturskala, inte en temperatur som nås. Larmet sätts så att det verkliga förloppet ger samma integral, så uppvärmning, sjud och eftervärme räknas med.
-7. **Tvärsnittet och vitan.** *Vitan:* ovalbumin (ca 65 % av vitans protein) denatureras enligt irreversibel första ordningens kinetik, Ea ≈ 490 kJ/mol och halveringstid 37 min vid 72 °C (Weijers m.fl. 2003, pH 7). Andelen stelnad är 1 − e^(−∫k dt). *Gulan:* integralen (470 kJ/mol) uttrycks som den temperatur som under 1 minut ger samma integral och skalas från 56 °C, där gulan börjar få struktur enligt Vega & Mercadé-Prieto, till 72 °C. Vitans temperatur i grafen mäts vid 0,85·R och gulans radie antas vara 0,69·R.
+6. **Kokgrad.** Stelningen räknas som en första ordningens reaktion, dX/dt = A·exp(−Eₐ/RT)·(1 − X), så X = 1 − exp(−∫k dt). För gulan gäller A = 2,72·10⁵⁰ s⁻¹ och Eₐ = 344,3 kJ/mol (Di Lorenzo m.fl. 2025). *Kokgrad X* definieras som den integral ∫k dt som gulans mitt får hos ett M-ägg (58 g, 5 °C) i kokande vatten (100 °C) som spolas kallt just när mitten når X °C. Kokgraden är alltså ett mått på stelning uttryckt på en temperaturskala, inte en temperatur som nås. Larmet sätts så att det verkliga förloppet ger samma integral.
+7. **Tvärsnittet och vitan.** Varje skal i ägget får stelningsgraden X = 1 − exp(−∫k dt). Vitan räknas med A = 4,85·10⁶⁰ s⁻¹ och Eₐ = 418,5 kJ/mol, gulan med värdena ovan (Di Lorenzo m.fl. 2025, tabell 4, där hämtade från Abbasnezhad m.fl. 2016 och Clark m.fl. 1981). Gulans radie antas vara 0,69·R. Vitans temperatur i grafen mäts vid 0,85·R.
 
 ### Antaganden utan källa
 
-- Zongränserna 55 °C och 66 °C är satta efter vanliga koktider (ca 7 respektive 9 min i kokande vatten). Gulan börjar få struktur vid ca 56 °C enligt Vega & Mercadé-Prieto.
-- Gulans stelningsgrad: övre gränsen 72 °C är ett antagande. Det finns ingen källa för gulans hastighetskonstant. Vitans kinetik är mätt vid pH 7, medan färsk äggvita har högre pH. Ovotransferrin ingår inte.
-- Sjudtemperaturen, avsvalningens tidskonstant och spisarnas fördröjning är antaganden.
+- Zongränserna 55 och 66 är satta efter vanliga koktider (ca 7 respektive 9 min i kokande vatten). Gulan börjar få struktur vid ca 56 °C enligt Vega & Mercadé-Prieto.
+- Sjud antas ligga 5 °C under kokpunkten. Sjud definieras ofta som strax under kokpunkten, utan något exakt värde.
+- Avsvalningens tidskonstant (40 min) och spisarnas startfördröjning är antaganden.
+- Exponenterna i Di Lorenzos A-värden (10⁵⁰ och 10⁶⁰) är lästa ur en textversion av artikeln och bör kontrolleras mot originalets tabell 4. Med dem blir tidskonstanten ca 9 min för gula vid 65 °C och ca 16 s för vita vid 80 °C.
 - Verkliga ägg är ellipsoider med gula, vita och skal som har olika egenskaper. Modellen behandlar ägget som ett homogent klot.
 
 ## Källor
 
-- M. Weijers, P. A. Barneveld, M. A. Cohen Stuart & R. W. Visschers, *Heat-induced denaturation and aggregation of ovalbumin at neutral pH described by irreversible first-order kinetics*, Protein Science 12 (2003) 2693–2703. https://doi.org/10.1110/ps.03242803
-- Mettler Toledo, *Egg protein denaturation* (DSC av äggvita, proteinandelar). https://www.mt.com/us/en/home/supportive_content/matchar_apps/MatChar_HB1004.html
+- E. Di Lorenzo m.fl., *Periodic cooking of eggs*, Communications Engineering 4, 5 (2025). https://doi.org/10.1038/s44172-024-00334-w
 - C. D. H. Williams, *The science of boiling an egg*, University of Exeter. https://newton.ex.ac.uk/teaching/CDHW/egg
 - C. Vega & R. Mercadé-Prieto, *Culinary Biophysics: on the Nature of the 6X °C Egg*, Food Biophysics 6 (2011) 152–159. https://doi.org/10.1007/s11483-010-9200-1
 

@@ -188,10 +188,10 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
     <p style="margin:0 0 10px"><b>3. Efter kokpunkten.</b> Fullt kok håller kokpunkten. Sjud antas ligga 5 °C under. Läggs äggen i kokande vatten kyler de vattnet enligt energibalansen, och plattan värmer tillbaka. Plattans effektiva effekt i vattnet räknas baklänges ur den senaste uppvärmningen, P = K·C, där K är uppvärmningstakten och C vattnets och äggens värmekapacitet. Finns ingen uppvärmning används 1,8 kW. Avstängd platta håller kokpunkten under restvärmen (τ), sedan svalnar vattnet mot 21 °C med en antagen tidskonstant på 40 min (kastrull med lock). Samtidigt tar äggen värme ur vattnet enligt energibalansen.</p>
     <p style="margin:0 0 10px"><b>4. Ägget.</b> Ägget räknas som ett homogent klot med samma volym som ägget, med densitet 1,038 g/cm³, värmeledningsförmåga 0,54 W/(m·K) och specifik värme 3,7 J/(g·K), samma som i Williams modell. Värmeledningsekvationen i sfäriska koordinater löses numeriskt (explicita finita differenser, 24 skal). Ytan har vattnets temperatur så länge ägget ligger i vattnet.</p>
     <p style="margin:0 0 10px"><b>5. Efter larmet.</b> ”Häll av + kallt” ger ytan 15 °C. ”Häll av” ger värmeövergång till luft (h = 25 W/(m²·K), 30 °C). ”Kvar i vattnet” håller vattnet varmt under plattans restvärme (τ) och låter det sedan svalna som vid avstängd platta, med äggen i vattnet. Beräkningen sträcker sig 20 min efter larmet. Gulans mitt fortsätter att bli varmare en stund, och det räknas med.</p>
-    <p style="margin:0 0 10px"><b>6. Kokgrad.</b> Stelningen räknas som en integral över tiden av en Arrhenius-faktor för temperaturen i gulans mitt, D = ∫ exp(−Eₐ/R·(1/T − 1/T₀)) dt, med Eₐ = 470 kJ/mol för förtjockning och gelning av äggula (Vega &amp; Mercadé-Prieto 2011). Kokgrad X definieras som den integral ett M-ägg (58 g, 5 °C) i kokande vatten (100 °C) får när det spolas kallt just när mitten når X °C. Larmet sätts så att ditt förlopp ger samma integral, så långsam uppvärmning, sjud och eftervärme räknas in. Kokgraden är alltså ett mått på stelning uttryckt på en temperaturskala, inte en temperatur som nås. Zonerna är löskokt under 55, krämigt 55–66 och hårdkokt över 66.</p>
-    <p style="margin:0 0 10px"><b>7. Tvärsnittet.</b> <i>Vitan:</i> ovalbumin, ungefär 65 % av vitans protein, denatureras enligt första ordningens kinetik med Ea ≈ 490 kJ/mol och halveringstid 37 min vid 72 °C (Weijers m.fl. 2003, mätt vid pH 7; färsk äggvita har högre pH). Andelen stelnad är 1 − e^(−∫k dt). Ovotransferrin, ungefär 14 %, stelnar tidigare men ingår inte. <i>Gulan:</i> integralen (470 kJ/mol) uttrycks som den temperatur som under 1 minut ger samma integral och skalas från 56 °C, där gulan börjar få struktur (Vega &amp; Mercadé-Prieto), till 72 °C. Den övre gränsen är ett antagande. Gulans radie antas vara 0,69 av äggets, alltså en tredjedel av volymen. Vitans temperatur i grafen mäts mitt i vitan, vid 0,85 av radien.</p>
-    <p style="margin:0 0 10px"><b>Osäkert:</b> zongränserna 55 och 66 °C är satta efter vanliga koktider (ca 7 respektive 9 min i kokande vatten). Gulan börjar få struktur vid ca 56 °C enligt Vega &amp; Mercadé-Prieto. Sjudtemperaturen, avsvalningstiden och spisarnas fördröjning är antaganden. Verkliga ägg är ellipsoider med gula, vita och skal som har olika egenskaper.</p>
-    <p style="margin:0;font-size:13px;color:var(--sec)">Källor: <a href="https://newton.ex.ac.uk/teaching/CDHW/egg" style="color:var(--tint)">C. D. H. Williams, The science of boiling an egg (Univ. of Exeter)</a> · <a href="https://doi.org/10.1007/s11483-010-9200-1" style="color:var(--tint)">Vega &amp; Mercadé-Prieto, Culinary Biophysics: on the Nature of the 6X °C Egg, Food Biophysics 6 (2011) 152–159</a> · <a href="https://doi.org/10.1110/ps.03242803" style="color:var(--tint)">Weijers m.fl., Heat-induced denaturation and aggregation of ovalbumin at neutral pH described by irreversible first-order kinetics, Protein Science 12 (2003) 2693–2703</a> · <a href="https://www.mt.com/us/en/home/supportive_content/matchar_apps/MatChar_HB1004.html" style="color:var(--tint)">Mettler Toledo, Egg protein denaturation (DSC, äggvitans sammansättning)</a></p>
+    <p style="margin:0 0 10px"><b>6. Kokgrad.</b> Stelningen räknas som en första ordningens reaktion, dX/dt = A·e^(−Eₐ/RT)·(1 − X), alltså X = 1 − e^(−∫k dt). För gulan används A = 2,72·10⁵⁰ s⁻¹ och Eₐ = 344,3 kJ/mol (Di Lorenzo m.fl. 2025). <i>Kokgrad X</i> definieras som den integral ∫k dt som gulans mitt får hos ett M-ägg (58 g, 5 °C) i kokande vatten (100 °C) som spolas kallt just när mitten når X °C. Larmet sätts så att ditt förlopp ger samma integral, så uppvärmning, sjud och eftervärme räknas in. Kokgraden är alltså ett mått på stelning uttryckt på en temperaturskala, inte en temperatur som nås. Zonerna är löskokt under 55, krämigt 55–66 och hårdkokt över 66.</p>
+    <p style="margin:0 0 10px"><b>7. Tvärsnittet.</b> Varje skal i ägget får sin egen stelningsgrad X = 1 − e^(−∫k dt) med samma modell. För vitan gäller A = 4,85·10⁶⁰ s⁻¹ och Eₐ = 418,5 kJ/mol, för gulan värdena ovan (Di Lorenzo m.fl. 2025, som hämtar dem från Abbasnezhad m.fl. 2016 och Clark m.fl. 1981). Gulans radie antas vara 0,69 av äggets, alltså en tredjedel av volymen. Vitans temperatur i grafen mäts vid 0,85 av radien.</p>
+    <p style="margin:0 0 10px"><b>Osäkert:</b> zongränserna 55 och 66 är satta efter vanliga koktider (ca 7 respektive 9 min i kokande vatten). Gulan börjar få struktur vid ca 56 °C enligt Vega &amp; Mercadé-Prieto. Sjud antas ligga 5 °C under kokpunkten. Sjud definieras ofta som strax under kokpunkten, men ingen källa ger ett exakt värde. Avsvalningstiden och spisarnas fördröjning är antaganden. Verkliga ägg är ellipsoider med gula, vita och skal som har olika egenskaper.</p>
+    <p style="margin:0;font-size:13px;color:var(--sec)">Källor: <a href="https://newton.ex.ac.uk/teaching/CDHW/egg" style="color:var(--tint)">C. D. H. Williams, The science of boiling an egg (Univ. of Exeter)</a> · <a href="https://doi.org/10.1038/s44172-024-00334-w" style="color:var(--tint)">Di Lorenzo m.fl., Periodic cooking of eggs, Communications Engineering 4, 5 (2025)</a> · <a href="https://doi.org/10.1007/s11483-010-9200-1" style="color:var(--tint)">Vega &amp; Mercadé-Prieto, Culinary Biophysics: on the Nature of the 6X °C Egg, Food Biophysics 6 (2011) 152–159</a></p>
   </div>
   <div class="g"><button class="row lnk" id="resetBtn" style="width:100%;color:var(--red)">Återställ inställningar</button></div>
   </div>
@@ -285,20 +285,13 @@ function water(p){
 }
 
 // Radiell värmeledning i ett sfäriskt ägg (explicit finita differenser). A = larmtid (s).
-// Returnerar gulans högsta temperatur och D = tids-temperaturintegralen i gulans mitt
-// (Arrhenius, ekvivalenta sekunder vid måltemperaturen). Aktiveringsenergi ca 470 kJ/mol för
-// förtjockning/gelning av äggula: Vega & Mercadé-Prieto, Food Biophysics 6 (2011) 152–159.
-const EA=4.7e5,RG=8.314,ITREF0=1/(65+273.15);
-// Vitan: ovalbumin (ca 65 % av vitans protein) denatureras enligt irreversibel första ordningens kinetik,
-// Ea ≈ 490 kJ/mol och halveringstid 37 min vid 72 °C (Weijers m.fl., Protein Science 12 (2003) 2693–2703, pH 7).
-// Andel stelnad = 1 − exp(−∫k(T)dt).
-const EA_OVA=4.9e5,K_OVA72=Math.LN2/(37*60),ITREF_OVA=1/(72+273.15);
-const kOva=T=>K_OVA72*Math.exp(-EA_OVA/RG*(1/(T+273.15)-ITREF_OVA));
-// Gulan: tids-temperaturintegralen (Arrhenius, 470 kJ/mol, Vega & Mercadé-Prieto 2011) uttryckt som den
-// temperatur som under 1 minut ger samma integral. Struktur börjar vid ca 56 °C (samma källa); den övre
-// gränsen 72 °C för helt fast gula är ett antagande.
-const teq=d=>d<=0?0:1/(ITREF0-RG/EA*Math.log(d/60))-273.15;
-const yolkDeg=T=>Math.max(0,Math.min(1,(T-56)/(72-56)));
+// Returnerar gulans högsta temperatur och D = ∫k(T)dt i gulans mitt.
+// Stelning (gelning) som första ordningens reaktion: dX/dt = A·exp(−Ea/(R·T))·(1 − X), alltså X = 1 − exp(−∫k dt).
+// Parametrar från Di Lorenzo m.fl., Periodic cooking of eggs, Communications Engineering 4, 5 (2025), tabell 4
+// (där hämtade från Abbasnezhad m.fl. 2016 och Clark m.fl. 1981):
+//   gula: A = 2,72·10^50 1/s, Ea = 344,3 kJ/mol;  vita: A = 4,85·10^60 1/s, Ea = 418,5 kJ/mol.
+const RG=8.314,A_Y=2.72e50,EA_Y=3.443e5,A_W=4.85e60,EA_W=4.185e5;
+const kY=T=>A_Y*Math.exp(-EA_Y/(RG*(T+273.15))),kW=T=>A_W*Math.exp(-EA_W/(RG*(T+273.15)));
 // Avstängd platta: vattnet håller kokpunkten så länge plattan har restvärme (≈ spisens fördröjning),
 // sedan Newton-avsvalning mot rummet (antagen tidskonstant TAU_OFF, kastrull med lock) samtidigt som
 // äggen tar värme ur vattnet (energibalans: vattnets och äggens värmekapacitet).
@@ -309,7 +302,7 @@ const P_EFF=1800;
 // Gulans radie ca 0,69·R (gula ≈ 1/3 av äggets volym). Vitans temperatur mäts mitt i vitan (≈ 0,85·R).
 const IYOLK=Math.round(0.69*(NODES-1)),IWHITE=Math.round(0.85*(NODES-1));
 function simulate(p,A,series,tSnap){
-  const R=radius(p.m),dr=R/(NODES-1),dt=0.15*dr*dr/ALPHA,w=water(p),iTref=ITREF0;
+  const R=radius(p.m),dr=R/(NODES-1),dt=0.15*dr*dr/ALPHA,w=water(p);
   let T=new Array(NODES).fill(p.egg0),N=new Array(NODES),t=0,peak=-1,peakT=0,out=[],nextS=0,down=0,D=0;
   const end=A+1200,c=ALPHA*dt/(dr*dr);
   const off=p.after==='off',tOff=w.tBoil+p.lag,wsum=(NODES-1)*NODES*(2*NODES-1)/6;
@@ -335,8 +328,8 @@ function simulate(p,A,series,tSnap){
     else{const h=25,ta=30;ts=(KEGG/dr*T[NODES-2]+h*ta)/(KEGG/dr+h)}
     T[NODES-1]=ts;
     if(series&&t>=nextS){out.push({t,w:wt,c:T[0],e:T[IWHITE]});nextS+=5}
-    D+=Math.exp(-EA/RG*(1/(T[0]+273.15)-iTref))*dt;
-    if(Ds&&!snap){for(let i=0;i<NODES;i++){Ds[i]+=Math.exp(-EA/RG*(1/(T[i]+273.15)-ITREF0))*dt;Ko[i]+=kOva(T[i])*dt}if(t>=tSnap){snap={T:T.slice(),D:Ds.slice(),K:Ko.slice()};if(!series)break}}
+    D+=kY(T[0])*dt;
+    if(Ds&&!snap){for(let i=0;i<NODES;i++){Ds[i]+=kY(T[i])*dt;Ko[i]+=kW(T[i])*dt}if(t>=tSnap){snap={T:T.slice(),D:Ds.slice(),K:Ko.slice()};if(!series)break}}
     if(t>=A){if(T[0]>peak){peak=T[0];peakT=t;down=0}else if((down+=dt)>30&&T[0]<p.target-15)break}
     N[0]=T[0]+6*c*(T[1]-T[0]);
     for(let i=1;i<NODES-1;i++)N[i]=T[i]+c*((T[i+1]-2*T[i]+T[i-1])+(T[i+1]-T[i-1])/i);
@@ -356,7 +349,7 @@ function refTable(){if(REF.pk)return REF;const p={m:58,egg0:5,Tb:100,T0:100,lag:
   for(let A=0;A<=1800;A+=4){const r=simulate(p,A);pk.push(r.peak);D.push(r.D)}REF.pk=pk;REF.D=D;return REF}
 function interp(xs,ys,x,logY){let j=xs.findIndex(v=>v>=x);if(j<=0)return j===0?ys[0]:ys[ys.length-1];
   const f=(x-xs[j-1])/(xs[j]-xs[j-1]);return logY?Math.exp(Math.log(ys[j-1])+f*(Math.log(ys[j])-Math.log(ys[j-1]))):ys[j-1]+f*(ys[j]-ys[j-1])}
-function refD(target){const r=refTable();return interp(r.pk,r.D,target,true)}
+function refD(target){const r=refTable();return interp(r.pk,r.D.map(v=>Math.max(v,1e-300)),target,true)}
 function kokOf(D){const r=refTable();if(D<=r.D[0])return r.pk[0];return interp(r.D,r.pk,D,false)}
 const fmtK=v=>(Math.round(v*2)/2).toFixed(v%1?1:0).replace('.',',');
 function findAlarm(p){
@@ -500,7 +493,7 @@ function eggSVG(sn,labels){
   for(let i=N-1;i>IYOLK;i--){const f=sn?1-Math.exp(-sn.K[i]):0,sc=Math.min(1,(i+.5)/(N-1));
     out+=`<path d="${EGG}" transform="translate(60 86) scale(${sc.toFixed(3)}) translate(-60 -86)" fill="${mix('#D3E2EC','#FFFFFF',f)}"${i===N-1?' stroke="#000" stroke-opacity=".1" stroke-width="1.5"':''}/>`;
     const v=(i+.5)**2;wSum+=v;wSet+=v*f}
-  for(let i=IYOLK;i>=0;i--){const f=sn?yolkDeg(teq(sn.D[i])):0,r=30*Math.min(1,(i+.5)/(IYOLK+.5));
+  for(let i=IYOLK;i>=0;i--){const f=sn?1-Math.exp(-sn.D[i]):0,r=30*Math.min(1,(i+.5)/(IYOLK+.5));
     out+=`<circle cx="60" cy="86" r="${r.toFixed(2)}" fill="${mix('#F29A00','#F5D46E',f)}"/>`;
     const v=(i+.5)**2;ySum+=v;ySet+=v*f}
   const yd=ySet/ySum;eggSVG.w=wSet/wSum;eggSVG.y=yd;
