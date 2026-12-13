@@ -88,9 +88,14 @@ select{color:var(--tint);cursor:pointer}
 .big-time b{font-size:clamp(54px,11svh,88px);font-weight:300;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
 .big-time span{font-size:15px;color:var(--sec)}
 .chip{font-size:13px;color:var(--sec);background:var(--fill2);border-radius:14px;padding:4px 10px}
-.fig{position:relative;flex:1;min-height:110px}
+.fig{position:relative;flex:1;min-height:90px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
-.leg{display:flex;gap:16px;font-size:13px;color:var(--sec)}
+.leg{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font-size:12px;color:var(--sec)}
+.leg .lg{display:flex;align-items:center;gap:0 6px}
+.leg .lgl{font-size:12px;color:var(--sec)}
+.leg button{display:flex;align-items:center;gap:4px;border:0;background:none;padding:3px 1px;min-height:26px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer}
+.leg .lgl+button{margin-left:-2px}
+.leg button[aria-pressed=false]{opacity:.35}
 .leg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .step{width:94px}
 .step button{font-size:20px}
@@ -99,7 +104,7 @@ select{color:var(--tint);cursor:pointer}
 .more svg{animation:nudge 2.4s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 .xsec{display:flex;flex-direction:column;gap:8px;padding:0 4px}
-.xsec svg{width:100%;height:clamp(92px,17svh,150px)}
+.xsec svg{width:100%;height:clamp(80px,16svh,150px)}
 .now{margin:0;font-size:17px;line-height:1.35;text-align:center}
 .xs{margin:0;font-size:13px;line-height:1.4;color:var(--sec)}
 .now b{font-weight:600}
@@ -212,7 +217,7 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
   <div class="nav"><button class="lnk" id="cancelBtn" style="justify-self:start">Avbryt</button><span class="t" id="runTitle">Uppvärmning</span><span></span></div>
   <div class="big-time"><span id="bigPre"></span><b id="bigTime">00:00</b><span id="bigPost"></span><span class="chip" id="runChip" hidden></span></div>
   <div class="g chart">
-    <div class="leg"><span><i style="background:var(--water)"></i>Vatten</span><span><i style="background:var(--white)"></i>Vitan</span><span><i style="background:var(--yolk)"></i>Gulans mitt</span></div>
+    <div class="leg" id="leg"><span class="lg"><span class="lgl">Temperatur</span><button data-s="w" aria-pressed="true"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--water)" stroke-width="3" stroke-linecap="round"/></svg>Vatten</button><button data-s="e" aria-pressed="true"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3" stroke-linecap="round"/></svg>Vitan</button><button data-s="c" aria-pressed="true"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3" stroke-linecap="round"/></svg>Gulan</button></span><span class="lg"><span class="lgl">Stelnat</span><button data-s="wx" aria-pressed="true"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 5"/></svg>Vitan</button><button data-s="yx" aria-pressed="true"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 5"/></svg>Gulan</button></span></div>
     <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Vattnets och gulans temperatur över tid"></svg></div>
   </div>
   <div class="xsec">
@@ -309,7 +314,9 @@ function simulate(p,A,series,tSnap){
   const mean=()=>{let a=0;for(let i=1;i<NODES;i++)a+=i*i*T[i];return a/wsum};
   const kEgg=(p.n||1)*p.m*3.7/((p.L||1.5)*4186);
   let tw=p.Tb,lastMean=null,lastWt=p.Tb,stayT=null,stayHold=0,snap=null;
-  const Ds=tSnap!=null?new Array(NODES).fill(0):null,Ko=tSnap!=null?new Array(NODES).fill(0):null;
+  const acc=tSnap!=null||series,Ds=acc?new Array(NODES).fill(0):null,Ko=acc?new Array(NODES).fill(0):null;
+  let wY=0,wW=0;for(let i=0;i<NODES;i++){if(i<=IYOLK)wY+=(i+.5)**2;else wW+=(i+.5)**2}
+  const avgX=(arr,y)=>{let a=0;for(let i=y?0:IYOLK+1;i<=(y?IYOLK:NODES-1);i++)a+=(i+.5)**2*(1-Math.exp(-arr[i]));return 100*a/(y?wY:wW)};
   while(t<=end){
     let ts,wt=null;
     if(t<A){
@@ -327,16 +334,16 @@ function simulate(p,A,series,tSnap){
     else if(p.cool==='rinse'){ts=15}
     else{const h=25,ta=30;ts=(KEGG/dr*T[NODES-2]+h*ta)/(KEGG/dr+h)}
     T[NODES-1]=ts;
-    if(series&&t>=nextS){out.push({t,w:wt,c:T[0],e:T[IWHITE]});nextS+=5}
+    if(series&&t>=nextS){out.push({t,w:wt,c:T[0],e:T[IWHITE],yx:avgX(Ds,true),wx:avgX(Ko,false)});nextS+=5}
     D+=kY(T[0])*dt;
-    if(Ds&&!snap){for(let i=0;i<NODES;i++){Ds[i]+=kY(T[i])*dt;Ko[i]+=kW(T[i])*dt}if(t>=tSnap){snap={T:T.slice(),D:Ds.slice(),K:Ko.slice()};if(!series)break}}
+    if(Ds){for(let i=0;i<NODES;i++){Ds[i]+=kY(T[i])*dt;Ko[i]+=kW(T[i])*dt}if(tSnap!=null&&!snap&&t>=tSnap){snap={T:T.slice(),D:Ds.slice(),K:Ko.slice()};if(!series)break}}
     if(t>=A){if(T[0]>peak){peak=T[0];peakT=t;down=0}else if((down+=dt)>30&&T[0]<p.target-15)break}
     N[0]=T[0]+6*c*(T[1]-T[0]);
     for(let i=1;i<NODES-1;i++)N[i]=T[i]+c*((T[i+1]-2*T[i]+T[i-1])+(T[i+1]-T[i-1])/i);
     N[NODES-1]=ts;const x=T;T=N;N=x;t+=dt;
   }
   if(peak<0)peak=T[0];
-  if(Ds&&!snap)snap={T:T.slice(),D:Ds.slice(),K:Ko.slice()};
+  if(tSnap!=null&&!snap)snap={T:T.slice(),D:Ds.slice(),K:Ko.slice()};
   return {peak,peakT,D,series:out,tBoil:w.tBoil,snap};
 }
 // Referens: M-ägg från kylskåpet i kokande vatten (100 °C), spolas kallt, gulans mitt når exakt måltemperaturen.
@@ -414,7 +421,11 @@ function renderHome(){
 async function keepAwake(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){wake=null}}
 // Larmljud. På iPhone tystas Web Audio av ljudlöst läge, men ett <audio>-element spelar som media.
 // Ljudet (tre pip, 1,5 s) genereras som WAV i minnet och låses upp vid ett tryck (Starta).
-let alarmEl=null;
+let alarmEl=null,BEEP_SRC=null,SILENT_SRC=null;
+function makeSilentWav(){const n=1600,b=new DataView(new ArrayBuffer(44+n*2));const w=(o,str)=>{for(let i=0;i<str.length;i++)b.setUint8(o+i,str.charCodeAt(i))};
+  w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);
+  b.setUint32(24,16000,true);b.setUint32(28,32000,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);
+  let bin='';const u=new Uint8Array(b.buffer);for(let i=0;i<u.length;i++)bin+=String.fromCharCode(u[i]);return 'data:audio/wav;base64,'+btoa(bin)}
 function makeBeepWav(){const sr=16000,n=Math.round(sr*1.5),b=new DataView(new ArrayBuffer(44+n*2));
   const w=(o,str)=>{for(let i=0;i<str.length;i++)b.setUint8(o+i,str.charCodeAt(i))};
   w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);
@@ -424,10 +435,11 @@ function makeBeepWav(){const sr=16000,n=Math.round(sr*1.5),b=new DataView(new Ar
   let bin='';const u=new Uint8Array(b.buffer);for(let i=0;i<u.length;i++)bin+=String.fromCharCode(u[i]);return 'data:audio/wav;base64,'+btoa(bin)}
 function unlockAudio(){
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  try{if(!alarmEl){alarmEl=new Audio(makeBeepWav());alarmEl.loop=true;alarmEl.preload='auto'}
-    alarmEl.muted=true;const pr=alarmEl.play();const done=()=>{alarmEl.pause();alarmEl.currentTime=0;alarmEl.muted=false};pr&&pr.then?pr.then(done).catch(()=>{}):done()}catch(e){}
+  // Lås upp med ett tyst ljud på samma element; larmljudet byts in först när larmet går.
+  try{if(!alarmEl){alarmEl=new Audio();alarmEl.preload='auto';BEEP_SRC=BEEP_SRC||makeBeepWav();SILENT_SRC=SILENT_SRC||makeSilentWav()}
+    alarmEl.loop=false;alarmEl.src=SILENT_SRC;const pr=alarmEl.play();pr&&pr.catch&&pr.catch(()=>{})}catch(e){}
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){audio=null}}
-function startAlarm(){try{if(alarmEl){alarmEl.muted=false;alarmEl.currentTime=0;alarmEl.play().catch(()=>{})}}catch(e){}beep();beepT=setInterval(beep,2500)}
+function startAlarm(){try{if(alarmEl){alarmEl.src=BEEP_SRC||makeBeepWav();alarmEl.loop=true;alarmEl.play().catch(()=>{})}}catch(e){}beep();beepT=setInterval(beep,2500)}
 function stopAlarm(){clearInterval(beepT);beepT=null;try{alarmEl&&alarmEl.pause()}catch(e){}}
 function beep(){if(!audio)return;if(audio.state!=='running'){try{audio.resume()}catch(e){}}const t=audio.currentTime;[0,.25,.5].forEach(d=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.4,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.connect(g).connect(audio.destination);o.start(t+d);o.stop(t+d+.2)});try{navigator.vibrate?.([200,100,200])}catch(e){}}
 // Pågående kokning sparas, så att den fortsätter om sidan laddas om (t.ex. efter Genvägar)
@@ -531,16 +543,18 @@ function drawXsec(sn){
    `<text x="146" y="117" font-size="15" fill="var(--sec)">mitten ${Math.round(sn.T[0])} °C · ${y} % stelnad</text>`;
 }
 function drawChart(s,t,A,p){
-  const svg=$('chart'),W=svg.clientWidth||320,H=svg.clientHeight||170,L=30,Rm=8,Tp=8,B=18;
+  const svg=$('chart'),W=svg.clientWidth||320,H=svg.clientHeight||170,L=34,Rm=8,Tp=8,B=18,hide=S.hide||{};
   const tmax=Math.max(s[s.length-1].t,t+10),x=v=>L+(W-L-Rm)*v/tmax,y=v=>Tp+(H-Tp-B)*(1-v/105);
   const path=(k,from,to)=>s.filter(q=>q[k]!=null&&q.t>=from&&q.t<=to).map((q,i)=>(i?'L':'M')+x(q.t).toFixed(1)+' '+y(q[k]).toFixed(1)).join('');
-  const grid=[0,50,100].map(v=>`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--sep)" stroke-width=".5"/><text x="${L-4}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--sec)">${v}°</text>`).join('');
+  const grid=[0,50,100].map(v=>`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--sep)" stroke-width=".5"/><text x="${L-4}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--sec)">${v}</text>`).join('')+
+    `<text x="2" y="${H-4}" font-size="9" fill="var(--sec)">°C/%</text>`;
   const mins=[];for(let m=0;m*60<=tmax;m+=tmax>900?4:2)mins.push(`<text x="${x(m*60)}" y="${H-4}" text-anchor="middle" font-size="11" fill="var(--sec)">${m}</text>`);
+  // Temperatur: heldragen (hänt) / streckad (prognos). Stelnat: tjocka prickar (hänt) / tunna prickar (prognos).
+  const temp=(k,col,w)=>hide[k]?'':`<path d="${path(k,0,t)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${path(k,t,1e9)}" fill="none" stroke="${col}" stroke-width="${w-1}" stroke-dasharray="5 5" opacity=".8"/>`;
+  const dots=(k,col)=>hide[k]?'':`<path d="${path(k,0,t)}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 6"/><path d="${path(k,t,1e9)}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 5" opacity=".85"/>`;
   svg.innerHTML=grid+mins.join('')+
    `<line x1="${x(A)}" x2="${x(A)}" y1="${Tp}" y2="${H-B}" stroke="var(--tint)" stroke-width="1" stroke-dasharray="3 3"/>`+
-   `<path d="${path('w',0,t)}" fill="none" stroke="var(--water)" stroke-width="3" stroke-linecap="round"/><path d="${path('w',t,1e9)}" fill="none" stroke="var(--water)" stroke-width="2" stroke-dasharray="5 5" opacity=".8"/>`+
-   `<path d="${path('e',0,t)}" fill="none" stroke="var(--white)" stroke-width="2.5" stroke-linecap="round"/><path d="${path('e',t,1e9)}" fill="none" stroke="var(--white)" stroke-width="1.5" stroke-dasharray="4 5" opacity=".8"/>`+
-   `<path d="${path('c',0,t)}" fill="none" stroke="var(--yolk)" stroke-width="3" stroke-linecap="round"/><path d="${path('c',t,1e9)}" fill="none" stroke="var(--yolk)" stroke-width="2" stroke-dasharray="5 5" opacity=".8"/>`+
+   temp('w','var(--water)',3)+temp('e','var(--white)',2.5)+temp('c','var(--yolk)',3)+dots('wx','var(--white)')+dots('yx','var(--yolk)')+
    `<line x1="${x(t)}" x2="${x(t)}" y1="${Tp}" y2="${H-B}" stroke="var(--ink)" stroke-width="1"/>`;
 }
 
@@ -638,6 +652,9 @@ document.querySelectorAll('.panel').forEach(p=>{p.querySelector('.pclose').oncli
 $('backdrop').addEventListener('pointerdown',e=>{e.preventDefault();closePanel()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
 $('kokInfo').onclick=()=>openPanel('infoPanel');
+$('leg').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;S.hide=S.hide||{};S.hide[b.dataset.s]=!S.hide[b.dataset.s];save();
+  document.querySelectorAll('#leg button').forEach(x=>x.setAttribute('aria-pressed',String(!S.hide[x.dataset.s])));if(run)tick(true)});
+document.querySelectorAll('#leg button').forEach(x=>x.setAttribute('aria-pressed',String(!(S.hide||{})[x.dataset.s])));
 $('startBtn').onclick=start;$('cancelBtn').onclick=stopRun;
 $('gpsBtn').onclick=fetchAlt;
 $('resetBtn').onclick=()=>{S={...DEF};save();renderSettings()};
