@@ -135,7 +135,7 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
 #main .xsec svg{height:clamp(64px,12svh,130px)}
 #main .now{font-size:15px}
 .ctl .row{min-height:44px}
-.ctl.lock .seg[data-key] button[aria-pressed=false],.ctl.lock .step,.ctl.lock #eggN,.ctl.lock select{opacity:.45}
+.ctl.lock select{opacity:.45}
 .ctl #eggN{font-variant-numeric:tabular-nums}
 .big-time span:empty{display:none}
 #bigPost:empty{display:none}
@@ -418,12 +418,16 @@ function renderControls(){
   if($('heatSel').__o!==opts){$('heatSel').innerHTML=opts;$('heatSel').__o=opts}
   $('heatSel').value=run?(run.auto?run.profile.id:'manual'):S.mode==='auto'?S.profileId:'manual';
   $('eggN').textContent=S.eggs+' ägg';
-  // Under kokningen går bara kokgraden att ändra
-  const lock=!!run;$('heatSel').disabled=lock;$('eggMinus').disabled=lock||S.eggs<=1;$('eggPlus').disabled=lock||S.eggs>=24;
-  document.querySelectorAll('.ctl .seg[data-key] button').forEach(x=>x.disabled=lock);
+  // Under kokningen går uppvärmningen inte att byta; kokgrad, storlek och antal går att ändra
+  const lock=!!run;$('heatSel').disabled=lock;$('eggMinus').disabled=S.eggs<=1;$('eggPlus').disabled=S.eggs>=24;
   document.querySelector('.ctl').classList.toggle('lock',lock);
 }
 function render(){if(run)tick(true);else renderIdle()}
+// Storlek eller antal ändrat under kokningen: räkna om med de nya äggen. I Auto, innan det kokar,
+// räknas även tiden till kok om (fler ägg värms långsammare).
+function eggsChanged(){if(!run)return;run.p={...run.p,m:eggMass(),n:S.eggs};
+  if(run.auto&&!run.pressed&&run.phase==='heat'&&!run.profile.boiling)run.p.tp=profileTp(run.profile);
+  cache={};saveRun()}
 // Före start: prognos för hela förloppet och ägget som det blir
 function renderIdle(){
   renderControls();renderActions();
@@ -663,7 +667,7 @@ async function fetchAlt(){
 // ---------- Navigering och händelser ----------
 document.addEventListener('click',e=>{
   const b=e.target.closest('.seg[data-key] button');
-  if(b&&!b.disabled){S[b.closest('.seg').dataset.key]=b.dataset.v;save();cache={};renderSeg();render();renderSettings();return}
+  if(b&&!b.disabled){S[b.closest('.seg').dataset.key]=b.dataset.v;save();if(b.closest('.seg').dataset.key==='size')eggsChanged();cache={};renderSeg();render();renderSettings();return}
   const sw=e.target.closest('.sw');if(sw){S[sw.dataset.key]=!S[sw.dataset.key];save();render();renderSettings();return}
   const d=e.target.closest('[data-del]');if(d){P=P.filter(x=>x.id!==d.dataset.del);if(S.profileId===d.dataset.del)S.profileId=null;save();renderSettings()}
 });
@@ -672,8 +676,8 @@ document.addEventListener('change',e=>{
   if(el.dataset.pid){const x=P.find(q=>q.id===el.dataset.pid);if(x){x.name=el.value.trim()||x.name;save()}return}
   if(el.dataset.key){S[el.dataset.key]=el.type==='number'?(parseFloat(el.value)||0):el.value;save();renderSettings();cache={};render()}
 });
-$('eggMinus').onclick=()=>{if(run)return;S.eggs=Math.max(1,S.eggs-1);save();render()};
-$('eggPlus').onclick=()=>{if(run)return;S.eggs=Math.min(24,S.eggs+1);save();render()};
+$('eggMinus').onclick=()=>{S.eggs=Math.max(1,S.eggs-1);save();eggsChanged();render()};
+$('eggPlus').onclick=()=>{S.eggs=Math.min(24,S.eggs+1);save();eggsChanged();render()};
 // Kokgraden: medan man drar visas målbilden. Under kokningen hoppar ägget sedan tillbaka till hur det är nu.
 $('tgt').oninput=e=>{const v=+e.target.value;S.target=v;save();
   $('tgtVal').textContent=fmtK(v)+' · '+NAMES[band(v)];document.querySelectorAll('.bands span').forEach((x,i)=>x.classList.toggle('on',i===band(v)));
