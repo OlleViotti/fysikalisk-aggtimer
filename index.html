@@ -231,7 +231,7 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
     <div class="row"><span>Larm</span><span class="v" id="rAlarm"></span></div>
     <label class="row" id="coolRow">När larmet går<select data-key="cool" id="r-cool"><option value="leave">Häll av</option><option value="rinse">Häll av + spola kallt</option><option value="stay">Kvar i vattnet</option></select></label>
   </div>
-  <p class="ft">Valet påverkar när larmet går, eftersom eftervärmen räknas med. Appen försöker hålla skärmen tänd. Larmet hörs inte om skärmen låses.</p>
+  <p class="ft">Valet påverkar när larmet går, eftersom eftervärmen räknas med. Appen försöker hålla skärmen tänd. Larmet hörs inte om skärmen låses eller om du byter till en annan app, men nedräkningen stämmer när du kommer tillbaka.</p>
   </div>
 </div>
 
@@ -400,7 +400,7 @@ function renderHome(){
   $('homeEgg').innerHTML=eggSVG(simulate(p,A,false,A+1200).snap,false);
   $('eggN').textContent=S.eggs;$('eggMinus').disabled=S.eggs<=1;$('eggPlus').disabled=S.eggs>=24;
   const diff=pr&&!pr.boiling&&pr.eggs!=null&&pr.eggs!==S.eggs;
-  const hint=pr&&pr.boiling?'Lägg äggen i vatten som redan kokar och tryck Starta samtidigt.':!S.started?'Lägg äggen i kallt vatten, slå på plattan och tryck Starta. Håll skärmen tänd, larmet hörs inte med låst skärm.':'';
+  const hint=pr&&pr.boiling?'Lägg äggen i vatten som redan kokar och tryck Starta samtidigt.':!S.started?'Lägg äggen i kallt vatten, slå på plattan och tryck Starta. Håll skärmen tänd och appen öppen. Larmet hörs inte om skärmen låses eller om du byter till en annan app.':'';
   $('startHint').textContent=hint;$('startHint').hidden=!hint;
   $('etaPre').textContent=pr?'Klart om ca':'Uppskattat klart om ca';$('etaVal').textContent=Math.round(A/60)+' min';
   let ft=pr?'':'Exakt tid när du har tryckt att det kokar.';
