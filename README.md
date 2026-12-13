@@ -26,17 +26,19 @@ Startskärmen visar bara det viktigaste. Dra upp bladet längst ner (eller tryck
 5. **Efter larmet.** *Häll av + kallt* ger ytan 15 °C. *Häll av* ger värmeövergång till luft (h = 25 W/(m²·K), 30 °C). *Kvar i vattnet* håller vattnet varmt under plattans restvärme (τ) och låter det sedan svalna som vid avstängd platta, med äggen i vattnet. Beräkningen sträcker sig 20 min efter larmet. Räcker det att stänga av plattan när det kokar för att gulan ska bli varmare än målet, så säger appen det.
 6. **Kokgrad.** Stelningen räknas som en integral över tiden av en Arrhenius-faktor för temperaturen i gulans mitt, med aktiveringsenergin 470 kJ/mol för förtjockning och gelning av äggula (Vega & Mercadé-Prieto 2011). Måltemperaturen definieras som den integral ett M-ägg (58 g, 5 °C) i kokande vatten får när mitten når just den temperaturen och ägget sedan spolas kallt. Larmet sätts så att det verkliga förloppet ger samma integral, så långsam uppvärmning och eftervärme räknas med.
 
-7. **Tvärsnittet och vitan.** Varje skal i ägget får sin egen tids-temperaturintegral. Den uttrycks som den temperatur som under 1 minut ger samma integral och omräknas till stelningsgrad: vitan mellan 62 och 80 °C, gulan mellan 62 och 72 °C. Gulans radie antas vara 0,69·R. Vitans temperatur i grafen mäts vid 0,85·R.
+7. **Tvärsnittet och vitan.** *Vitan:* ovalbumin (ca 65 % av vitans protein) denatureras enligt irreversibel första ordningens kinetik, Ea ≈ 490 kJ/mol och halveringstid 37 min vid 72 °C (Weijers m.fl. 2003, pH 7). Andelen stelnad är 1 − e^(−∫k dt). *Gulan:* integralen (470 kJ/mol) uttrycks som den temperatur som under 1 minut ger samma integral och skalas från 56 °C, där gulan börjar få struktur enligt Vega & Mercadé-Prieto, till 72 °C. Vitans temperatur i grafen mäts vid 0,85·R och gulans radie antas vara 0,69·R.
 
 ### Antaganden utan källa
 
 - Zongränserna 55 °C och 66 °C är satta efter vanliga koktider (ca 7 respektive 9 min i kokande vatten). Gulan börjar få struktur vid ca 56 °C enligt Vega & Mercadé-Prieto.
-- Stelningstemperaturerna för vitan (62–80 °C) och gulan (62–72 °C) i tvärsnittet är riktvärden. Vitan räknas med gulans aktiveringsenergi.
+- Gulans stelningsgrad: övre gränsen 72 °C är ett antagande. Det finns ingen källa för gulans hastighetskonstant. Vitans kinetik är mätt vid pH 7, medan färsk äggvita har högre pH. Ovotransferrin ingår inte.
 - Sjudtemperaturen, avsvalningens tidskonstant och spisarnas fördröjning är antaganden.
 - Verkliga ägg är ellipsoider med gula, vita och skal som har olika egenskaper. Modellen behandlar ägget som ett homogent klot.
 
 ## Källor
 
+- M. Weijers, P. A. Barneveld, M. A. Cohen Stuart & R. W. Visschers, *Heat-induced denaturation and aggregation of ovalbumin at neutral pH described by irreversible first-order kinetics*, Protein Science 12 (2003) 2693–2703. https://doi.org/10.1110/ps.03242803
+- Mettler Toledo, *Egg protein denaturation* (DSC av äggvita, proteinandelar). https://www.mt.com/us/en/home/supportive_content/matchar_apps/MatChar_HB1004.html
 - C. D. H. Williams, *The science of boiling an egg*, University of Exeter. https://newton.ex.ac.uk/teaching/CDHW/egg
 - C. Vega & R. Mercadé-Prieto, *Culinary Biophysics: on the Nature of the 6X °C Egg*, Food Biophysics 6 (2011) 152–159. https://doi.org/10.1007/s11483-010-9200-1
 

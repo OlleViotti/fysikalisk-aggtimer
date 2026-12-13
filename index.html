@@ -187,9 +187,9 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
     <p style="margin:0 0 10px"><b>4. Ägget.</b> Ägget räknas som ett homogent klot med samma volym som ägget, med densitet 1,038 g/cm³, värmeledningsförmåga 0,54 W/(m·K) och specifik värme 3,7 J/(g·K), samma som i Williams modell. Värmeledningsekvationen i sfäriska koordinater löses numeriskt (explicita finita differenser, 24 skal). Ytan har vattnets temperatur så länge ägget ligger i vattnet.</p>
     <p style="margin:0 0 10px"><b>5. Efter larmet.</b> ”Häll av + kallt” ger ytan 15 °C. ”Häll av” ger värmeövergång till luft (h = 25 W/(m²·K), 30 °C). ”Kvar i vattnet” håller vattnet varmt under plattans restvärme (τ) och låter det sedan svalna som vid avstängd platta, med äggen i vattnet. Beräkningen sträcker sig 20 min efter larmet. Gulans mitt fortsätter att bli varmare en stund, och det räknas med.</p>
     <p style="margin:0 0 10px"><b>6. Kokgrad.</b> Stelningen räknas som en integral över tiden av en Arrhenius-faktor för temperaturen i gulans mitt, med aktiveringsenergin 470 kJ/mol för förtjockning och gelning av äggula (Vega &amp; Mercadé-Prieto 2011). Måltemperaturen definieras som den integral ett M-ägg (58 g, 5 °C) i kokande vatten får när mitten når just den temperaturen och ägget sedan spolas kallt. Larmet sätts så att ditt förlopp ger samma integral, så långsam uppvärmning och eftervärme räknas in.</p>
-    <p style="margin:0 0 10px"><b>7. Tvärsnittet.</b> Varje skal i ägget får sin egen tids-temperaturintegral (Arrhenius, 470 kJ/mol). Den uttrycks som den temperatur som under 1 minut ger samma integral. Stelningsgraden skalas mellan 62 och 80 °C för vitan och mellan 62 och 72 °C för gulan. Det är ungefärliga riktvärden utan källa, och för vitan används gulans aktiveringsenergi. Gulans radie antas vara 0,69 av äggets, alltså en tredjedel av volymen. Vitans temperatur i grafen mäts mitt i vitan, vid 0,85 av radien.</p>
+    <p style="margin:0 0 10px"><b>7. Tvärsnittet.</b> <i>Vitan:</i> ovalbumin, ungefär 65 % av vitans protein, denatureras enligt första ordningens kinetik med Ea ≈ 490 kJ/mol och halveringstid 37 min vid 72 °C (Weijers m.fl. 2003, mätt vid pH 7; färsk äggvita har högre pH). Andelen stelnad är 1 − e^(−∫k dt). Ovotransferrin, ungefär 14 %, stelnar tidigare men ingår inte. <i>Gulan:</i> integralen (470 kJ/mol) uttrycks som den temperatur som under 1 minut ger samma integral och skalas från 56 °C, där gulan börjar få struktur (Vega &amp; Mercadé-Prieto), till 72 °C. Den övre gränsen är ett antagande. Gulans radie antas vara 0,69 av äggets, alltså en tredjedel av volymen. Vitans temperatur i grafen mäts mitt i vitan, vid 0,85 av radien.</p>
     <p style="margin:0 0 10px"><b>Osäkert:</b> zongränserna 55 och 66 °C är satta efter vanliga koktider (ca 7 respektive 9 min i kokande vatten). Gulan börjar få struktur vid ca 56 °C enligt Vega &amp; Mercadé-Prieto. Sjudtemperaturen, avsvalningstiden och spisarnas fördröjning är antaganden. Verkliga ägg är ellipsoider med gula, vita och skal som har olika egenskaper.</p>
-    <p style="margin:0;font-size:13px;color:var(--sec)">Källor: <a href="https://newton.ex.ac.uk/teaching/CDHW/egg" style="color:var(--tint)">C. D. H. Williams, The science of boiling an egg (Univ. of Exeter)</a> · <a href="https://doi.org/10.1007/s11483-010-9200-1" style="color:var(--tint)">Vega &amp; Mercadé-Prieto, Culinary Biophysics: on the Nature of the 6X °C Egg, Food Biophysics 6 (2011) 152–159</a></p>
+    <p style="margin:0;font-size:13px;color:var(--sec)">Källor: <a href="https://newton.ex.ac.uk/teaching/CDHW/egg" style="color:var(--tint)">C. D. H. Williams, The science of boiling an egg (Univ. of Exeter)</a> · <a href="https://doi.org/10.1007/s11483-010-9200-1" style="color:var(--tint)">Vega &amp; Mercadé-Prieto, Culinary Biophysics: on the Nature of the 6X °C Egg, Food Biophysics 6 (2011) 152–159</a> · <a href="https://doi.org/10.1110/ps.03242803" style="color:var(--tint)">Weijers m.fl., Heat-induced denaturation and aggregation of ovalbumin at neutral pH described by irreversible first-order kinetics, Protein Science 12 (2003) 2693–2703</a> · <a href="https://www.mt.com/us/en/home/supportive_content/matchar_apps/MatChar_HB1004.html" style="color:var(--tint)">Mettler Toledo, Egg protein denaturation (DSC, äggvitans sammansättning)</a></p>
   </div>
   <div class="g"><button class="row lnk" id="resetBtn" style="width:100%;color:var(--red)">Återställ inställningar</button></div>
   </div>
@@ -280,11 +280,16 @@ function water(p){
 // (Arrhenius, ekvivalenta sekunder vid måltemperaturen). Aktiveringsenergi ca 470 kJ/mol för
 // förtjockning/gelning av äggula: Vega & Mercadé-Prieto, Food Biophysics 6 (2011) 152–159.
 const EA=4.7e5,RG=8.314,ITREF0=1/(65+273.15);
-// Stelningsgrad per skal: tids-temperaturintegralen uttryckt som den temperatur som under 1 minut ger
-// samma integral (Arrhenius, 470 kJ/mol), och skalad mellan ungefärliga stelningstemperaturer:
-// vita 62 → 80 °C, gula 62 → 72 °C (vanliga riktvärden, ej från källa; samma aktiveringsenergi används för vitan).
+// Vitan: ovalbumin (ca 65 % av vitans protein) denatureras enligt irreversibel första ordningens kinetik,
+// Ea ≈ 490 kJ/mol och halveringstid 37 min vid 72 °C (Weijers m.fl., Protein Science 12 (2003) 2693–2703, pH 7).
+// Andel stelnad = 1 − exp(−∫k(T)dt).
+const EA_OVA=4.9e5,K_OVA72=Math.LN2/(37*60),ITREF_OVA=1/(72+273.15);
+const kOva=T=>K_OVA72*Math.exp(-EA_OVA/RG*(1/(T+273.15)-ITREF_OVA));
+// Gulan: tids-temperaturintegralen (Arrhenius, 470 kJ/mol, Vega & Mercadé-Prieto 2011) uttryckt som den
+// temperatur som under 1 minut ger samma integral. Struktur börjar vid ca 56 °C (samma källa); den övre
+// gränsen 72 °C för helt fast gula är ett antagande.
 const teq=d=>d<=0?0:1/(ITREF0-RG/EA*Math.log(d/60))-273.15;
-const setDeg=(T,yolk)=>Math.max(0,Math.min(1,(T-62)/((yolk?72:80)-62)));
+const yolkDeg=T=>Math.max(0,Math.min(1,(T-56)/(72-56)));
 // Avstängd platta: vattnet håller kokpunkten så länge plattan har restvärme (≈ spisens fördröjning),
 // sedan Newton-avsvalning mot rummet (antagen tidskonstant TAU_OFF, kastrull med lock) samtidigt som
 // äggen tar värme ur vattnet (energibalans: vattnets och äggens värmekapacitet).
@@ -302,7 +307,7 @@ function simulate(p,A,series,tSnap){
   const mean=()=>{let a=0;for(let i=1;i<NODES;i++)a+=i*i*T[i];return a/wsum};
   const kEgg=(p.n||1)*p.m*3.7/((p.L||1.5)*4186);
   let tw=p.Tb,lastMean=null,lastWt=p.Tb,stayT=null,stayHold=0,snap=null;
-  const Ds=tSnap!=null?new Array(NODES).fill(0):null;
+  const Ds=tSnap!=null?new Array(NODES).fill(0):null,Ko=tSnap!=null?new Array(NODES).fill(0):null;
   while(t<=end){
     let ts,wt=null;
     if(t<A){
@@ -322,7 +327,7 @@ function simulate(p,A,series,tSnap){
     T[NODES-1]=ts;
     if(series&&t>=nextS){out.push({t,w:wt,c:T[0],e:T[IWHITE]});nextS+=5}
     D+=Math.exp(-EA/RG*(1/(T[0]+273.15)-iTref))*dt;
-    if(Ds&&!snap){for(let i=0;i<NODES;i++)Ds[i]+=Math.exp(-EA/RG*(1/(T[i]+273.15)-ITREF0))*dt;if(t>=tSnap){snap={T:T.slice(),D:Ds.slice()};if(!series)break}}
+    if(Ds&&!snap){for(let i=0;i<NODES;i++){Ds[i]+=Math.exp(-EA/RG*(1/(T[i]+273.15)-ITREF0))*dt;Ko[i]+=kOva(T[i])*dt}if(t>=tSnap){snap={T:T.slice(),D:Ds.slice(),K:Ko.slice()};if(!series)break}}
     if(t>=A){if(T[0]>peak){peak=T[0];peakT=t;down=0}else if((down+=dt)>30&&T[0]<p.target-15)break}
     N[0]=T[0]+6*c*(T[1]-T[0]);
     for(let i=1;i<NODES-1;i++)N[i]=T[i]+c*((T[i+1]-2*T[i]+T[i-1])+(T[i+1]-T[i-1])/i);
@@ -468,7 +473,7 @@ function renderRun(t,A,force){
 function mix(a,b,f){const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),x=h(a),y=h(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*f).toString(16).padStart(2,'0')).join('')}
 function drawXsec(sn){
   const N=NODES,Rp=48;let out='<circle r="50" fill="#E9E1D3"/>',wSum=0,wSet=0,ySum=0,ySet=0;
-  for(let i=N-1;i>=0;i--){const yolk=i<=IYOLK,f=setDeg(teq(sn.D[i]),yolk),r=Rp*(i+0.5)/(N-1);
+  for(let i=N-1;i>=0;i--){const yolk=i<=IYOLK,f=yolk?yolkDeg(teq(sn.D[i])):1-Math.exp(-sn.K[i]),r=Rp*(i+0.5)/(N-1);
     out+=`<circle r="${Math.min(Rp,r).toFixed(2)}" fill="${yolk?mix('#F29A00','#F5D46E',f):mix('#D5E3EC','#FFFFFF',f)}"/>`;
     const v=(i+.5)**2;if(yolk){ySum+=v;ySet+=v*f}else{wSum+=v;wSet+=v*f}}
   out+=`<circle r="${(Rp*(IYOLK+0.5)/(N-1)).toFixed(2)}" fill="none" stroke="#8A4A00" stroke-opacity=".25"/>`;
