@@ -8,13 +8,13 @@ På iPhone: öppna länken i Safari → Dela → *Lägg till på hemskärmen*.
 
 ## Så används den
 
-Appen har en enda skärm. Längst ner finns alltid kokgrad, uppvärmning, storlek och antal ägg. Ovanför visar grafen och äggets tvärsnitt förloppet. Före start är det en prognos och ägget visas som det blir.
+Appen har en enda skärm. Längst ner finns alltid kokgrad, uppvärmning, storlek och antal ägg. Ovanför visar grafen och äggets tvärsnitt förloppet, med timern i ägget. Ägget är också knappen: texten i gulan visar vad ett tryck gör (*Start*, *Det kokar*, *Stopp*, *Stäng*). Före start är grafen en prognos och ägget visas som det blir.
 
 1. Välj **kokgrad** med reglaget (zonerna löskokt, krämig och hårdkokt ligger i reglaget; tryck på i-knappen för en förklaring), uppvärmning, storlek och antal ägg. Medan du drar visar ägget målbilden.
-2. Lägg äggen i kallt vatten, slå på plattan och tryck **Starta**.
-3. **Jag trycker:** tryck *Det kokar nu* när vattnet kokar. Uppvärmningstiden kan sparas som en **profil** (spis, vattnets starttemperatur, vattenmängd, antal ägg och tid till kok).
-4. **Auto:** välj en profil. Tre finns från början: *Lägg äggen i kokande vatten* (lägg i äggen och tryck Starta samtidigt), *Induktion (uppskattad)*, 6:00 till kok, och *Gammaldags spis (uppskattad)*, 11:00 till kok. Spistiderna är grova uppskattningar för 1,5 l vatten från 10 °C och 4 M-ägg. Eller välj en egen sparad profil, så räknar appen ut när det kokar. Kokar det tidigare kan du trycka *Det kokar redan* och uppdatera profilen.
-5. Under kokningen visas tiden, grafen och en rad som beskriver hur gulan blir om du tar upp ägget just nu. *Stopp* (tryck två gånger) nollställer. Kokgrad, storlek och antal ägg går att ändra medan det kokar (uppvärmningen går inte att byta); drar du i den visas målbilden en stund och sedan ägget som det är nu.
+2. Lägg äggen i kallt vatten, slå på plattan och tryck på ägget (**Start**).
+3. **Jag trycker:** tryck på ägget (*Det kokar*) när vattnet kokar. Uppvärmningstiden kan sparas som en **profil** (spis, vattnets starttemperatur, vattenmängd, antal ägg och tid till kok).
+4. **Auto:** välj en profil. Tre finns från början: *Lägg äggen i kokande vatten* (lägg i äggen och tryck på ägget samtidigt), *Induktion (uppskattad)*, 6:00 till kok, och *Gammaldags spis (uppskattad)*, 11:00 till kok. Spistiderna är grova uppskattningar för 1,5 l vatten från 10 °C och 4 M-ägg. Eller välj en egen sparad profil, så räknar appen ut när det kokar. Kokar det tidigare kan du trycka *Det kokar redan* och uppdatera profilen.
+5. Under kokningen visas tiden, grafen och en rad som beskriver hur gulan blir om du tar upp ägget just nu. *Stopp* (tryck två gånger på ägget) nollställer. Kokgrad, storlek och antal ägg går att ändra medan det kokar (uppvärmningen går inte att byta); drar du i den visas målbilden en stund och sedan ägget som det är nu.
 6. Välj vad du gör när larmet går: *Häll av*, *Häll av + kallt* (spola i kallt vatten) eller *Kvar i vattnet* (plattan stängs av och äggen ligger kvar). Eftervärmen räknas med.
 
 Svep uppåt var som helst (eller tryck på pilen längst ner) för resten: först inställningarna (efter larmet, äggens temperatur och rumstemperatur, vatten och spis, kokpunkt), sedan profilerna och sist en beskrivning av fysiken. Appen öppnar i samma läge och med samma profil som senast. Inställningar och profiler sparas lokalt i webbläsaren.

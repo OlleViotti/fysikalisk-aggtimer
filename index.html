@@ -125,8 +125,7 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
 #main .leg{gap:0 10px;font-size:11px}
 #main .leg button{min-height:22px;font-size:11px;padding:2px 1px}
 #main .leg .lgl{font-size:11px}
-.ctl .bands{font-size:11px}.ctl .bands span{padding:2px 6px}
-@media (max-height:740px){#main .xsec svg{height:64px}#main .chart{min-height:96px}.ctl .blk{padding:6px 16px 2px!important}.ctl .row{min-height:40px}#main{gap:8px}}
+@media (max-height:740px){#main .xsec svg{height:64px}#main .chart{min-height:96px}#main{gap:8px}}
 #main{gap:10px}
 #main .big-time{padding:0}
 #main .big-time b{font-size:clamp(38px,6.5svh,64px)}
@@ -134,9 +133,6 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
 #main .chart{min-height:110px;padding:10px 12px}
 #main .xsec svg{height:clamp(64px,12svh,130px)}
 #main .now{font-size:15px}
-.ctl .row{min-height:44px}
-.ctl.lock select{opacity:.45}
-.ctl #eggN{font-variant-numeric:tabular-nums}
 .big-time span:empty{display:none}
 #bigPost:empty{display:none}
 .kslide{position:relative;height:30px;margin:2px 0}
@@ -147,7 +143,7 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
 .kslide input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:1px;border-radius:50%;background:#FFF;border:.5px solid rgba(0,0,0,.08);box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .kslide input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#FFF;border:0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .kslide input[type=range]::-moz-range-track{background:transparent}
-.eggbox{position:relative;width:min(100%,calc(32svh*218/142));aspect-ratio:218/142;margin:0 auto;container-type:size}
+.eggbox{position:relative;width:min(100%,calc(32svh*236/142));aspect-ratio:236/142;margin:0 auto;container-type:size}
 .eggbox svg{position:absolute;inset:0;width:100%!important;height:100%!important}
 .big-time.in{position:absolute;z-index:1;left:50%;transform:translateX(-50%);white-space:nowrap;top:16%;padding:0;gap:0;pointer-events:none;align-items:center;text-align:center}
 #main .big-time.in b{font-size:15.5cqh;font-weight:400;letter-spacing:-.5px;color:#2C2C2E}
@@ -155,6 +151,31 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
 .leg .li{display:flex;align-items:center;gap:4px;min-height:22px;color:var(--ink)}
 .row>span:has(>.in){white-space:nowrap;flex-shrink:0}
 .row .in[type=number]{width:52px}
+.eggbox{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.eggbox:active svg{transform:scale(.97);transition:transform .08s}
+.eggbox svg{transition:transform .15s}
+.eggact{position:absolute;z-index:1;left:50%;top:57%;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;
+  font-size:7.5cqh;font-weight:700;letter-spacing:.3px;color:#FFF;text-shadow:0 1px 3px rgba(90,40,0,.55)}
+.eggact.warn{color:#FFF;background:var(--red);padding:.15em .55em;border-radius:1em;text-shadow:none}
+.ctl{display:flex;flex-direction:column;gap:6px;padding:0 2px}
+.khead{display:flex;justify-content:space-between;align-items:center;padding:0 2px}
+.klab{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--sec);text-transform:uppercase;letter-spacing:.4px}
+.klab .lnk{min-height:28px;color:var(--sec);display:flex;align-items:center}
+#tgtVal{font-size:15px;font-weight:600;color:var(--ink)}
+.kslide{height:30px;margin:0}
+.kslide .bands{top:12px;height:6px;gap:3px}
+.kslide .bands span{padding:0;border-radius:3px;background:var(--fill2)}
+.kslide .bands span.on{background:var(--tint);opacity:.55}
+.pills{display:flex;gap:8px;margin-top:4px}
+.pill{position:relative;flex:0 0 auto;height:40px;border-radius:20px;background:var(--cell);display:flex;align-items:center;justify-content:center;gap:5px;padding:0 13px;font-size:15px;color:var(--ink);white-space:nowrap}
+.pill.wide{flex:1 1 auto;min-width:0}
+.pill>span{overflow:hidden;text-overflow:ellipsis}
+.pill .pchev{flex-shrink:0;color:var(--sec)}
+.pill select{position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0;cursor:pointer;font-size:16px}
+.pill:has(select:disabled){opacity:.5}
+.lip{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:var(--cell);color:var(--sec);font:inherit;font-size:12px;letter-spacing:.3px;
+  margin:2px calc(-1*max(16px,env(safe-area-inset-right,0px))) calc(-1*(env(safe-area-inset-bottom,0px) + 2px));padding:7px 0 calc(env(safe-area-inset-bottom,0px) + 8px);
+  border-radius:18px 18px 0 0;box-shadow:0 -2px 12px rgba(0,0,0,.06);touch-action:none;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.sw,.sw span,.panel,.backdrop{transition:none}.more svg{animation:none}}
 </style>
 </head>
@@ -167,19 +188,21 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
     <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Vattnets och gulans temperatur över tid"></svg></div>
   </div>
   <div class="xsec">
-    <div class="eggbox"><div class="big-time in"><b id="bigTime">00:00</b><span id="bigPre"></span></div><svg id="xsec" viewBox="0 0 218 142" role="img" aria-label="Tvärsnitt av ägget med temperatur och andel stelnad i vitan och gulan"></svg></div>
+    <div class="eggbox" id="eggBox" role="button" tabindex="0"><span class="eggact" id="eggAct" aria-hidden="true"></span><div class="big-time in"><b id="bigTime">00:00</b><span id="bigPre"></span></div><svg id="xsec" viewBox="0 0 236 142" role="img" aria-label="Tvärsnitt av ägget med temperatur och andel stelnad i vitan och gulan"></svg></div>
     <p class="xs" id="bigPost" style="text-align:center;margin:-4px 0 0"></p>
     <p class="now" id="nowTxt" aria-live="polite"></p>
   </div>
-  <div class="g ctl">
-    <div class="blk" style="padding:8px 16px 4px;gap:4px">
-      <div style="display:flex;justify-content:space-between;gap:12px"><span style="display:flex;align-items:center;gap:6px"><label for="tgt">Kokgrad</label><button class="lnk" id="kokInfo" aria-label="Vad är kokgrad?" style="min-height:32px;padding:0 4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.3"/></svg></button></span><span class="v" id="tgtVal"></span></div>
-      <div class="kslide"><div class="bands" aria-hidden="true"><span style="flex:10">Löskokt</span><span style="flex:11">Krämig</span><span style="flex:19">Hårdkokt</span></div><input type="range" id="tgt" min="45" max="85" step="0.5" aria-describedby="tgtVal"></div>
+  <div class="ctl">
+    <div class="khead"><span class="klab"><label for="tgt">Kokgrad</label><button class="lnk" id="kokInfo" aria-label="Vad är kokgrad?" ><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.3"/></svg></button></span><span id="tgtVal"></span></div>
+    <div class="kslide"><div class="bands" aria-hidden="true"><span style="flex:10"></span><span style="flex:11"></span><span style="flex:19"></span></div><input type="range" id="tgt" min="45" max="85" step="0.5" aria-describedby="tgtVal"></div>
+    <div class="pills">
+      <label class="pill wide"><span id="heatTxt"></span><svg class="pchev" width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg><select id="heatSel" aria-label="Uppvärmning"></select></label>
+      <label class="pill"><span id="sizeTxt"></span><svg class="pchev" width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg><select id="sizeSel" aria-label="Storlek"><option value="S">Storlek S (50 g)</option><option value="M">Storlek M (58 g)</option><option value="L">Storlek L (68 g)</option><option value="XL">Storlek XL (76 g)</option></select></label>
+      <label class="pill"><span id="eggN"></span><svg class="pchev" width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg><select id="eggSel" aria-label="Antal ägg"><option value="1">1 ägg</option><option value="2">2 ägg</option><option value="3">3 ägg</option><option value="4">4 ägg</option><option value="5">5 ägg</option><option value="6">6 ägg</option><option value="7">7 ägg</option><option value="8">8 ägg</option><option value="9">9 ägg</option><option value="10">10 ägg</option><option value="11">11 ägg</option><option value="12">12 ägg</option><option value="13">13 ägg</option><option value="14">14 ägg</option><option value="15">15 ägg</option><option value="16">16 ägg</option><option value="17">17 ägg</option><option value="18">18 ägg</option><option value="19">19 ägg</option><option value="20">20 ägg</option><option value="21">21 ägg</option><option value="22">22 ägg</option><option value="23">23 ägg</option><option value="24">24 ägg</option></select></label>
     </div>
-    <label class="row">Uppvärmning<select id="heatSel" aria-label="Uppvärmning"></select></label>
-    <div class="row"><div class="seg" data-key="size" style="width:172px" aria-label="Storlek"><button data-v="S">S</button><button data-v="M">M</button><button data-v="L">L</button><button data-v="XL">XL</button></div><span style="display:flex;align-items:center;gap:10px"><span id="eggN" style="white-space:nowrap"></span><span class="seg step"><button id="eggMinus" aria-label="Färre ägg">−</button><button id="eggPlus" aria-label="Fler ägg">+</button></span></span></div>
   </div>
-  <div class="bar"><button class="handle" id="moreBtn" aria-label="Öppna inställningar"><svg width="20" height="11" viewBox="0 0 20 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5l8-8 8 8"/></svg><span>Inställningar</span></button><div id="runActions" class="acts"></div></div>
+  <div id="runActions" hidden></div>
+  <button class="lip" id="moreBtn" aria-label="Öppna inställningar"><span class="gbar" aria-hidden="true"></span><span>Inställningar</span></button>
 </div>
 <div class="panel" id="setPanel" role="dialog" aria-label="Inställningar" inert>
   <div class="phead"><span class="gbar" aria-hidden="true"></span><div class="prow"><h2>Inställningar</h2><button class="lnk pclose" style="font-weight:600">Klar</button></div></div>
@@ -419,9 +442,10 @@ function renderControls(){
   const opts='<option value="manual">Jag trycker vid kok</option>'+P.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
   if($('heatSel').__o!==opts){$('heatSel').innerHTML=opts;$('heatSel').__o=opts}
   $('heatSel').value=run?(run.auto?run.profile.id:'manual'):S.mode==='auto'?S.profileId:'manual';
-  $('eggN').textContent=S.eggs+' ägg';
+  const hs=$('heatSel');$('heatTxt').textContent=hs.value==='manual'?'Manuellt':hs.selectedIndex>=0?hs.options[hs.selectedIndex].text:'';
+  $('eggN').textContent=S.eggs+' ägg';$('eggSel').value=S.eggs;$('sizeTxt').textContent='Storlek '+S.size;$('sizeSel').value=S.size;
   // Under kokningen går uppvärmningen inte att byta; kokgrad, storlek och antal går att ändra
-  const lock=!!run;$('heatSel').disabled=lock;$('eggMinus').disabled=S.eggs<=1;$('eggPlus').disabled=S.eggs>=24;
+  const lock=!!run;hs.disabled=lock;
   document.querySelector('.ctl').classList.toggle('lock',lock);
 }
 function render(){if(run)tick(true);else renderIdle()}
@@ -436,14 +460,14 @@ function renderIdle(){
   const pr=S.mode==='auto'?curProfile():null,p=baseParams(),A=findAlarm(p);
   $('main').classList.add('idle');
   $('bigPre').textContent=pr?'koktid':'uppskattat';$('bigTime').textContent=fmt(A);
-  let ft=pr?(pr.boiling?'Koktid från att äggen läggs i':'Koktid från start'):'Uppskattad koktid. Exakt när du trycker att det kokar';
+  let ft='';
   if(pr&&!pr.boiling&&pr.eggs!=null&&pr.eggs!==S.eggs)ft=`Tiden till kok är justerad för ${S.eggs} ägg (profilen: ${pr.eggs})`;
   if(cache.unreach){ft=`Med avstängd platta svalnar vattnet innan gulan når kokgrad ${fmtK(+S.target)}`;$('bigTime').textContent='–'}
   else if(cache.over)ft=`Med ”Kvar i vattnet” blir gulan ca ${deg(cache.over)} även om plattan stängs av när det kokar`;
   $('bigPost').textContent=ft;
   const sim=simulate(p,A,true,A+1200);
   drawXsec(sim.snap);
-  const hint=pr&&pr.boiling?'Lägg i äggen och tryck Starta samtidigt.':S.started?'':'Kallt vatten, plattan på, tryck Starta. Håll skärmen tänd, annars hörs inte larmet.';
+  const hint=pr&&pr.boiling?'Lägg i äggen och tryck på ägget samtidigt.':S.started?'':'Kallt vatten, plattan på, tryck på ägget. Håll skärmen tänd, annars hörs inte larmet.';
   $('nowTxt').innerHTML=hint?`<span class="xs" style="font-size:14px">${esc(hint)}</span>`:`Målbild: <b>${esc(texture(+S.target))}</b>.`;
   drawChart(sim.series,null,A,p);
 }
@@ -511,6 +535,8 @@ function tick(force){
   renderRun(t,A,force);
 }
 let actionsKey='';
+// Ägget är också en knapp: texten i gulan visar vad ett tryck gör (Start → Det kokar → Stopp).
+let eggFn=null;
 function renderActions(){
   const k=run?run.phase+(run.auto?'a':'m')+run.pressed:'idle';if(k===actionsKey)return;actionsKey=k;
   const el=$('runActions');
@@ -519,19 +545,29 @@ function renderActions(){
   else if(run.phase==='done')el.innerHTML=`<button class="btn" id="aOk">Stäng larmet</button>`;
   else if(run.phase==='heat')el.innerHTML=stop+`<button class="btn" id="aPress">${run.auto?'Det kokar redan':'Det kokar nu'}</button>`;
   else el.innerHTML=stop;
-  // Stopp nollställer. Första trycket ber om bekräftelse, så att ett råkat tryck inte avbryter kokningen.
-  const st=$('aStop');if(st)st.onclick=()=>{if(st.dataset.arm){stopRun();return}st.dataset.arm=1;st.textContent='Stoppa?';st.classList.remove('sec');st.style.background='var(--red)';st.style.color='#FFF';
-    setTimeout(()=>{if(st.isConnected){delete st.dataset.arm;st.textContent='Stopp';st.style.background='';st.style.color='';st.classList.add('sec')}},3000)};
+  const st=$('aStop');if(st)st.onclick=()=>armStop();
   $('startBtn')&&($('startBtn').onclick=start);$('aOk')&&($('aOk').onclick=stopRun);$('aPress')&&($('aPress').onclick=press);
+  const [lbl,fn]=!run?['Start',start]:run.phase==='done'?['Stäng',stopRun]:run.phase==='heat'?[run.auto?'Kokar redan':'Det kokar',press]:['Stopp',armStop];
+  $('eggAct').textContent=lbl;$('eggAct').classList.toggle('warn',false);$('eggBox').setAttribute('aria-label',lbl);eggFn=fn;
+}
+// Stopp nollställer. Första trycket ber om bekräftelse, så att ett råkat tryck inte avbryter kokningen.
+let stopArm=0,stopT=null;
+function armStop(){
+  if(Date.now()<stopArm){stopArm=0;clearTimeout(stopT);stopRun();return}
+  stopArm=Date.now()+3000;const st=$('aStop'),ea=$('eggAct'),old=ea.textContent;
+  if(st){st.textContent='Stoppa?';st.classList.remove('sec');st.style.background='var(--red)';st.style.color='#FFF'}
+  ea.textContent='Stoppa?';ea.classList.add('warn');
+  clearTimeout(stopT);stopT=setTimeout(()=>{stopArm=0;const st=$('aStop');if(st){st.textContent='Stopp';st.style.background='';st.style.color='';st.classList.add('sec')}
+    if(ea.textContent==='Stoppa?'){ea.textContent=old;ea.classList.remove('warn')}},3000);
 }
 function renderRun(t,A,force){
   renderActions();
   const ph=run.phase;
   $('main').classList.remove('idle');
   renderControls();
-  if(ph==='heat'&&!run.auto){$('bigPre').textContent='sedan start';$('bigTime').textContent=fmt(t);$('bigPost').textContent='Tryck ”Det kokar nu” vid '+(S.press==='bubb'?'första bubblorna':'rullande kok')}
-  else if(ph==='heat'){$('bigPre').textContent='till kok';$('bigTime').textContent=fmt(run.p.tp-t);$('bigPost').textContent='till kok (ungefär)'}
-  else if(ph==='boil'){$('bigPre').textContent='kvar';$('bigTime').textContent=fmt(A-t);$('bigPost').textContent='kvar till kokgrad '+fmtK(run.p.target)+' ('+NAMES[band(run.p.target)]+')'}
+  if(ph==='heat'&&!run.auto){$('bigPre').textContent='sedan start';$('bigTime').textContent=fmt(t);$('bigPost').textContent='Tryck på ägget vid '+(S.press==='bubb'?'första bubblorna':'rullande kok')}
+  else if(ph==='heat'){$('bigPre').textContent='till kok (ca)';$('bigTime').textContent=fmt(run.p.tp-t);$('bigPost').textContent=''}
+  else if(ph==='boil'){$('bigPre').textContent='kvar';$('bigTime').textContent=fmt(A-t);$('bigPost').textContent=''}
   else{$('bigPre').textContent='klart';$('bigTime').textContent='00:00';$('bigPost').textContent=(S.cool==='rinse'?'Häll av och spola äggen kallt':S.cool==='stay'?'Stäng av plattan, låt äggen ligga kvar':'Häll av vattnet, låt äggen ligga kvar')+' · larmet gick för '+fmtShort(t-A)+' sedan'}
   if(!force&&Date.now()-lastDraw<1000)return;lastDraw=Date.now();
   const sim=simulate(run.p,A,true,Math.min(t,A+1100)),s=sim.series;
@@ -565,16 +601,16 @@ function eggSVG(sn,labels){
 function drawXsec(sn){
   const egg=eggSVG(sn,false),w=Math.round(100*eggSVG.w),y=Math.round(100*eggSVG.y);
   // Stort ägg i mitten (timern ligger ovanpå vitan), etiketter till vänster och höger
-  const ox=49;
+  const ox=58;
   $('xsec').innerHTML=`<g transform="translate(${ox} 0)">${egg}</g>`+
    `<path d="M${ox+12} 104 L${ox-3} 104" stroke="var(--sec)" stroke-width=".8"/><circle cx="${ox+12}" cy="104" r="2" fill="var(--sec)"/>`+
-   `<path d="M${ox+80} 92 L${ox+123} 92" stroke="var(--sec)" stroke-width=".8"/><circle cx="${ox+80}" cy="92" r="2" fill="#4A2600"/>`+
+   `<path d="M${ox+82} 100 L${ox+123} 100" stroke="var(--sec)" stroke-width=".8"/><circle cx="${ox+82}" cy="100" r="2" fill="#4A2600"/>`+
    `<text x="${ox-5}" y="99" text-anchor="end" font-size="8.5" font-weight="600" fill="var(--ink)">Vitan</text>`+
    `<text x="${ox-5}" y="112" text-anchor="end" font-size="7.5" fill="var(--sec)">${Math.round(sn.T[IWHITE])} °C</text>`+
    `<text x="${ox-5}" y="121" text-anchor="end" font-size="7.5" fill="var(--sec)">${w} % stelnat</text>`+
-   `<text x="${ox+125}" y="87" font-size="8.5" font-weight="600" fill="var(--ink)">Gulan</text>`+
-   `<text x="${ox+125}" y="100" font-size="7.5" fill="var(--sec)">${Math.round(sn.T[0])} °C</text>`+
-   `<text x="${ox+125}" y="109" font-size="7.5" fill="var(--sec)">${y} % stelnat</text>`;
+   `<text x="${ox+125}" y="95" font-size="8.5" font-weight="600" fill="var(--ink)">Gulan</text>`+
+   `<text x="${ox+125}" y="108" font-size="7.5" fill="var(--sec)">${Math.round(sn.T[0])} °C</text>`+
+   `<text x="${ox+125}" y="117" font-size="7.5" fill="var(--sec)">${y} % stelnat</text>`;
 }
 let CH=null,inspT=null,inspTimer=null;
 function drawChart(s,t,A,p){
@@ -678,8 +714,8 @@ document.addEventListener('change',e=>{
   if(el.dataset.pid){const x=P.find(q=>q.id===el.dataset.pid);if(x){x.name=el.value.trim()||x.name;save()}return}
   if(el.dataset.key){S[el.dataset.key]=el.type==='number'?(parseFloat(el.value)||0):el.value;save();renderSettings();cache={};render()}
 });
-$('eggMinus').onclick=()=>{S.eggs=Math.max(1,S.eggs-1);save();eggsChanged();render()};
-$('eggPlus').onclick=()=>{S.eggs=Math.min(24,S.eggs+1);save();eggsChanged();render()};
+$('eggSel').onchange=e=>{S.eggs=+e.target.value;save();eggsChanged();render()};
+$('sizeSel').onchange=e=>{S.size=e.target.value;save();eggsChanged();render()};
 // Kokgraden: medan man drar visas målbilden. Under kokningen hoppar ägget sedan tillbaka till hur det är nu.
 $('tgt').oninput=e=>{const v=+e.target.value;S.target=v;save();
   $('tgtVal').textContent=fmtK(v)+' · '+NAMES[band(v)];document.querySelectorAll('.bands span').forEach((x,i)=>x.classList.toggle('on',i===band(v)));
@@ -694,6 +730,8 @@ function openPanel(id){const p=$(id);if(id==='setPanel')renderSettings();p.inert
 function closePanel(){if(!openP)return;const p=openP;p.style.transition='';p.style.transform='';p.classList.remove('open');p.inert=true;const bd=$('backdrop');bd.classList.remove('on');bd.style.pointerEvents='auto';setTimeout(()=>bd.style.pointerEvents='',450);openP=null}
 // Öppna: tryck på pilen eller svep uppåt var som helst på skärmen. Stäng: tryck utanför eller svep nedåt.
 $('moreBtn').onclick=()=>openPanel('setPanel');
+$('eggBox').addEventListener('click',()=>{eggFn&&eggFn()});
+$('eggBox').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&eggFn){e.preventDefault();eggFn()}});
 {let y0=null,x0=0,dy=0,mode=null,panel=null;
  const skip=el=>el.closest('input[type=range],select,input[type=text],input[type=number],.sheet,#fig');
  document.addEventListener('pointerdown',e=>{if(!$('shade').hidden||skip(e.target)){y0=null;return}
