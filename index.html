@@ -85,7 +85,7 @@ select{color:var(--tint);cursor:pointer}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .hint{margin:0 16px;font-size:13px;color:var(--sec);text-align:center}
 .big-time{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0}
-.big-time b{font-size:clamp(54px,11svh,88px);font-weight:300;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.big-time b{font-size:clamp(46px,9.5svh,88px);font-weight:300;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
 .big-time span{font-size:15px;color:var(--sec)}
 .chip{font-size:13px;color:var(--sec);background:var(--fill2);border-radius:14px;padding:4px 10px}
 .fig{position:relative;flex:1;min-height:90px}
@@ -104,7 +104,7 @@ select{color:var(--tint);cursor:pointer}
 .more svg{animation:nudge 2.4s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 .xsec{display:flex;flex-direction:column;gap:8px;padding:0 4px}
-.xsec svg{width:100%;height:clamp(80px,16svh,150px)}
+.xsec svg{width:100%;height:clamp(76px,15svh,150px)}
 .now{margin:0;font-size:17px;line-height:1.35;text-align:center}
 .xs{margin:0;font-size:13px;line-height:1.4;color:var(--sec)}
 .now b{font-weight:600}
@@ -224,6 +224,10 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
     <svg id="xsec" viewBox="0 0 340 140" role="img" aria-label="Tvärsnitt av ägget med temperatur och andel stelnad i vitan och gulan"></svg>
     <p class="now" id="nowTxt" aria-live="polite"></p>
   </div>
+  <div class="g" id="runKok"><div class="blk" style="padding:8px 16px 6px;gap:2px">
+    <div style="display:flex;justify-content:space-between;gap:12px;font-size:15px"><label for="rtgt">Kokgrad</label><span class="v" id="rtgtVal"></span></div>
+    <input type="range" id="rtgt" min="45" max="85" step="0.5" aria-describedby="rtgtVal">
+  </div></div>
   <div id="runActions" style="display:flex;flex-direction:column;gap:10px"></div>
   <button class="handle" id="runMore" aria-label="Öppna detaljer"><svg width="20" height="11" viewBox="0 0 20 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5l8-8 8 8"/></svg><span>Detaljer</span></button>
 </div>
@@ -483,16 +487,16 @@ function renderActions(){
   if(run.phase==='done')el.innerHTML=`<p class="hint">${S.cool==='rinse'?'Häll av och spola äggen i kallt vatten.':S.cool==='stay'?'Stäng av plattan och låt äggen ligga kvar i vattnet.':'Häll av vattnet och låt äggen ligga kvar i kastrullen.'}</p><button class="btn" id="aOk">Stäng larmet</button>`;
   else if(run.phase==='heat'&&!run.auto)el.innerHTML=`<button class="btn big" id="aPress">Det kokar nu<small>${S.press==='bubb'?'Tryck vid första bubblorna':'Tryck vid rullande kok'}</small></button>`;
   else if(run.phase==='heat'&&run.auto)el.innerHTML=`<p class="hint">Kokar det tidigare? Tryck, så rättas tiden.</p><button class="btn sec" id="aPress">Det kokar redan</button>`;
-  else el.innerHTML=`<div class="two"><button class="btn sec" id="aPlus">+30 s</button><button class="btn" id="aNow">Klar nu</button></div>`;
+  else el.innerHTML='';
+  el.hidden=!el.innerHTML;
   $('aOk')&&($('aOk').onclick=stopRun);$('aPress')&&($('aPress').onclick=press);
-  $('aPlus')&&($('aPlus').onclick=()=>{run.extra+=30;tick(true);saveRun()});
-  $('aNow')&&($('aNow').onclick=()=>{run.extra-=run.A-now();tick(true);saveRun()});
 }
 function renderRun(t,A,force){
   renderActions();
   const ph=run.phase;
   $('runTitle').textContent=ph==='heat'?'Uppvärmning':ph==='boil'?'Kokar':'Klart';
-  $('coolRow').hidden=ph==='done';if(document.activeElement!==$('r-cool'))$('r-cool').value=S.cool;
+  $('coolRow').hidden=ph==='done';$('runKok').hidden=ph==='done';
+  if(document.activeElement!==$('rtgt'))$('rtgt').value=run.p.target;$('rtgtVal').textContent=fmtK(run.p.target)+' · '+NAMES[band(run.p.target)];if(document.activeElement!==$('r-cool'))$('r-cool').value=S.cool;
   $('runChip').hidden=!run.auto;if(run.auto)$('runChip').textContent='Auto · '+run.profile.name;
   if(ph==='heat'&&!run.auto){$('bigPre').textContent='';$('bigTime').textContent=fmt(t);$('bigPost').textContent='sedan start'}
   else if(ph==='heat'){$('bigPre').textContent='Kokar om ungefär';$('bigTime').textContent=fmt(run.p.tp-t);$('bigPost').textContent=''}
@@ -655,6 +659,8 @@ $('kokInfo').onclick=()=>openPanel('infoPanel');
 $('leg').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;S.hide=S.hide||{};S.hide[b.dataset.s]=!S.hide[b.dataset.s];save();
   document.querySelectorAll('#leg button').forEach(x=>x.setAttribute('aria-pressed',String(!S.hide[x.dataset.s])));if(run)tick(true)});
 document.querySelectorAll('#leg button').forEach(x=>x.setAttribute('aria-pressed',String(!(S.hide||{})[x.dataset.s])));
+$('rtgt').oninput=e=>{if(!run)return;const v=+e.target.value;run.p={...run.p,target:v};run.extra=0;S.target=v;save();
+  $('rtgtVal').textContent=fmtK(v)+' · '+NAMES[band(v)];clearTimeout(window.__rt);window.__rt=setTimeout(()=>{tick(true);saveRun()},60)};
 $('startBtn').onclick=start;$('cancelBtn').onclick=stopRun;
 $('gpsBtn').onclick=fetchAlt;
 $('resetBtn').onclick=()=>{S={...DEF};save();renderSettings()};
