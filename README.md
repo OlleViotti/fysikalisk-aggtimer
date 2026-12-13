@@ -14,7 +14,7 @@ På iPhone: öppna länken i Safari → Dela → *Lägg till på hemskärmen*.
 4. **Auto:** välj en profil. Tre finns från början: *Lägg äggen i kokande vatten* (lägg i äggen och tryck Starta samtidigt), *Induktion (uppskattad)*, 6:00 till kok, och *Gammaldags spis (uppskattad)*, 11:00 till kok. Spistiderna är grova uppskattningar för 1,5 l vatten från 10 °C och 4 M-ägg. Eller välj en egen sparad profil, så räknar appen ut när det kokar. Kokar det tidigare kan du trycka *Det kokar redan* och uppdatera profilen.
 5. Välj vad du gör när larmet går: *Häll av*, *Häll av + kallt* (spola i kallt vatten) eller *Kvar i vattnet* (plattan stängs av och äggen ligger kvar). Eftervärmen räknas med.
 
-Appen öppnar i samma läge och med samma profil som senast. Inställningar och profiler sparas lokalt i webbläsaren.
+Startskärmen visar bara det viktigaste. Scrolla ner (pilen under Starta) för alla inställningar, profiler och en beskrivning av fysiken. Appen öppnar i samma läge och med samma profil som senast. Inställningar och profiler sparas lokalt i webbläsaren.
 
 ## Fysiken
 
