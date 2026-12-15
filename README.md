@@ -10,11 +10,12 @@ På iPhone: öppna länken i Safari → Dela → *Lägg till på hemskärmen*.
 
 Appen har en enda skärm: ägget överst och en graf under. Första gången visar appen en kort guide med en ruta i taget. Den kan hoppas över och visas igen under i-knappen.
 
-- **Ägget** är timern och knappen. Tiden står i ägget och texten i gulan visar vad ett tryck gör: *Start*, *Det kokar*, *Stopp* (två tryck) och *Stäng*. Före start visar ägget hur det blir, under kokningen hur det är just nu.
+- **Ägget** är timern och knappen (bara själva ägget, inte ytan runt det). Tiden står i ägget och texten i gulan visar vad ett tryck gör: *Start*, *Det kokar*, *Stopp* (två tryck) och *Stäng*. Före start visar ägget hur det blir, under kokningen hur det är just nu.
 - **Grafen** visar vattnets, vitans och gulans temperatur och vitans och gulans koaguleringsgrad. Faserna syns som band: *Uppvärmning*, *Kokning* och *Avsvalning*. Tryck på en fas för dess val.
   - *Uppvärmning:* hur appen vet när vattnet kokar. *Jag trycker när det kokar* (spis, rullande kok eller första bubblorna, vattenmängd), *Sparad profil* eller *Vattnet kokar redan*.
   - *Kokning:* fullt kok, sjud eller stäng av plattan, och kokpunkten (höjd över havet, själv eller från positionen).
   - *Avsvalning:* spola kallt, häll av eller kvar i vattnet, med det kalla vattnets temperatur, luftens temperatur eller hur fort vattnet svalnar.
+- **Målbilden** under ägget visar hur gulan blir och kokgraden. Tryck på den för att ställa in kokgraden.
 - **Flikar att dra:** vattnets och äggens starttemperatur (vänster axel), kokgraden (höger axel) och avsvalningens linje.
 - **4 ägg · M** uppe till vänster: antal och storlek.
 - **i-knappen** uppe till höger: förklaringen av kokgrad, fysiken bakom, guiden igen och återställning.

@@ -16,22 +16,22 @@
 :root{color-scheme:light dark;--bg:light-dark(#F2F2F7,#000);--cell:light-dark(#FFF,#1C1C1E);--ink:light-dark(#000,#FFF);--sec:light-dark(#6C6C70,#98989F);--sep:light-dark(#C6C6C8,#38383A);--seg:light-dark(#E3E3E8,#2C2C2E);--segon:light-dark(#FFF,#636366);--tint:light-dark(#B35400,#FF9F0A);--tintfg:light-dark(#FFF,#000);--fill2:light-dark(#E6E6EB,#2C2C2E);--water:light-dark(#0A63C9,#409CFF);--yolk:light-dark(#B35400,#FFB340);--white:light-dark(#8E8E93,#AEAEB2);--heat:light-dark(#E8F0FB,#13243A);--boil:light-dark(#D3E3F8,#1B3456);--cool:light-dark(#F7EEE4,#2E2418);--red:light-dark(#D70015,#FF453A)}
 *{box-sizing:border-box;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text}
-html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 svg,img{-webkit-user-drag:none}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.app{max-width:520px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px calc(env(safe-area-inset-bottom,0px) + 12px)}
-.eggbox{position:relative;width:min(100%,calc(30svh*236/142));aspect-ratio:236/142;margin:0 auto;container-type:size}
+.app{max-width:520px;margin:0 auto;height:100svh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.eggbox{flex:0 0 auto;position:relative;width:min(100%,calc(28dvh*236/142));aspect-ratio:236/142;margin:0 auto;container-type:size}
 .eggbox svg{position:absolute;inset:0;width:100%;height:100%}
 .bt{position:absolute;z-index:1;left:50%;transform:translateX(-50%);top:16%;display:flex;flex-direction:column;align-items:center;white-space:nowrap;pointer-events:none}
 .bt b{font-size:15.5cqh;font-weight:400;letter-spacing:-.5px;color:#2C2C2E;line-height:1;font-variant-numeric:tabular-nums}
 .bt span{font-size:4.6cqh;color:#6C6C70;text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-top:2px}
-.eggbox{cursor:pointer}.eggact{position:absolute;z-index:1;left:50%;top:60.6%;transform:translate(-50%,-50%);line-height:1;pointer-events:none;font-size:7.5cqh;font-weight:700;color:#FFF;text-shadow:0 1px 3px rgba(90,40,0,.55)}
+.eggbox{cursor:default}.eggact{position:absolute;z-index:1;left:50%;top:60.6%;transform:translate(-50%,-50%);line-height:1;pointer-events:none;font-size:7.5cqh;font-weight:700;color:#FFF;text-shadow:0 1px 3px rgba(90,40,0,.55)}
 .leg{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;font-size:11px;color:var(--sec);padding:0 8px 2px}
 .leg .lg{display:flex;align-items:center;gap:0 6px}.leg .lgl{font-size:11px;color:var(--sec)}
 .leg .li{display:flex;align-items:center;gap:4px;min-height:22px;color:var(--ink)}
-.card{background:var(--cell);border-radius:14px;padding:6px 4px 2px}
-svg#g{display:block;width:100%;height:auto;touch-action:none}
+.card{background:var(--cell);border-radius:14px;padding:6px 4px 2px;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+svg#g{display:block;width:100%;flex:1 1 auto;min-height:0;touch-action:none}
 .hint{font-size:13px;color:var(--sec);padding:0 4px;margin:0}
 .note{font-size:12px;color:var(--sec);text-align:center;margin:0}
 .pop{position:fixed;z-index:9;background:var(--cell);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.28);padding:12px 14px;width:min(320px,calc(100vw - 32px))}
@@ -89,7 +89,11 @@ svg#g{display:block;width:100%;height:auto;touch-action:none}
 .tbar .sk{border:0;background:none;color:var(--sec);font:inherit;font-size:15px;min-height:40px;cursor:pointer}
 .tbar .n{font-size:13px;color:var(--sec)}
 .tarrow{position:absolute;width:14px;height:14px;background:var(--cell);transform:rotate(45deg)}.tarrow.up{top:-7px}.tarrow.down{bottom:-7px}
-.now{margin:-2px 4px 0;font-size:15px;text-align:center;color:var(--sec);min-height:20px}.now b{color:var(--ink);font-weight:600}
+.now{margin:-2px 4px 0;font-size:15px;text-align:center;color:var(--sec);min-height:20px}
+.tgtBtn{border:0;background:var(--cell);border-radius:16px;padding:5px 12px;font:inherit;font-size:15px;color:var(--sec);cursor:pointer;display:inline-flex;align-items:center;gap:6px}.tgtBtn b{color:var(--ink)}.tgtBtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.tgtBtn{max-width:100%}
+.tgtVal{font-size:20px;font-weight:600;text-align:center;margin:4px 0 2px}
+.pop input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:4px 0}
+.zones{display:flex;gap:6px}.zones button{flex:1;border:0;border-radius:10px;background:var(--fill2);color:var(--ink);font:inherit;font-size:14px;padding:8px 4px;cursor:pointer}.zones button[aria-pressed=true]{background:var(--tint);color:var(--tintfg)}.now b{color:var(--ink);font-weight:600}
 #doneTxt{margin:0;padding:10px 14px;border-radius:12px;background:var(--tint);color:var(--tintfg);font-size:18px;font-weight:600;line-height:1.3;text-align:center;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.75}}
 @media (prefers-reduced-motion:reduce){#doneTxt{animation:none}.tspot,.tbal{transition:none}}
@@ -99,7 +103,7 @@ svg#g{display:block;width:100%;height:auto;touch-action:none}
 .off{opacity:.5}
 button:disabled{cursor:default}
 .ask input{font-size:16px}
-.eggbox:active svg{transform:scale(.97);transition:transform .08s}.eggbox svg{transition:transform .15s}
+
 .eggbox{-webkit-tap-highlight-color:transparent}
 </style>
 </head>
@@ -110,8 +114,7 @@ button:disabled{cursor:default}
   <p class="now" id="nowTxt" aria-live="polite"></p>
   <p id="doneTxt" role="alert" hidden></p>
   <div class="card"><div class="leg"><span class="lg"><span class="lgl">Temperatur</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--water)" stroke-width="3" stroke-linecap="round"/></svg>Vatten</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3" stroke-linecap="round"/></svg>Vitan</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3" stroke-linecap="round"/></svg>Gulan</span></span><span class="lg"><span class="lgl">Koaguleringsgrad</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="4 3"/></svg>Vitan</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="4 3"/></svg>Gulan</span></span></div><svg id="g" viewBox="0 0 360 400"></svg></div>
-  <p class="hint">Tryck på en fas för dess val, till exempel på rubriken. Dra i flikarna vid axlarna och i avsvalningens linje.</p>
-  <p class="note">Håll skärmen tänd och appen öppen medan äggen kokar, annars hörs inte larmet.</p>
+  <p class="note">Håll skärmen tänd under kokningen, annars hörs inte larmet.</p>
 </div>
 <div class="sheetI" id="info" hidden><div class="hd"><h2>Om appen</h2><button class="btnS" id="iClose">Klar</button></div>
   <div class="g" style="padding:12px 16px"><button class="btnS" id="tourAgain" style="width:100%">Visa guiden igen</button></div>
@@ -319,26 +322,26 @@ function eggsChanged(){if(!run)return;run.p={...run.p,m:eggMass(),n:S.eggs};
 const BOIL={full:'Fullt kok',simmer:'Sjud',off:'Plattan av'},COOL={rinse:'Spola kallt',leave:'Häll av',stay:'Kvar i vattnet'};
 
 // ---------- Ritning ----------
-const W=360,H=400,Lm=30,Rm=8,Tp=40,Bm=22;let XM=1200,A=0,R=null,selBand=null,drag=null,dragInfo='',previewTo=0,lastFull=0;
+let H=400;const W=360,Lm=30,Rm=8,Tp=40,Bm=22;let XM=1200,A=0,R=null,selBand=null,drag=null,dragInfo='',previewTo=0,lastFull=0;
 const X=t=>Lm+(W-Lm-Rm)*t/XM,Y=v=>Tp+(H-Tp-Bm)*(1-v/105),vY=py=>(1-(py-Tp)/(H-Tp-Bm))*105;
 const now=()=>(Date.now()-run.t0)/1000;
 function compute(){let p;if(run){syncRun();p=run.p}else p=params();
   A=findAlarm(p)+(run?run.extra:0);if(run)run.A=A;
   R=simulate(p,A,true,A+1200);XM=Math.max(720,Math.ceil((A+540)/120)*120);return p}
 function drawEgg(sn){const egg=eggSVG(sn,false),w=Math.round(100*eggSVG.w),y=Math.round(100*eggSVG.y),ox=58;
-  $('xsec').innerHTML=`<g transform="translate(${ox} 0)">${egg}</g>`+
+  $('xsec').innerHTML=`<g transform="translate(${ox} 0)" data-egg style="cursor:pointer">${egg}</g>`+
    `<path d="M${ox+12} 104 L${ox-3} 104" stroke="var(--sec)" stroke-width=".8"/><circle cx="${ox+12}" cy="104" r="2" fill="var(--sec)"/>`+
    `<path d="M${ox+82} 100 L${ox+123} 100" stroke="var(--sec)" stroke-width=".8"/><circle cx="${ox+82}" cy="100" r="2" fill="#4A2600"/>`+
    `<text x="${ox-5}" y="99" text-anchor="end" font-size="8.5" font-weight="600" fill="var(--ink)">Vitan</text><text x="${ox-5}" y="112" text-anchor="end" font-size="7.5" fill="var(--sec)">${w} %</text><text x="${ox-5}" y="121" text-anchor="end" font-size="7.5" fill="var(--sec)">koagulerat</text>`+
    `<text x="${ox+125}" y="95" font-size="8.5" font-weight="600" fill="var(--ink)">Gulan</text><text x="${ox+125}" y="108" font-size="7.5" fill="var(--sec)">${y} %</text><text x="${ox+125}" y="117" font-size="7.5" fill="var(--sec)">koagulerat</text>`}
-function render(){const p=compute(),Tb=p.Tb,tb=R.tBoil,s=R.series,t=run?now():null,heatLocked=!!run;lastFull=Date.now();
+function render(){{const bb=$('g').getBoundingClientRect();if(bb.width>0&&bb.height>0){H=Math.round(cl(W*bb.height/bb.width,200,700));$('g').setAttribute('viewBox',`0 0 ${W} ${H}`)}}const p=compute(),Tb=p.Tb,tb=R.tBoil,s=R.series,t=run?now():null,heatLocked=!!run;lastFull=Date.now();
   $('eggBtn').innerHTML=`${S.eggs} ägg · ${S.size}<svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>`;
   // Ägget: före start som det blir, under kokningen som det är nu (eller målbilden medan kokgraden dras)
   const pv=Date.now()<previewTo;
   drawEgg(!run||pv?R.snap:simulate(p,A,false,Math.min(t,A+1190)).snap);
   // Statusrad under ägget
   let st='';
-  if(pv||!run){st=`Målbild: <b>${esc(texture(+S.target))}</b>.`;
+  if(pv||!run){st=`<button class="tgtBtn" id="tgtBtn"><span>Målbild: <b>${esc(texture(+S.target))}</b> · kokgrad ${fmtK(S.target)}</span><svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>`;
     if(!run&&cache.unreach)st='Med avstängd platta svalnar vattnet innan gulan når kokgraden.';
     else if(!run&&cache.over)st=`Med ”Kvar i vattnet” blir gulan ca ${Math.round(cache.over)} °C även om plattan stängs av när det kokar.`}
   else if(run.phase==='done'){const k=kokOf(R.D);st=`Kokgrad ${fmtK(k)}: <b>${esc(texture(k))}</b>.`}
@@ -373,8 +376,8 @@ function render(){const p=compute(),Tb=p.Tb,tb=R.tBoil,s=R.series,t=run?now():nu
   // flikar att dra
   const tab=(id,x,yy,txt,c,wd=30)=>`<g data-h="${id}" style="cursor:ns-resize"><rect x="${x-wd/2-8}" y="${yy-18}" width="${wd+16}" height="36" fill="transparent"/><rect x="${x-wd/2}" y="${yy-10}" width="${wd}" height="20" rx="10" fill="${c}"/><text x="${x}" y="${yy+4}" text-anchor="middle" font-size="11" font-weight="600" fill="#FFF">${txt}</text></g>`;
   const locked=(x,yy,txt,c,wd=30)=>`<g data-band="heat" opacity=".55"><rect x="${x-wd/2}" y="${yy-10}" width="${wd}" height="20" rx="10" fill="${c}"/><text x="${x}" y="${yy+4}" text-anchor="middle" font-size="11" font-weight="600" fill="#FFF">${txt}</text></g>`;
-  g+=(pr||boilM||heatLocked?locked(Lm+14,Y(p.T0),Math.round(p.T0)+'°','var(--water)'):tab('wT0',Lm+14,Y(S.waterT),Math.round(S.waterT)+'°','var(--water)'))+
-     (heatLocked?locked(Lm+48,Y(p.egg0),Math.round(p.egg0)+'°','var(--yolk)'):tab('eT0',Lm+48,Y(S.eggT),Math.round(S.eggT)+'°','var(--yolk)'));
+  if(!(pr||boilM||heatLocked))g+=tab('wT0',Lm+14,Y(S.waterT),Math.round(S.waterT)+'°','var(--water)');
+  if(!heatLocked)g+=tab('eT0',Lm+48,Y(S.eggT),Math.round(S.eggT)+'°','var(--yolk)');
   g+=tab('target',W-Rm-20,Y(S.target),fmtK(S.target),'var(--yolk)',36);
   if(S.cool==='stay'){const q=s.filter(z=>z.t<=XM-30).pop();if(q&&q.w!=null)g+=`<g data-h="tau" style="cursor:ns-resize"><circle cx="${X(q.t)}" cy="${Y(q.w)}" r="22" fill="transparent"/><circle cx="${X(q.t)}" cy="${Y(q.w)}" r="8" fill="var(--cell)" stroke="var(--water)" stroke-width="3.5"/></g>`}
   else{const v=S.cool==='rinse'?S.coolT:S.airT;g+=tab('coolT',W-Rm-70,Y(v),(S.cool==='rinse'?'vatten ':'luft ')+Math.round(v)+'°','var(--water)',S.cool==='rinse'?62:52)}
@@ -459,6 +462,11 @@ function openPop(kind,e){document.querySelectorAll('.pop,.shade').forEach(x=>x.r
     ${S.cool==='rinse'?step('coolT',S.coolT+' °C','Kallt vatten')+'<small>Temperaturen på vattnet du spolar med. Isvatten är ca 0–3 °C. Du kan också dra den prickade linjen.</small>'
      :S.cool==='leave'?step('airT',S.airT+' °C','Luften runt äggen')+'<small>Luften i den avhällda kastrullen. Du kan också dra den prickade linjen.</small>'
      :step('room',S.roomT+' °C','Rumstemperatur')+step('tau',Math.round(S.tau/60)+' min','Avsvalningens tidskonstant')+'<small>Vattnet svalnar mot rumstemperaturen. Kortare tidskonstant betyder snabbare avsvalning, till exempel utan lock. Du kan också dra punkten på vattenkurvan.</small>'}`;
+  else if(kind==='target')p.innerHTML=`<h3>Kokgrad</h3><div class="tgtVal" id="tgtVal">${fmtK(S.target)} · ${esc(texture(+S.target))}</div>
+    <input type="range" id="tgtR" min="45" max="85" step="0.5" value="${S.target}" aria-label="Kokgrad">
+    <div class="zones">${[[52,'Löskokt'],[63,'Krämig'],[70,'Hårdkokt']].map(([v,n],i)=>`<button data-z="${v}" aria-pressed="${band(S.target)===i}">${n}</button>`).join('')}</div>
+    ${step('tg',fmtK(S.target),'Finjustera')}
+    <small>Kokgraden anger hur mycket gulan koagulerar, uttryckt på en temperaturskala. Du kan också dra den gula fliken till höger i grafen. Mer under i-knappen.</small>`;
   else if(kind==='egg')p.innerHTML=`<h3>Äggen</h3>
     <div class="r">Storlek<span class="mini" data-k="size"><button data-v="S">S</button><button data-v="M">M</button><button data-v="L">L</button><button data-v="XL">XL</button></span></div>
     ${step('n',S.eggs+' st','Antal')}
@@ -472,6 +480,11 @@ function openPop(kind,e){document.querySelectorAll('.pop,.shade').forEach(x=>x.r
       if(d){P=P.filter(x=>x.id!==d.dataset.del);if(S.profileId===d.dataset.del)S.profileId=P[0]?.id;again();return}
       const b=ev.target.closest('button[data-v]');if(!b)return;S[m.dataset.k]=b.dataset.v;if(m.dataset.k==='size')eggsChanged();again()}});
   if(ro)p.querySelectorAll('[data-a],[data-del]').forEach(b=>b.disabled=true);
+  const tr=p.querySelector('#tgtR');if(tr){const set=v=>{S.target=cl(Math.round(v*2)/2,45,85);if(run)previewTo=Date.now()+1500;save();if(run){cache={};saveRun()}render();
+      p.querySelector('#tgtVal').textContent=fmtK(S.target)+' · '+texture(+S.target);tr.value=S.target;p.querySelectorAll('[data-z]').forEach((z,i)=>z.setAttribute('aria-pressed',String(band(S.target)===i)));
+      const b=p.querySelector('[data-a="tg-"]');if(b)b.nextElementSibling.textContent=fmtK(S.target)};
+    tr.oninput=()=>set(+tr.value);p.querySelectorAll('[data-z]').forEach(z=>z.onclick=()=>set(+z.dataset.z));
+    p.querySelector('[data-a="tg-"]').onclick=()=>set(S.target-.5);p.querySelector('[data-a="tg+"]').onclick=()=>set(S.target+.5)}
   const ai=p.querySelector('#altIn');if(ai)ai.oninput=()=>{const v=parseFloat(ai.value);if(isFinite(v)){S.alt=cl(v,-400,8000);save();p.querySelector('#bpOut').textContent=f1(boilPoint(S.alt))+' °C';render()}};
   const ki=p.querySelector('#keyIn');if(ki)ki.oninput=()=>{S.apiKey=ki.value;save()};
   const gb=p.querySelector('#gpsBtn');if(gb)gb.onclick=async()=>{const msg=p.querySelector('#gpsMsg');msg.style.color='var(--sec)';msg.textContent='Hämtar position…';
@@ -481,7 +494,7 @@ function openPop(kind,e){document.querySelectorAll('.pop,.shade').forEach(x=>x.r
       const r=await fetch(url);if(!r.ok)throw new Error('Tjänsten svarade '+r.status);const j=await r.json(),e2=j.elevation&&j.elevation[0];if(typeof e2!=='number')throw new Error('Ingen höjd i svaret');
       S.alt=Math.round(e2);save();ai.value=S.alt;p.querySelector('#bpOut').textContent=f1(boilPoint(S.alt))+' °C';render();msg.textContent='Höjd hämtad: '+S.alt+' m'}
     catch(err){msg.style.color='var(--red)';msg.textContent='Gick inte: '+(err.message||'okänt fel')+'. Ange höjden själv.'}};
-  p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(ro)return;const a=b.dataset.a,k=a.slice(0,-1),s=a.endsWith('+')?1:-1;
+  p.querySelectorAll('[data-a]:not([data-a^=tg])').forEach(b=>b.onclick=()=>{if(ro)return;const a=b.dataset.a,k=a.slice(0,-1),s=a.endsWith('+')?1:-1;
     if(k==='L')S.waterL=cl(Math.round((S.waterL+s*.25)*100)/100,.5,5);if(k==='n'){S.eggs=cl(S.eggs+s,1,24);eggsChanged()}if(k==='room')S.roomT=cl(S.roomT+s,10,35);
     if(k==='coolT')S.coolT=cl(S.coolT+s,0,30);if(k==='airT')S.airT=cl(S.airT+s,15,50);if(k==='tau')S.tau=cl(S.tau+s*300,300,7200);again()});
 }
@@ -541,7 +554,7 @@ let stopArm=0,stopT=null;
 function armStop(){if(Date.now()<stopArm){stopArm=0;clearTimeout(stopT);stopRun();return}
   stopArm=Date.now()+3000;$('eggAct').textContent='Säkert?';clearTimeout(stopT);stopT=setTimeout(()=>{stopArm=0;renderTime()},3000)}
 function eggPress(){if(!run)return start();if(run.phase==='done')return stopRun();if(run.phase==='heat')return press();armStop()}
-$('eggBox').addEventListener('click',eggPress);
+$('xsec').addEventListener('click',e=>{if(e.target.closest('[data-egg]'))eggPress()});
 $('eggBox').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();eggPress()}});
 function ask(html){document.querySelectorAll('.ask').forEach(x=>x.remove());const a=document.createElement('div');a.className='ask';a.innerHTML=`<div>${html}</div>`;document.body.appendChild(a);
   a.onpointerdown=e=>{if(e.target===a)a.remove()};return a}
@@ -557,6 +570,7 @@ function askUpdate(old,t){const pr=run.profile;if(!pr||Math.abs(old-t)<5)return;
   a.querySelector('.yes').onclick=()=>{const x=P.find(q=>q.id===pr.id);if(x){const lag=LAG[x.stove];x.boilTime=Math.round(lag+(t-lag)/eggRatio(x));save()}a.remove()}}
 
 // ---------- Äggknappen, infobladet och guiden ----------
+$('nowTxt').addEventListener('click',e=>{const b=e.target.closest('#tgtBtn');if(b){const r=b.getBoundingClientRect();openPop('target',{clientY:r.bottom-10})}});
 $('eggBtn').onclick=()=>{const r=$('eggBtn').getBoundingClientRect();openPop('egg',{clientY:r.bottom-10})};
 $('iBtn').onclick=()=>{closePop();$('info').hidden=false;$('info').scrollTop=0};$('iClose').onclick=()=>$('info').hidden=true;
 $('tourAgain').onclick=()=>{$('info').hidden=true;startTour()};
@@ -567,7 +581,7 @@ const TOUR=[
  [()=>[document.querySelector('[data-band=boil] rect:nth-of-type(2)')],'Kokning','Tryck här för att välja fullt kok, sjud eller att stänga av plattan. Här ställer du också in kokpunkten, från höjden över havet eller din position.'],
  [()=>[document.querySelector('[data-band=cool] rect:nth-of-type(2)')],'Avsvalning','Tryck för att välja spola kallt, häll av eller kvar i vattnet. Dra den prickade linjen för vattnets eller luftens temperatur.'],
  [()=>[...document.querySelectorAll('[data-h=wT0],[data-h=eT0]')],'Starttemperaturer','Dra den blå fliken för vattnets och den gula för äggens starttemperatur.'],
- [()=>[document.querySelector('[data-h=target]')],'Kokgrad','Dra fliken för att välja hur kokt gulan ska bli. Ägget visar resultatet.'],
+ [()=>[document.querySelector('[data-h=target]'),$('tgtBtn')],'Kokgrad','Tryck på målbilden under ägget eller dra den gula fliken i grafen för att välja hur kokt gulan ska bli. Ägget visar resultatet.'],
  [()=>[$('eggBtn')],'Äggen','Här väljer du hur många ägg du kokar och hur stora de är.'],
  [()=>[$('iBtn')],'Mer','Här finns förklaringen av kokgrad, fysiken bakom och guiden igen.']];
 let tourI=-1;
@@ -583,7 +597,7 @@ function showTour(){const [f,title,txt]=TOUR[tourI],o=$('tour'),els=f().filter(B
   const bal=o.querySelector('.tbal'),ar=o.querySelector('.tarrow'),Hh=innerHeight,Ww=innerWidth,bw=Math.min(340,Ww-32);bal.style.width=bw+'px';bal.style.left=Math.round((Ww-bw)/2)+'px';
   const bh=bal.offsetHeight,below=(Hh-r.b)>(r.t);bal.style.top=(below?Math.min(r.b+pad+14,Hh-bh-12):Math.max(12,r.t-pad-14-bh))+'px';
   ar.className='tarrow '+(below?'up':'down');ar.style.left=Math.max(16,Math.min(bw-30,(r.l+r.r)/2-(Ww-bw)/2-7))+'px'}
-addEventListener('resize',()=>{if(tourI>=0)showTour()});
+addEventListener('resize',()=>{render();if(tourI>=0)showTour()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();$('info').hidden=true}});
 
 // ---------- Inga långtryck, markeringar eller zoom ----------
@@ -593,7 +607,9 @@ const typing=t=>t&&t.closest&&t.closest('input,textarea');
 document.addEventListener('contextmenu',e=>{if(!typing(e.target))e.preventDefault()});
 document.addEventListener('selectstart',e=>{if(!typing(e.target))e.preventDefault()});
 document.addEventListener('dragstart',e=>e.preventDefault());
-document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+['touchstart','touchmove'].forEach(ev=>document.addEventListener(ev,e=>{if(e.touches.length>1)e.preventDefault()},{passive:false}));
+// Dubbeltryck ska inte zooma (touch-action räcker oftast). Ett andra snabbt tryck utanför knappar och textfält stoppas.
+let lastT=0;document.addEventListener('touchend',e=>{const n=e.timeStamp;if(n-lastT<300&&!typing(e.target)&&!e.target.closest('button,[data-egg],[data-band],[data-h],[data-tap],.ask'))e.preventDefault();lastT=n},{passive:false});
 
 load();
 if(!restoreRun()){render();if(!S.toured2)setTimeout(startTour,500)}
