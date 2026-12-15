@@ -316,7 +316,7 @@ function render(){const p=compute(),Tb=p.Tb,tb=R.tBoil,s=R.series;
   g+=(pr||boilM?`<g data-band="heat" opacity=".55"><rect x="${Lm}" y="${Y(p.T0)-10}" width="30" height="20" rx="10" fill="var(--water)"/><text x="${Lm+15}" y="${Y(p.T0)+4}" text-anchor="middle" font-size="11" font-weight="600" fill="#FFF">${Math.round(p.T0)}°</text></g>`:tab('wT0',Lm+14,Y(S.wT0),Math.round(S.wT0)+'°','var(--water)'))+tab('eT0',Lm+48,Y(S.eT0),Math.round(S.eT0)+'°','var(--yolk)');
   g+=tab('target',W-Rm-20,Y(S.target),f1(S.target),'var(--yolk)',36);
   if(S.cool==='stay'){const q=s.filter(z=>z.t<=XM-30).pop();if(q&&q.w!=null)g+=`<g data-h="tau" style="cursor:ns-resize"><circle cx="${X(q.t)}" cy="${Y(q.w)}" r="22" fill="transparent"/><circle cx="${X(q.t)}" cy="${Y(q.w)}" r="8" fill="var(--cell)" stroke="var(--water)" stroke-width="3.5"/></g>`}
-  else{const v=S.cool==='rinse'?S.coolT:S.airT;g+=tab('coolT',W-Rm-62,Y(v),Math.round(v)+'°','var(--water)')}
+  else{const v=S.cool==='rinse'?S.coolT:S.airT;g+=tab('coolT',W-Rm-70,Y(v),(S.cool==='rinse'?'vatten ':'luft ')+Math.round(v)+'°','var(--water)',S.cool==='rinse'?62:52)}
   if(drag&&dragInfo)g+=`<g pointer-events="none"><rect x="${W/2-120}" y="${Tp+2}" width="240" height="26" rx="13" fill="var(--ink)" opacity=".85"/><text x="${W/2}" y="${Tp+19}" text-anchor="middle" font-size="12" fill="var(--bg)">${dragInfo}</text></g>`;
   $('g').innerHTML=g;
 }
@@ -366,7 +366,7 @@ function openPop(kind,e){document.querySelectorAll('.pop,.shade').forEach(x=>x.r
         <small>Vattenmängd, vattnets starttemperatur och tid till kok kommer från profilen. Fler eller färre ägg än i profilen räknas om.</small>`
       :`<div class="r">Vattenmängd<span class="step"><button data-a="L-">−</button><b>${f1(S.L)} l</b><button data-a="L+">+</button></span></div>
         <small>Lägg i äggen och tryck på ägget samtidigt. Vattenmängden behövs för att räkna hur mycket de kalla äggen kyler vattnet.</small>`}`}
-  else if(kind==='boil')p.innerHTML=`<h3>Kokning</h3>${opt('boil',[['full','Fullt kok','plattan på'],['simmer','Sjud','plattan ner, ca 5 °C under kokpunkten'],['off','Stäng av plattan','äggen eftergår i vattnet']])}<div class="opts"><div class="grp">Kokpunkt</div></div>
+  else if(kind==='boil')p.innerHTML=`<h3>Kokning</h3>${opt('boil',[['full','Fullt kok','plattan på'],['simmer','Sjud','plattan ner, ca 5 °C under kokpunkten'],['off','Stäng av plattan','äggen eftergår i vattnet']])}${S.boil==='off'?`<div class="r">Rumstemperatur<span class="step"><button data-a="room-">−</button><b>${S.room} °C</b><button data-a="room+">+</button></span></div>`:''}<div class="opts"><div class="grp">Kokpunkt</div></div>
     <div class="mini" data-k="altMode" style="margin-bottom:4px"><button data-v="gps" style="flex:1">Min position</button><button data-v="manual" style="flex:1">Ange höjd själv</button></div>
     <div class="r">Höjd över havet<span><input class="in" id="altIn" type="number" inputmode="numeric" value="${Math.round(S.alt)}" ${S.altMode==='gps'?'readonly':''} style="width:64px;text-align:right;font:inherit;border:0;background:var(--fill2);border-radius:6px;padding:4px 6px;color:var(--ink)"> m</span></div>
     ${S.altMode==='gps'?`<div class="r"><span>Höjddata</span><span style="color:var(--sec)">Open-Meteo</span></div>
@@ -375,7 +375,10 @@ function openPop(kind,e){document.querySelectorAll('.pop,.shade').forEach(x=>x.r
     <div class="r"><b>Kokpunkt</b><b id="bpOut">${f1(boilPoint(S.alt))} °C</b></div>
     <small>${S.altMode==='gps'?'Telefonens position används bara för att slå upp markhöjden. Lufttrycket räknas från höjden (standardatmosfär), vädret används inte.':'Ingen position delas. Lufttrycket räknas från höjden (standardatmosfär), vädret används inte.'}</small>`;
   else if(kind==='cool')p.innerHTML=`<h3>Avsvalning</h3>${opt('cool',[['rinse','Häll av och spola kallt','dra linjen för vattnets temperatur'],['leave','Häll av','dra linjen för luftens temperatur'],['stay','Kvar i vattnet','dra kurvan för hur fort det svalnar']])}
-    <div class="r" style="margin-top:6px">Rumstemperatur<span class="step"><button data-a="room-">−</button><b>${S.room} °C</b><button data-a="room+">+</button></span></div>`;
+    <div style="border-top:.5px solid var(--sep);margin:12px 0 0"></div>
+    ${S.cool==='rinse'?`<div class="r">Kallt vatten<span class="step"><button data-a="coolT-">−</button><b>${S.coolT} °C</b><button data-a="coolT+">+</button></span></div><small>Temperaturen på vattnet du spolar med. Isvatten är ca 0–3 °C. Du kan också dra den prickade linjen.</small>`
+     :S.cool==='leave'?`<div class="r">Luften runt äggen<span class="step"><button data-a="airT-">−</button><b>${S.airT} °C</b><button data-a="airT+">+</button></span></div><small>Luften i den avhällda kastrullen. Du kan också dra den prickade linjen.</small>`
+     :`<div class="r">Rumstemperatur<span class="step"><button data-a="room-">−</button><b>${S.room} °C</b><button data-a="room+">+</button></span></div><div class="r">Avsvalningens tidskonstant<span class="step"><button data-a="tau-">−</button><b>${Math.round(S.tau/60)} min</b><button data-a="tau+">+</button></span></div><small>Vattnet svalnar mot rumstemperaturen. Kortare tidskonstant betyder snabbare avsvalning, till exempel utan lock. Du kan också dra punkten på vattenkurvan.</small>`}`;
   else if(kind==='egg')p.innerHTML=`<h3>Äggen</h3>
     <div class="r">Storlek<span class="mini" data-k="size"><button data-v="S">S</button><button data-v="M">M</button><button data-v="L">L</button><button data-v="XL">XL</button></span></div>
     <div class="r">Antal<span class="step"><button data-a="n-">−</button><b>${S.n} st</b><button data-a="n+">+</button></span></div>
@@ -397,7 +400,7 @@ function openPop(kind,e){document.querySelectorAll('.pop,.shade').forEach(x=>x.r
       S.alt=Math.round(e2);ai.value=S.alt;p.querySelector('#bpOut').textContent=f1(boilPoint(S.alt))+' °C';render();msg.textContent='Höjd hämtad: '+S.alt+' m'}
     catch(err){msg.style.color='#D70015';msg.textContent='Gick inte: '+(err.message||'okänt fel')+'. Ange höjden själv.'}};
   p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,k=a.slice(0,-1),s=a.endsWith('+')?1:-1;
-    if(k==='L')S.L=cl(Math.round((S.L+s*.25)*100)/100,.5,5);if(k==='n')S.n=cl(S.n+s,1,24);if(k==='room')S.room=cl(S.room+s,10,35);if(k==='alt')S.alt=Math.max(-100,S.alt+s*100);again()});
+    if(k==='L')S.L=cl(Math.round((S.L+s*.25)*100)/100,.5,5);if(k==='n')S.n=cl(S.n+s,1,24);if(k==='room')S.room=cl(S.room+s,10,35);if(k==='coolT')S.coolT=cl(S.coolT+s,0,30);if(k==='airT')S.airT=cl(S.airT+s,15,50);if(k==='tau')S.tau=cl(S.tau+s*300,300,7200);if(k==='alt')S.alt=Math.max(-100,S.alt+s*100);again()});
 }
 // ---------- Mockup av kokningen: ägget är knappen ----------
 // Start → Det kokar. När du trycker att det kokar (Manuellt) frågar appen om uppvärmningen ska sparas som profil.
