@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Grafstyrd äggtimer – mockup</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F2F2F7,#000);--cell:light-dark(#FFF,#1C1C1E);--ink:light-dark(#000,#FFF);--sec:light-dark(#6C6C70,#98989F);--sep:light-dark(#C6C6C8,#38383A);--seg:light-dark(#E3E3E8,#2C2C2E);--segon:light-dark(#FFF,#636366);--tint:light-dark(#B35400,#FF9F0A);--tintfg:light-dark(#FFF,#000);--fill2:light-dark(#E6E6EB,#2C2C2E);--water:light-dark(#0A63C9,#409CFF);--yolk:light-dark(#B35400,#FFB340);--white:light-dark(#8E8E93,#AEAEB2)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.app{max-width:520px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.seg{display:flex;background:var(--seg);border-radius:9px;padding:2px}
+.seg button{flex:1;border:0;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:500;height:30px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--segon);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.top{display:flex;align-items:baseline;justify-content:space-between;padding:0 2px}
+.top b{font-size:40px;font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.top span{font-size:13px;color:var(--sec);text-align:right}
+.card{background:var(--cell);border-radius:14px;padding:8px 6px 4px;position:relative}
+svg#g{display:block;width:100%;height:auto;touch-action:none}
+.hint{font-size:13px;color:var(--sec);padding:0 4px;margin:0;min-height:36px}
+.hint b{color:var(--ink);font-weight:600}
+.leg{display:flex;gap:12px;font-size:12px;color:var(--sec);padding:0 8px 4px}
+.leg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.handle{cursor:grab}
+.pop{position:fixed;z-index:9;background:var(--cell);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.28);padding:12px 14px;width:min(300px,calc(100vw - 32px))}
+.pop h3{margin:0 0 6px;font-size:15px}
+.pop .r{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px;font-size:15px}
+.pop .r+.r{border-top:.5px solid var(--sep)}
+.pop input[type=range]{width:100%;accent-color:var(--tint)}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:34px;height:30px;border:0;border-radius:8px;background:var(--fill2);color:var(--ink);font-size:18px;cursor:pointer}
+.mini{display:flex;background:var(--seg);border-radius:8px;padding:2px}
+.mini button{border:0;background:none;color:var(--ink);font:inherit;font-size:13px;padding:5px 9px;border-radius:6px;cursor:pointer}
+.mini button[aria-pressed=true]{background:var(--segon);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.shade{position:fixed;inset:0;z-index:8}
+.panelB{background:var(--cell);border-radius:14px;padding:10px 14px 12px}
+.panelB .t{display:flex;justify-content:space-between;align-items:baseline}
+.panelB .t b{font-size:15px}.panelB .t span{font-size:20px;font-variant-numeric:tabular-nums}
+.panelB input[type=range]{width:100%;accent-color:var(--tint);height:32px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chips button{border:0;border-radius:15px;background:var(--fill2);color:var(--ink);font:inherit;font-size:13px;padding:6px 10px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--tint);color:var(--tintfg)}
+.ribbon{display:flex;height:54px;border-radius:12px;overflow:hidden;position:relative;touch-action:none}
+.ribbon div{display:flex;flex-direction:column;justify-content:center;padding:0 10px;font-size:12px;color:var(--sec);white-space:nowrap;overflow:hidden;cursor:pointer;border-right:2px solid var(--bg)}
+.ribbon div b{font-size:14px;color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.ribbon .knob{position:absolute;top:8px;bottom:8px;width:6px;margin-left:-4px;border-radius:3px;background:var(--ink);opacity:.35;padding:0;border:0;cursor:ew-resize}
+.note{font-size:12px;color:var(--sec);text-align:center;margin:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="seg" id="vsel" aria-label="Variant"><button data-v="A" aria-pressed="true">A · Dra</button><button data-v="B">B · Välj</button><button data-v="C">C · Faser</button></div>
+  <div class="top"><b id="alarm">0:00</b><span id="sum"></span></div>
+  <div class="card">
+    <div class="leg"><span><i style="background:var(--water)"></i>Vatten</span><span><i style="background:var(--white)"></i>Vitan</span><span><i style="background:var(--yolk)"></i>Gulans mitt</span></div>
+    <svg id="g" viewBox="0 0 360 320"></svg>
+  </div>
+  <p class="hint" id="hint"></p>
+  <div id="bottom"></div>
+  <p class="note">Mockup: kurvorna räknas med en förenklad modell, inte appens riktiga fysik.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+// ---------- Tillstånd (det som i appen är inställningar) ----------
+const S={wT0:15,eT0:5,tb:420,alt:25,target:63,boil:'full',after:'rinse',L:1.5,stove:'ker',size:'M',n:4,room:20};
+const MASS={S:50,M:58,L:68,XL:76};
+const tbOf=alt=>{const p=1013.25*Math.pow(1-2.25577e-5*alt,5.25588);return 1/(1/373.15-8.314*Math.log(p/1013.25)/40660)-273.15};
+const altOf=Tb=>{let lo=-400,hi=5000;for(let i=0;i<40;i++){const m=(lo+hi)/2;tbOf(m)>Tb?lo=m:hi=m}return (lo+hi)/2};
+const zone=T=>T<55?'löskokt':T<66?'krämig':'hårdkokt';
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const f1=v=>String(Math.round(v*10)/10).replace('.',',');
+// ---------- Förenklad modell ----------
+// Vatten: uppvärmning med startfördröjning till kokpunkten vid tb, sedan fullt kok, sjud eller avstängt.
+// Ägg: två seriekopplade tröghetssteg (yta → gula) som ger S-form och eftervärme.
+const LAG={ind:15,ker:90,gjut:180};
+function water(t,Tb){const lag=LAG[S.stove],tb=S.tb;
+  if(t<tb){const g=u=>u-lag*(1-Math.exp(-u/lag));return S.wT0+(Tb-S.wT0)*g(t)/g(tb)}
+  const u=t-tb;if(S.boil==='full')return Tb;if(S.boil==='sjud')return Tb-5*(1-Math.exp(-u/30));
+  return u<lag?Tb:S.room+(Tb-S.room)*Math.exp(-(u-lag)/(1500*S.L/1.5))}
+function sim(A,series){const Tb=tbOf(S.alt),k=Math.pow(MASS[S.size]/58,2/3),t1=150*k,t2=280*k,dt=2,end=A+900;
+  let Ts=S.eT0,Tc=S.eT0,peak=-1,out=[];
+  for(let t=0;t<=end;t+=dt){let env,hk=1;const w=t<A?water(t,Tb):S.after==='rinse'?15:S.after==='leave'?S.room+10:water(t,Tb);
+    if(t>=A&&S.after==='leave')hk=.15;env=w;
+    Ts+=(env-Ts)*dt/t1*hk;Tc+=(Ts-Tc)*dt/t2;peak=Math.max(peak,Tc);
+    if(series&&t%10===0)out.push({t,w:t<A||S.after==='stay'?w:null,s:Ts,c:Tc})}
+  return {peak,out}}
+function alarmTime(){let lo=0,hi=3600;if(sim(hi,false).peak<S.target)return null;
+  for(let i=0;i<26;i++){const m=(lo+hi)/2;sim(m,false).peak>=S.target?hi=m:lo=m}return hi}
+// ---------- Ritning ----------
+const W=360,H=320,Lm=30,Rm=10,Tp=12,Bm=24;let XM=1200,cur=null,V='A',sel=null;
+const X=t=>Lm+(W-Lm-Rm)*t/XM,Y=v=>Tp+(H-Tp-Bm)*(1-v/105),tX=px=>(px-Lm)/(W-Lm-Rm)*XM,vY=py=>(1-(py-Tp)/(H-Tp-Bm))*105;
+function handles(A,Tb,r){const peak=r.out.reduce((a,p)=>p.c>a.c?p:a,r.out[0]);
+  const tBoilMid=Math.min(S.tb+Math.max(60,(A-S.tb)/2),A-20);
+  const H=[
+    {id:'wT0',x:X(0),y:Y(S.wT0),c:'var(--water)',lbl:'Vattnets start '+Math.round(S.wT0)+' °C'},
+    {id:'eT0',x:X(0)+16,y:Y(S.eT0),c:'var(--yolk)',lbl:'Äggens start '+Math.round(S.eT0)+' °C'},
+    {id:'tb',x:X(S.tb),y:Y(Tb),c:'var(--water)',lbl:'Kokar efter '+fmt(S.tb)+' · '+f1(Tb)+' °C ('+Math.round(S.alt)+' m ö.h.)'},
+    {id:'target',x:X(peak.t),y:Y(S.target),c:'var(--yolk)',lbl:'Kokgrad '+f1(S.target)+' · '+zone(S.target)},
+  ];
+  if(A>S.tb+40)H.push({id:'boil',x:X(tBoilMid),y:Y(water(tBoilMid,Tb)),c:'var(--water)',lbl:{full:'Fullt kok',sjud:'Sjud',off:'Plattan av'}[S.boil]});
+  const ta=A+120;H.push({id:'after',x:X(Math.min(ta,XM-10)),y:Y(S.after==='rinse'?15:S.after==='leave'?S.room+10:water(ta,Tb)),c:'var(--water)',lbl:{rinse:'Spola kallt',leave:'Häll av',stay:'Kvar i vattnet'}[S.after]});
+  return H}
+let HS=[],A=0;
+function render(){
+  A=alarmTime();const Tb=tbOf(S.alt);if(A==null){A=1800}
+  XM=Math.max(600,Math.ceil((A+480)/120)*120);
+  const r=sim(A,true);cur=r;HS=handles(A,Tb,r);
+  $('alarm').textContent=fmt(A);
+  $('sum').innerHTML=`${S.n} ägg ${S.size} · ${f1(S.L)} l vatten<br>kokgrad ${f1(S.target)} (${zone(S.target)})`;
+  const path=k=>{let d='',pen=false;for(const p of r.out){if(p.t>XM)break;const v=p[k];if(v==null){pen=false;continue}d+=(pen?'L':'M')+X(p.t).toFixed(1)+' '+Y(v).toFixed(1);pen=true}return d};
+  const g=[0,50,100].map(v=>`<line x1="${Lm}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--sep)" stroke-width=".5"/><text x="${Lm-4}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="var(--sec)">${v}</text>`).join('')+
+    Array.from({length:Math.floor(XM/120)},(_,i)=>i*120).map(t=>`<text x="${X(t)}" y="${H-8}" text-anchor="middle" font-size="10" fill="var(--sec)">${t/60}</text>`).join('')+
+    `<text x="${W-Rm}" y="${H-8}" text-anchor="end" font-size="10" fill="var(--sec)">min</text>`;
+  let s=g+`<line x1="${X(A)}" x2="${X(A)}" y1="${Tp}" y2="${H-Bm}" stroke="var(--tint)" stroke-dasharray="3 3"/>`+
+   `<text x="${X(A)+3}" y="${Tp+9}" font-size="10" fill="var(--tint)">larm ${fmt(A)}</text>`+
+   `<line x1="${Lm}" x2="${W-Rm}" y1="${Y(S.target)}" y2="${Y(S.target)}" stroke="var(--yolk)" stroke-width=".8" stroke-dasharray="2 4" opacity=".7"/>`+
+   (S.after!=='stay'?`<line x1="${X(A)}" x2="${W-Rm}" y1="${Y(S.after==='rinse'?15:S.room+10)}" y2="${Y(S.after==='rinse'?15:S.room+10)}" stroke="var(--water)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/><text x="${W-Rm}" y="${Y(S.after==='rinse'?15:S.room+10)+13}" text-anchor="end" font-size="9" fill="var(--water)">${S.after==='rinse'?'kallt vatten':'luft'}</text>`:'')+
+   `<line x1="${Lm}" x2="${W-Rm}" y1="${Y(Tb)}" y2="${Y(Tb)}" stroke="var(--water)" stroke-width=".8" stroke-dasharray="4 4" opacity=".6"/><text x="${Lm+4}" y="${Y(Tb)-4}" font-size="9" fill="var(--water)">kokpunkt ${f1(Tb)} °C</text>`+
+   `<path d="${path('w')}" fill="none" stroke="var(--water)" stroke-width="3" stroke-linejoin="round" data-curve="water"/>`+
+   `<path d="${path('s')}" fill="none" stroke="var(--white)" stroke-width="2.2" stroke-linejoin="round" data-curve="egg"/>`+
+   `<path d="${path('c')}" fill="none" stroke="var(--yolk)" stroke-width="3" stroke-linejoin="round" data-curve="egg"/>`;
+  // träffytor för kurvorna (tryck öppnar ruta)
+  s+=`<path d="${path('w')}" fill="none" stroke="transparent" stroke-width="22" data-curve="water"/><path d="${path('c')}" fill="none" stroke="transparent" stroke-width="22" data-curve="egg"/>`;
+  if(V==='A'||V==='B')s+=HS.map(h=>{const on=sel===h.id;return `<g class="handle" data-h="${h.id}"><circle cx="${h.x}" cy="${h.y}" r="22" fill="transparent"/><circle cx="${h.x}" cy="${h.y}" r="${on?9:7}" fill="var(--cell)" stroke="${h.c}" stroke-width="${on?4:3}"/><text x="${h.x+10}" y="${h.y+(h.id==='eT0'?16:-10)}" text-anchor="start" font-size="9" fill="${h.c}">${({wT0:'vatten',eT0:'ägg',tb:'kokar',target:'kokgrad',boil:{full:'kok',sjud:'sjud',off:'av'}[S.boil],after:{rinse:'spola',leave:'häll av',stay:'kvar'}[S.after]})[h.id]}</text></g>`}).join('');
+  if(V==='C')s+=`<g class="handle" data-h="target"><circle cx="${W-Rm-12}" cy="${Y(S.target)}" r="22" fill="transparent"/><rect x="${W-Rm-34}" y="${Y(S.target)-10}" width="34" height="20" rx="10" fill="var(--yolk)"/><text x="${W-Rm-17}" y="${Y(S.target)+4}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--tintfg)">${Math.round(S.target)}</text></g>`+
+    [['wT0',S.wT0,'var(--water)'],['eT0',S.eT0,'var(--yolk)']].map(([id,v,c],i)=>`<g class="handle" data-h="${id}"><circle cx="${Lm+12+i*30}" cy="${Y(v)}" r="20" fill="transparent"/><rect x="${Lm+i*30}" y="${Y(v)-10}" width="26" height="20" rx="10" fill="${c}"/><text x="${Lm+13+i*30}" y="${Y(v)+4}" text-anchor="middle" font-size="11" font-weight="600" fill="#FFF">${Math.round(v)}</text></g>`).join('')+
+    `<line x1="${Lm}" x2="${W-Rm}" y1="${Y(Tb)}" y2="${Y(Tb)}" stroke="var(--water)" stroke-width="16" stroke-opacity="0" data-curve="tbline"/>`;
+  if(drag){const h=HS.find(q=>q.id===drag.id);if(h){const tx=Math.min(Math.max(h.x,90),W-90);s+=`<g><rect x="${tx-88}" y="${Math.max(2,h.y-40)}" width="176" height="24" rx="12" fill="var(--ink)" opacity=".85"/><text x="${tx}" y="${Math.max(2,h.y-40)+16}" text-anchor="middle" font-size="11" fill="var(--bg)">${h.lbl}</text></g>`}}
+  $('g').innerHTML=s;
+  renderBottom();
+}
+// ---------- Interaktion ----------
+let drag=null;
+const pt=e=>{const b=$('g').getBoundingClientRect();return {x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height}};
+function apply(id,p,start){const Tb=tbOf(S.alt),cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+  if(id==='wT0')S.wT0=Math.round(cl(vY(p.y),2,90));
+  if(id==='eT0')S.eT0=Math.round(cl(vY(p.y),2,30));
+  if(id==='target')S.target=Math.round(cl(vY(p.y),45,85)*2)/2;
+  if(id==='tb'){S.tb=Math.round(cl(tX(p.x),90,1500)/5)*5;
+    // lodrätt drag (mer än 12 px) ändrar kokpunkten, alltså höjden
+    if(Math.abs(p.y-start.y)>12)S.alt=Math.round(cl(altOf(cl(vY(p.y),85,100.5)),-100,4800)/10)*10}
+  if(id==='boil'){const v=vY(p.y);S.boil=v>Tb-2.5?'full':v>Tb-12?'sjud':'off'}
+  if(id==='after'){const v=vY(p.y);S.after=v<22?'rinse':v<45?'leave':'stay'}
+}
+$('g').addEventListener('pointerdown',e=>{const t=e.target.closest('[data-h]'),c=e.target.closest('[data-curve]');
+  if(t&&V!=='B'){drag={id:t.dataset.h,start:pt(e)};$('g').setPointerCapture(e.pointerId);render();return}
+  if(t&&V==='B'){sel=t.dataset.h;render();return}
+  if(c){openPop(c.dataset.curve,e);return}
+  if(V==='B'){// närmaste handtag inom 34 px
+    const p=pt(e);let best=null,bd=34;for(const h of HS){const d=Math.hypot(h.x-p.x,h.y-p.y);if(d<bd){bd=d;best=h}}if(best){sel=best.id;render()}}});
+$('g').addEventListener('pointermove',e=>{if(!drag)return;apply(drag.id,pt(e),drag.start);render()});
+const end=()=>{if(drag){drag=null;render()}};$('g').addEventListener('pointerup',end);$('g').addEventListener('pointercancel',end);
+// ---------- Små rutor ----------
+function openPop(kind,e){closePop();const sh=document.createElement('div');sh.className='shade';sh.onpointerdown=closePop;document.body.appendChild(sh);
+  const p=document.createElement('div');p.className='pop';p.id='pop';
+  if(kind==='water')p.innerHTML=`<h3>Vatten och spis</h3>
+    <div class="r">Vattenmängd<span class="step"><button data-a="L-">−</button><b id="pL">${f1(S.L)} l</b><button data-a="L+">+</button></span></div>
+    <div class="r">Spis<span class="mini" data-k="stove"><button data-v="ind">Induktion</button><button data-v="ker">Keramik</button><button data-v="gjut">Gjutjärn</button></span></div>
+    <div class="r">Rumstemperatur<span class="step"><button data-a="room-">−</button><b>${S.room} °C</b><button data-a="room+">+</button></span></div>`;
+  else if(kind==='egg')p.innerHTML=`<h3>Äggen</h3>
+    <div class="r">Storlek<span class="mini" data-k="size"><button data-v="S">S</button><button data-v="M">M</button><button data-v="L">L</button><button data-v="XL">XL</button></span></div>
+    <div class="r">Antal<span class="step"><button data-a="n-">−</button><b>${S.n} st</b><button data-a="n+">+</button></span></div>`;
+  else p.innerHTML=`<h3>Kokpunkt</h3><div class="r">Höjd över havet<span class="step"><button data-a="alt-">−</button><b>${Math.round(S.alt)} m</b><button data-a="alt+">+</button></span></div><div class="r" style="color:var(--sec);font-size:13px">Kokpunkt ${f1(tbOf(S.alt))} °C</div>`;
+  document.body.appendChild(p);
+  const ph=p.offsetHeight,top=Math.min(innerHeight-ph-12,Math.max(12,e.clientY+16));p.style.top=top+'px';p.style.left=Math.round((innerWidth-p.offsetWidth)/2)+'px';
+  p.querySelectorAll('.mini').forEach(m=>{m.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S[m.dataset.k]===b.dataset.v));m.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;S[m.dataset.k]=b.dataset.v;render();const r=p.getBoundingClientRect();closePop();openPop(kind,{clientY:r.top-16})}});
+  p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,k=a.slice(0,-1),s=a.endsWith('+')?1:-1;
+    if(k==='L')S.L=Math.min(5,Math.max(.5,Math.round((S.L+s*.25)*100)/100));if(k==='n')S.n=Math.min(24,Math.max(1,S.n+s));if(k==='room')S.room=Math.min(35,Math.max(10,S.room+s));if(k==='alt')S.alt=Math.max(-100,S.alt+s*100);
+    render();const r=p.getBoundingClientRect();closePop();openPop(kind,{clientY:r.top-16})});
+}
+function closePop(){document.querySelectorAll('.pop,.shade').forEach(x=>x.remove())}
+// ---------- Varianternas nederdel ----------
+const HINT={A:'Dra i punkterna. <b>Blå punkter</b>: vattnets start, när det kokar (åt sidan: tid, upp/ner: kokpunkt), kok/sjud/avstängt och vad som händer efter larmet. <b>Gula punkter</b>: äggens start och kokgraden. Tryck på en kurva för fler val.',
+ B:'Tryck på en punkt för att välja den och justera med reglaget nedanför. Fingret skymmer aldrig grafen. Tryck på en kurva för fler val.',
+ C:'Temperaturerna dras i flikarna vid axlarna. Tiderna dras i fasbandet, och ett tryck på en fas ger dess val. Tryck på den streckade kokpunktslinjen för höjden.'};
+function renderBottom(){$('hint').innerHTML=HINT[V];const b=$('bottom');
+  if(V==='A'){b.innerHTML='';return}
+  if(V==='B'){const h=HS.find(q=>q.id===sel)||HS.find(q=>q.id==='target');sel=h.id;
+    const def={wT0:['Vattnets starttemperatur',2,90,1,S.wT0,' °C'],eT0:['Äggens starttemperatur',2,30,1,S.eT0,' °C'],target:['Kokgrad',45,85,.5,S.target,''],tb:['Tid till kok',90,1500,5,S.tb,'']}[h.id];
+    if(def)b.innerHTML=`<div class="panelB"><div class="t"><b>${def[0]}</b><span>${h.id==='tb'?fmt(def[4]):f1(def[4])+def[5]}${h.id==='target'?' · '+zone(S.target):''}</span></div><input type="range" id="bR" min="${def[1]}" max="${def[2]}" step="${def[3]}" value="${def[4]}">${h.id==='tb'?`<div class="chips">Kokpunkt ${f1(tbOf(S.alt))} °C · ${Math.round(S.alt)} m ö.h.</div>`:''}</div>`;
+    else{const opts=h.id==='boil'?[['full','Fullt kok'],['sjud','Sjud'],['off','Stäng av plattan']]:[['rinse','Häll av + spola kallt'],['leave','Häll av'],['stay','Kvar i vattnet']],k=h.id==='boil'?'boil':'after';
+      b.innerHTML=`<div class="panelB"><div class="t"><b>${h.id==='boil'?'När det kokar':'Efter larmet'}</b></div><div class="chips">${opts.map(([v,t])=>`<button data-v="${v}" aria-pressed="${S[k]===v}">${t}</button>`).join('')}</div></div>`;
+      b.querySelectorAll('.chips button').forEach(x=>x.onclick=()=>{S[k]=x.dataset.v;render()})}
+    const r=$('bR');if(r)r.oninput=()=>{const v=+r.value;({wT0:()=>S.wT0=v,eT0:()=>S.eT0=v,target:()=>S.target=v,tb:()=>S.tb=v})[h.id]();render();const n=$('bR');n&&n.focus()};
+    return}
+  // C: fasband
+  const tot=XM,heat=S.tb,boil=Math.max(0,A-S.tb),aft=Math.max(60,tot-A),sum=heat+boil+aft;
+  b.innerHTML=`<div class="ribbon" id="rib"><div style="flex:${heat};background:color-mix(in srgb,var(--water) 18%,var(--cell))" data-p="heat"><span>Uppvärmning</span><b>${fmt(heat)}</b></div><div style="flex:${boil};background:color-mix(in srgb,var(--water) 32%,var(--cell))" data-p="boil"><span>${{full:'Fullt kok',sjud:'Sjud',off:'Plattan av'}[S.boil]}</span><b>${fmt(boil)}</b></div><div style="flex:${aft};background:color-mix(in srgb,var(--yolk) 16%,var(--cell));border:0" data-p="after"><span>Efter larmet</span><b>${{rinse:'Spola kallt',leave:'Häll av',stay:'Kvar i vattnet'}[S.after]}</b></div><button class="knob" id="knob" style="left:${heat/sum*100}%" aria-label="Tid till kok"></button></div>`;
+  const rib=$('rib');
+  $('knob').onpointerdown=e=>{e.stopPropagation();$('knob').setPointerCapture(e.pointerId);const mv=ev=>{const r=rib.getBoundingClientRect();S.tb=Math.round(Math.min(1500,Math.max(90,(ev.clientX-r.left)/r.width*sum))/5)*5;render()};$('knob').onpointermove=mv;$('knob').onpointerup=()=>{$('knob').onpointermove=null}};
+  rib.querySelectorAll('[data-p]').forEach(d=>d.onclick=e=>{const k=d.dataset.p;if(k==='heat')return openPop('water',e);
+    const opts=k==='boil'?[['full','Fullt kok'],['sjud','Sjud'],['off','Stäng av plattan']]:[['rinse','Häll av + spola kallt'],['leave','Häll av'],['stay','Kvar i vattnet']],key=k==='boil'?'boil':'after';
+    closePop();const sh=document.createElement('div');sh.className='shade';sh.onpointerdown=closePop;document.body.appendChild(sh);
+    const p=document.createElement('div');p.className='pop';p.innerHTML=`<h3>${k==='boil'?'När det kokar':'Efter larmet'}</h3><div class="chips">${opts.map(([v,t])=>`<button data-v="${v}" aria-pressed="${S[key]===v}">${t}</button>`).join('')}</div>`;
+    document.body.appendChild(p);p.style.left=Math.round((innerWidth-p.offsetWidth)/2)+'px';p.style.top=Math.max(12,e.clientY-p.offsetHeight-16)+'px';
+    p.querySelectorAll('button').forEach(x=>x.onclick=()=>{S[key]=x.dataset.v;closePop();render()})});
+}
+// C: flikar vid axlarna dras som handtag; kokpunktslinjen öppnar höjdrutan
+$('vsel').onclick=e=>{const b=e.target.closest('button');if(!b)return;V=b.dataset.v;sel=null;closePop();document.querySelectorAll('#vsel button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
+const q=new URLSearchParams(location.search).get('v');if(q&&'ABC'.includes(q)){V=q;document.querySelectorAll('#vsel button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===V))}
+render();
+</script>
+</body>
+</html>
