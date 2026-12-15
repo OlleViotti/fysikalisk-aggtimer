@@ -15,6 +15,9 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-s
 .bt b{font-size:15.5cqh;font-weight:400;letter-spacing:-.5px;color:#2C2C2E;line-height:1;font-variant-numeric:tabular-nums}
 .bt span{font-size:4.6cqh;color:#6C6C70;text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-top:2px}
 .eggbox{cursor:pointer}.eggact{position:absolute;z-index:1;left:50%;top:60.6%;transform:translate(-50%,-50%);line-height:1;pointer-events:none;font-size:7.5cqh;font-weight:700;color:#FFF;text-shadow:0 1px 3px rgba(90,40,0,.55)}
+.leg{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;font-size:11px;color:var(--sec);padding:0 8px 2px}
+.leg .lg{display:flex;align-items:center;gap:0 6px}.leg .lgl{font-size:11px;color:var(--sec)}
+.leg .li{display:flex;align-items:center;gap:4px;min-height:22px;color:var(--ink)}
 .card{background:var(--cell);border-radius:14px;padding:6px 4px 2px}
 svg#g{display:block;width:100%;height:auto;touch-action:none}
 .hint{font-size:13px;color:var(--sec);padding:0 4px;margin:0}
@@ -80,7 +83,7 @@ svg#g{display:block;width:100%;height:auto;touch-action:none}
 <div class="app">
   <div class="top"><button class="eggbtn" id="eggBtn" aria-label="Äggens storlek och antal"></button><button class="ibtn" id="iBtn" aria-label="Om appen och fysiken"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 10.5v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.3" r="1.3" fill="currentColor"/></svg></button>
   <div class="eggbox"><div class="bt"><b id="bigTime">00:00</b><span>uppskattat</span></div><span class="eggact" id="eggAct">Start</span><svg id="xsec" viewBox="0 0 236 142"></svg></div></div>
-  <div class="card"><svg id="g" viewBox="0 0 360 400"></svg></div>
+  <div class="card"><div class="leg"><span class="lg"><span class="lgl">Temperatur</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--water)" stroke-width="3" stroke-linecap="round"/></svg>Vatten</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3" stroke-linecap="round"/></svg>Vitan</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3" stroke-linecap="round"/></svg>Gulan</span></span><span class="lg"><span class="lgl">Koaguleringsgrad</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="4 3"/></svg>Vitan</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="4 3"/></svg>Gulan</span></span></div><svg id="g" viewBox="0 0 360 400"></svg></div>
   <p class="hint" id="hint">Tryck på en fas för dess val, till exempel på rubriken. Dra i flikarna vid axlarna och i avsvalningens linje.</p>
   <p class="note">Mockup med appens riktiga fysik. Ägget visar hur det blir med inställningarna.</p>
 </div>
@@ -266,7 +269,7 @@ function params(){const pr=curPr(),Tb=boilPoint(S.alt),m=WEIGHT[S.size];let T0,L
 const altOf=Tb=>{let lo=-400,hi=5000;for(let i=0;i<40;i++){const m=(lo+hi)/2;boilPoint(m)>Tb?lo=m:hi=m}return (lo+hi)/2};
 const BOIL={full:'Fullt kok',simmer:'Sjud',off:'Plattan av'},COOL={rinse:'Spola kallt',leave:'Häll av',stay:'Kvar i vattnet'};
 // ---------- Ritning ----------
-const W=360,H=400,Lm=28,Rm=8,Tp=40,Bm=22;let XM=1200,A=0,R=null,selBand=null,drag=null,dragInfo='';
+const W=360,H=400,Lm=30,Rm=8,Tp=40,Bm=22;let XM=1200,A=0,R=null,selBand=null,drag=null,dragInfo='';
 const X=t=>Lm+(W-Lm-Rm)*t/XM,Y=v=>Tp+(H-Tp-Bm)*(1-v/105),tX=px=>(px-Lm)/(W-Lm-Rm)*XM,vY=py=>(1-(py-Tp)/(H-Tp-Bm))*105;
 const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
 function compute(){cache={};const p=params();A=findAlarm(p);R=simulate(p,A,true,A+1200);XM=Math.max(720,Math.ceil((A+540)/120)*120);return p}
@@ -293,14 +296,16 @@ function render(){const p=compute(),Tb=p.Tb,tb=R.tBoil,s=R.series;
       `<text x="${cx}" y="29" text-anchor="middle" font-size="9" fill="var(--sec)">${hW<110?d.split(' · ').pop():d}</text>`+
       (on?`<rect x="${x0}" y="38" width="${wd}" height="${H-Bm-38}" fill="none" stroke="var(--tint)" stroke-width="2"/>`:'')+`</g>`}).join('');
   g+=[0,50,100].map(v=>`<line x1="${Lm}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--sep)" stroke-width=".5" pointer-events="none"/><text x="${Lm-4}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="var(--sec)">${v}</text>`).join('')+
-    Array.from({length:Math.floor(XM/120)},(_,i)=>i*120).map(t=>`<text x="${X(t)}" y="${H-7}" text-anchor="middle" font-size="10" fill="var(--sec)">${t/60}</text>`).join('')+`<text x="${W-Rm}" y="${H-7}" text-anchor="end" font-size="10" fill="var(--sec)">min</text>`;
+    `<text x="2" y="${Y(105)+10}" font-size="9" fill="var(--sec)">°C/%</text>`+Array.from({length:Math.floor(XM/120)},(_,i)=>i*120).map(t=>`<text x="${X(t)}" y="${H-7}" text-anchor="middle" font-size="10" fill="var(--sec)">${t/60}</text>`).join('')+`<text x="${W-Rm}" y="${H-7}" text-anchor="end" font-size="10" fill="var(--sec)">min</text>`;
   g+=`<line x1="${Lm}" x2="${W-Rm}" y1="${Y(Tb)}" y2="${Y(Tb)}" stroke="var(--water)" stroke-width=".8" stroke-dasharray="4 4" opacity=".7" pointer-events="none"/>`+
      `<text x="${W-Rm-4}" y="${Y(Tb)-4}" text-anchor="end" font-size="9" fill="var(--water)" pointer-events="none">kokpunkt ${f1(Tb)} °C</text>`+
-     `<line x1="${Lm}" x2="${W-Rm}" y1="${Y(S.target)}" y2="${Y(S.target)}" stroke="var(--yolk)" stroke-width=".8" stroke-dasharray="2 4" pointer-events="none"/>`;
+     `<line x1="${Lm}" x2="${W-Rm}" y1="${Y(S.target)}" y2="${Y(S.target)}" stroke="var(--yolk)" stroke-width=".8" stroke-dasharray="1 4" opacity=".55" pointer-events="none"/>`;
   const path=k=>{let d='',pen=false;for(const q of s){if(q.t>XM)break;const v=q[k];if(v==null){pen=false;continue}d+=(pen?'L':'M')+X(q.t).toFixed(1)+' '+Y(v).toFixed(1);pen=true}return d};
   // avsvalningens omgivning (dras upp/ner)
   if(S.cool!=='stay'){const v=S.cool==='rinse'?S.coolT:S.airT;
     g+=`<line x1="${X(A)}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--water)" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round" pointer-events="none"/>`}
+  // koaguleringsgrad (0–100 %) på samma axel som temperaturen, tunna streckade linjer
+  g+=`<path d="${path('wx')}" fill="none" stroke="var(--white)" stroke-width="1.6" stroke-dasharray="4 3" pointer-events="none"/><path d="${path('yx')}" fill="none" stroke="var(--yolk)" stroke-width="1.6" stroke-dasharray="4 3" pointer-events="none"/>`;
   g+=`<path d="${path('w')}" fill="none" stroke="var(--water)" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`+
      `<path d="${path('e')}" fill="none" stroke="var(--white)" stroke-width="2.2" stroke-linejoin="round" pointer-events="none"/>`+
      `<path d="${path('c')}" fill="none" stroke="var(--yolk)" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`+
