@@ -18,11 +18,23 @@ The app has a single screen: the egg at the top and a graph below. The first tim
   - *Cooling:* drain and rinse cold, or just drain, with the temperature of the rinsing water or of the air in the pot.
 - **Tabs to drag:** water and egg start temperature (left axis), doneness (right axis) and the cooling line.
 - **4 eggs · M** at the top left: number and size.
-- **The i button** at the top right: the explanation of doneness, the physics, the guide again and reset.
+- **The i button** at the top right: the explanation of doneness, tips, the physics, the guide again and reset.
 
 When you tap that it boils, the app asks whether to save the heating as a profile (stove, water start temperature, amount of water, number of eggs and time to boil). With a profile the app works out when it boils. If it boils earlier, tap *Boiling already* and you can update the profile. Two estimated profiles are included: induction 6:00 and old electric stove 11:00 to boil, for 1.5 l of water from 10 °C and 4 medium eggs.
 
 While cooking you can change the doneness, the boiling and cooling options, and the size and number of eggs. The heating and the start temperatures are fixed. When the alarm goes off, the app tells you what to do with the eggs. Settings and profiles are stored locally in the browser.
+
+## Tips
+
+**Runny yolk with a firm white.** Choose *Water already boiling*, use eggs straight from the fridge and rinse in ice water (set the cold water to about 2 °C under Cooling). The hot water sets the white before the heat reaches the yolk, and the ice water stops the carry-over heat quickly. In the app’s model, at doneness 50 the white ends up 92 % coagulated this way, against 85 % when starting in cold water and rinsing at 15 °C.
+
+**Save energy: use less water.** Heating the water takes most of the energy. Bringing 1.5 l from 10 °C to the boil takes about 0.16 kWh; 0.75 l takes half that. Four eggs take only about 0.02 kWh. Just covering the eggs is enough. Set the amount of water under Heating so the timing stays right.
+
+**Lid on, and simmer rather than boil hard.** A lid and a lower heat reduce the losses to steam. The yolk cooks the same as long as the water stays near the boiling point. The app does not calculate the evaporation, so it cannot say how much you save.
+
+**At altitude, set your altitude.** Water boils at a lower temperature higher up, so the eggs need longer. In the app’s model, an egg from the fridge put into boiling water needs 8:11 for doneness 63 at sea level, 8:38 at 1000 m and 9:09 at 2000 m.
+
+**Set the start temperatures.** An egg from the fridge needs noticeably longer than one at room temperature: about 1 minute more when put into boiling water, according to the model.
 
 ## The screen and the alarm
 

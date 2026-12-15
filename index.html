@@ -127,6 +127,13 @@ button:disabled{cursor:default}
   <p style="margin:0"><b>Doneness 63</b> means that the centre of the yolk coagulates as much as in a medium egg (58 g) straight from the fridge that is put into boiling water and rinsed cold just as the centre reaches 63 °C.</p>
   <p style="margin:0">The same doneness therefore gives the same yolk whether you start in cold or boiling water, boil or simmer. The app works out the time so that it does.</p>
   </div>
+  <h4>Tips</h4><div class="g" style="padding:12px 16px;font-size:15px;line-height:1.45;display:flex;flex-direction:column;gap:10px">
+  <p style="margin:0"><b>Runny yolk with a firm white.</b> Choose <i>Water already boiling</i>, use eggs straight from the fridge and rinse in ice water (set the cold water to about 2 °C under Cooling). The hot water sets the white before the heat reaches the yolk, and the ice water stops the carry-over heat quickly. In the app’s model, at doneness 50 the white ends up 92 % coagulated this way, against 85 % when starting in cold water and rinsing at 15 °C.</p>
+  <p style="margin:0"><b>Save energy: use less water.</b> Heating the water takes most of the energy. Bringing 1.5 l from 10 °C to the boil takes about 0.16 kWh; 0.75 l takes half that. Four eggs take only about 0.02 kWh. Just covering the eggs is enough. Set the amount of water under Heating so the timing stays right.</p>
+  <p style="margin:0"><b>Lid on, and simmer rather than boil hard.</b> A lid and a lower heat reduce the losses to steam. The yolk cooks the same as long as the water stays near the boiling point. The app does not calculate the evaporation, so it cannot say how much you save.</p>
+  <p style="margin:0"><b>At altitude, set your altitude.</b> Water boils at a lower temperature higher up, so the eggs need longer. In the app’s model, an egg from the fridge put into boiling water needs 8:11 for doneness 63 at sea level, 8:38 at 1000 m and 9:09 at 2000 m.</p>
+  <p style="margin:0"><b>Set the start temperatures.</b> An egg from the fridge needs noticeably longer than one at room temperature: about 1 minute more when put into boiling water, according to the model.</p>
+  </div>
   <h4>The physics behind it</h4><div class="g" style="padding:14px 16px;font-size:15px;line-height:1.45">
     <p style="margin:0 0 10px">The app simulates three things: how the water heats up, how heat is conducted into the egg, and how the egg proteins coagulate. Values followed by a number in brackets come from the sources at the bottom. Other values are assumptions and are listed under “Assumptions without a source”.</p>
     <p style="margin:0 0 10px"><b>1. Boiling point.</b> Water boils when its vapour pressure reaches the air pressure. The air pressure is calculated from the altitude h (in metres) with the standard atmosphere: p = 1013.25·(1 − 2.25577·10⁻⁵·h)^5.25588 hPa<sup>[1]</sup>. The boiling point T then follows from the Clausius–Clapeyron equation, 1/T = 1/373.15 K − R·ln(p/1013.25 hPa)/L, with the heat of vaporisation L = 40.66 kJ/mol at 100 °C<sup>[2]</sup>. This gives 99.9 °C at 25 m and 93.2 °C at 2000 m. The weather changes the air pressure by a few tens of hPa, and by the same equation 10 hPa moves the boiling point by about 0.3 °C. That is why only the altitude is used.</p>
@@ -586,7 +593,7 @@ const TOUR=[
  [()=>[...document.querySelectorAll('[data-h=wT0],[data-h=eT0]')],'Start temperatures','Drag the blue tab for the water and the yellow one for the eggs.'],
  [()=>[document.querySelector('[data-h=target]'),$('tgtBtn')],'Doneness','Tap the target under the egg or drag the yellow tab in the graph to choose how done the yolk should be. The egg shows the result.'],
  [()=>[$('eggBtn')],'Eggs','Choose how many eggs you are cooking and how big they are.'],
- [()=>[$('iBtn')],'More','The explanation of doneness, the physics behind the app and this guide again.']];
+ [()=>[$('iBtn')],'More','The explanation of doneness, tips, the physics behind the app and this guide again.']];
 let tourI=-1;
 function startTour(){if(run)return;closePop();tourI=0;let o=$('tour');if(!o){o=document.createElement('div');o.id='tour';o.className='tour';
   o.innerHTML='<div class="tspot"></div><div class="tbal" role="dialog" aria-live="polite"><div class="tarrow"></div><b class="tt"></b><p class="tx"></p><div class="tbar"><button class="sk">Skip</button><span class="n"></span><button class="btnS nx">Next</button></div></div>';
