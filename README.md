@@ -71,5 +71,5 @@ The altitude is entered by hand or looked up from the phone’s location with Op
 ## Files
 
 - `index.html` – the whole app in one file (HTML, CSS, JavaScript, no dependencies)
-- `icon.svg`, `icon-512.png` – the app icon (also embedded in `index.html`)
-- `icons/` – icon candidates to choose from (`icon-choices.png` shows them side by side)
+- `icon.svg`, `icon-512.png` – the app icon, dark version (also embedded in `index.html`)
+- `icons/` – the icon in dark and light versions (`icon-modes.png`), the adaptive browser-tab icon (`icon-adaptive.svg`) and the earlier candidates (`icon-choices.png`)
