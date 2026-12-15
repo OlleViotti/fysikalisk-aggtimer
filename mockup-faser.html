@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Äggtimer med faser – mockup</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F2F2F7,#000);--cell:light-dark(#FFF,#1C1C1E);--ink:light-dark(#000,#FFF);--sec:light-dark(#6C6C70,#98989F);--sep:light-dark(#C6C6C8,#38383A);--seg:light-dark(#E3E3E8,#2C2C2E);--segon:light-dark(#FFF,#636366);--tint:light-dark(#B35400,#FF9F0A);--tintfg:light-dark(#FFF,#000);--fill2:light-dark(#E6E6EB,#2C2C2E);--water:light-dark(#0A63C9,#409CFF);--yolk:light-dark(#B35400,#FFB340);--white:light-dark(#8E8E93,#AEAEB2);--heat:light-dark(#E8F0FB,#13243A);--boil:light-dark(#D3E3F8,#1B3456);--cool:light-dark(#F7EEE4,#2E2418)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.app{max-width:520px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.eggbox{position:relative;width:min(100%,calc(30svh*236/142));aspect-ratio:236/142;margin:0 auto;container-type:size}
+.eggbox svg{position:absolute;inset:0;width:100%;height:100%}
+.bt{position:absolute;z-index:1;left:50%;transform:translateX(-50%);top:16%;display:flex;flex-direction:column;align-items:center;white-space:nowrap;pointer-events:none}
+.bt b{font-size:15.5cqh;font-weight:400;letter-spacing:-.5px;color:#2C2C2E;line-height:1;font-variant-numeric:tabular-nums}
+.bt span{font-size:4.6cqh;color:#6C6C70;text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-top:2px}
+.eggact{position:absolute;z-index:1;left:50%;top:60.6%;transform:translate(-50%,-50%);line-height:1;pointer-events:none;font-size:7.5cqh;font-weight:700;color:#FFF;text-shadow:0 1px 3px rgba(90,40,0,.55)}
+.card{background:var(--cell);border-radius:14px;padding:6px 4px 2px}
+svg#g{display:block;width:100%;height:auto;touch-action:none}
+.hint{font-size:13px;color:var(--sec);padding:0 4px;margin:0}
+.note{font-size:12px;color:var(--sec);text-align:center;margin:0}
+.pop{position:fixed;z-index:9;background:var(--cell);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.28);padding:12px 14px;width:min(320px,calc(100vw - 32px))}
+.pop h3{margin:0 0 6px;font-size:15px}
+.pop .r{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:42px;font-size:15px}
+.pop .r+.r{border-top:.5px solid var(--sep)}
+.pop small{display:block;font-size:12px;color:var(--sec);margin-top:6px}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:34px;height:30px;border:0;border-radius:8px;background:var(--fill2);color:var(--ink);font-size:18px;cursor:pointer}
+.mini{display:flex;background:var(--seg);border-radius:8px;padding:2px}
+.mini button{border:0;background:none;color:var(--ink);font:inherit;font-size:13px;padding:6px 9px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.mini button[aria-pressed=true]{background:var(--segon);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts button{display:flex;justify-content:space-between;align-items:center;border:0;border-radius:10px;background:var(--fill2);color:var(--ink);font:inherit;font-size:15px;padding:10px 12px;cursor:pointer;text-align:left}
+.opts button span{font-size:12px;color:var(--sec)}
+.opts button[aria-pressed=true]{background:var(--tint);color:var(--tintfg)}
+.opts button[aria-pressed=true] span{color:var(--tintfg);opacity:.8}
+.shade{position:fixed;inset:0;z-index:8}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="eggbox"><div class="bt"><b id="bigTime">00:00</b><span>uppskattat</span></div><span class="eggact">Start</span><svg id="xsec" viewBox="0 0 236 142"></svg></div>
+  <div class="card"><svg id="g" viewBox="0 0 360 400"></svg></div>
+  <p class="hint" id="hint">Tryck på en fas för dess val. Dra i flikarna vid axlarna, i punkten där det kokar och i avsvalningens linje.</p>
+  <p class="note">Mockup med appens riktiga fysik. Ägget visar hur det blir med inställningarna.</p>
+</div>
+<script>
+const LAG={ind:15,ker:90,gjut:180},WEIGHT={S:50,M:58,L:68,XL:76};
+const band=t=>t<55?0:t<66?1:2,NAMES=['löskokt','krämig','hårdkokt'];
+const heatCap=(liters,n,m)=>liters*4186+n*m*3.7;
+let cache={};
+const RHO=1038,KEGG=0.54,CEGG=3700,ALPHA=KEGG/(RHO*CEGG),NODES=24;
+
+// Kokpunkt från höjd: standardatmosfär + Clausius–Clapeyron
+function boilPoint(alt){const p=1013.25*Math.pow(1-2.25577e-5*alt,5.25588);return 1/(1/373.15-8.314*Math.log(p/1013.25)/40660)-273.15}
+// Radie (m) för ett klot med samma volym som ägget (vikt i g), som i Williams modell
+const radius=m=>Math.cbrt(3*m/1000/(4*Math.PI*RHO));
+
+// Vattnets temperatur: konstant effekt med startfördröjning (spis), ankrad i trycktiden tp
+function water(p){
+  const lag=p.lag,f=t=>t-lag*(1-Math.exp(-t/lag));
+  const K=(p.Tb-p.drop-p.T0)/f(p.tp);
+  const heat=t=>p.T0+K*f(t);
+  let tBoil=p.tp;
+  if(p.drop>0){let lo=p.tp,hi=p.tp+900;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(heat(m)<p.Tb)lo=m;else hi=m}tBoil=hi}
+  return {tBoil,Tw:t=>t<tBoil?Math.max(p.T0,heat(t)):p.Tb};
+}
+
+// Radiell värmeledning i ett sfäriskt ägg (explicit finita differenser). A = larmtid (s).
+// Returnerar gulans högsta temperatur och D = ∫k(T)dt i gulans mitt.
+// Koagulering (gelning) som första ordningens reaktion: dX/dt = A·exp(−Ea/(R·T))·(1 − X), alltså X = 1 − exp(−∫k dt).
+// Parametrar från Di Lorenzo m.fl., Periodic cooking of eggs, Communications Engineering 4, 5 (2025), tabell 4
+// (där hämtade från Abbasnezhad m.fl. 2016 och Clark m.fl. 1981):
+//   gula: A = 2,72·10^50 1/s, Ea = 344,3 kJ/mol;  vita: A = 4,85·10^60 1/s, Ea = 418,5 kJ/mol.
+const RG=8.314,A_Y=2.72e50,EA_Y=3.443e5,A_W=4.85e60,EA_W=4.185e5;
+const kY=T=>A_Y*Math.exp(-EA_Y/(RG*(T+273.15))),kW=T=>A_W*Math.exp(-EA_W/(RG*(T+273.15)));
+// Avstängd platta: vattnet håller kokpunkten så länge plattan har restvärme (≈ spisens fördröjning),
+// sedan Newton-avsvalning mot rummet (antagen tidskonstant TAU_OFF, kastrull med lock) samtidigt som
+// äggen tar värme ur vattnet (energibalans: vattnets och äggens värmekapacitet).
+const TAU_OFF=2400;
+// Äggen i kokande vatten: kalla ägg kyler vattnet (energibalans) och plattan värmer tillbaka med
+// antagen effektiv effekt P_EFF (W) i vattnet. Vattnet kan inte bli varmare än kokpunkten.
+const P_EFF=1800;
+// Gulans radie ca 0,71·R (gula 32 % och vita 58 % av äggets vikt enligt USDA FSIS, alltså ≈ 36 % av innehållet). Vitans temperatur mäts mitt i vitan (≈ 0,85·R).
+const IYOLK=Math.round(0.71*(NODES-1)),IWHITE=Math.round(0.85*(NODES-1));
+function simulate(p,A,series,tSnap){
+  const T_ROOM=p.room??21;
+  const R=radius(p.m),dr=R/(NODES-1),dt=0.15*dr*dr/ALPHA,w=water(p);
+  let T=new Array(NODES).fill(p.egg0),N=new Array(NODES),t=0,peak=-1,peakT=0,out=[],nextS=0,down=0,D=0;
+  const end=A+1200,c=ALPHA*dt/(dr*dr);
+  const off=p.after==='off',sim=p.after==='simmer',tSim=p.Tb-5,tOff=w.tBoil+p.lag,wsum=(NODES-1)*NODES*(2*NODES-1)/6;
+  const mean=()=>{let a=0;for(let i=1;i<NODES;i++)a+=i*i*T[i];return a/wsum};
+  const kEgg=(p.n||1)*p.m*3.7/((p.L||1.5)*4186);
+  let tw=p.Tb,simHit=false,lastMean=null,lastWt=p.Tb,stayT=null,stayHold=0,snap=null;
+  const acc=tSnap!=null||series,Ds=acc?new Array(NODES).fill(0):null,Ko=acc?new Array(NODES).fill(0):null;
+  let wY=0,wW=0;for(let i=0;i<NODES;i++){if(i<=IYOLK)wY+=(i+.5)**2;else wW+=(i+.5)**2}
+  // Volymviktat medelvärde av koaguleringsgraden. ∫k dt varierar nästan exponentiellt med radien, så den
+  // interpoleras log-linjärt mellan noderna på ett fint radiellt rutnät (annars blir kurvan en trappa, ett steg per skal).
+  const avgX=(arr,y)=>{const u0=y?0:IYOLK+.5,u1=y?IYOLK+.5:NODES-1,M=160;let a=0,wsum=0;
+    for(let j=0;j<M;j++){const u=u0+(j+.5)/M*(u1-u0),i=Math.min(NODES-2,Math.floor(u)),f=u-i;
+      const K=Math.exp((1-f)*Math.log(arr[i]+1e-300)+f*Math.log(arr[i+1]+1e-300)),w=u*u;a+=w*(1-Math.exp(-K));wsum+=w}
+    return 100*a/wsum};
+  while(t<=end){
+    let ts,wt=null;
+    if(t<A){
+      // Sjud: plattan dras ner när det kokar. Vattnet svalnar då som med avstängd platta (efter plattans restvärme)
+      // tills det når sjudtemperaturen, och plattan håller det sedan där. Sjud kan alltså aldrig svalna fortare än avstängt.
+      if(p.boilStart){const mN=mean();if(lastMean!=null){const on=!((off||(sim&&!simHit))&&t>=p.lag),cap=sim&&simHit?tSim:p.Tb;
+        tw+=(on?(p.P||P_EFF)/((p.L||1.5)*4186)*dt:-(tw-T_ROOM)/(p.tauOff||TAU_OFF)*dt)-kEgg*(mN-lastMean);
+        if(sim&&tw<=tSim){simHit=true;tw=Math.max(tw,tSim)}tw=Math.min(tw,cap)}lastMean=mN;wt=tw}
+      else if((off||sim)&&t>=tOff){const mN=mean();if(lastMean!=null)tw+=-(tw-T_ROOM)/(p.tauOff||TAU_OFF)*dt-kEgg*(mN-lastMean);
+        if(sim)tw=Math.max(tw,tSim);lastMean=mN;wt=tw}
+      else wt=w.Tw(t);
+      ts=wt;lastWt=wt}
+    else if(p.cool==='stay'){
+      // Kvar i vattnet: plattan stängs av vid larmet, restvärme (τ) och sedan avsvalning med äggen i vattnet
+      const mN=mean();
+      if(stayT==null){stayT=lastWt;stayHold=A+(off?0:p.lag)}
+      else if(t>=stayHold)stayT+=-(stayT-T_ROOM)/(p.tauOff||TAU_OFF)*dt-kEgg*(mN-lastMean);
+      lastMean=mN;wt=stayT;ts=stayT}
+    else if(p.cool==='rinse'){ts=p.coolT??15}
+    else{const h=25,ta=p.airT??30;ts=(KEGG/dr*T[NODES-2]+h*ta)/(KEGG/dr+h)}
+    T[NODES-1]=ts;
+    if(series&&t>=nextS){out.push({t,w:wt,c:T[0],e:T[IWHITE],yx:avgX(Ds,true),wx:avgX(Ko,false)});nextS+=5}
+    D+=kY(T[0])*dt;
+    if(Ds){for(let i=0;i<NODES;i++){Ds[i]+=kY(T[i])*dt;Ko[i]+=kW(T[i])*dt}if(tSnap!=null&&!snap&&t>=tSnap){snap={T:T.slice(),D:Ds.slice(),K:Ko.slice()};if(!series)break}}
+    if(t>=A){if(T[0]>peak){peak=T[0];peakT=t;down=0}else if((down+=dt)>30&&T[0]<p.target-15)break}
+    N[0]=T[0]+6*c*(T[1]-T[0]);
+    for(let i=1;i<NODES-1;i++)N[i]=T[i]+c*((T[i+1]-2*T[i]+T[i-1])+(T[i+1]-T[i-1])/i);
+    N[NODES-1]=ts;const x=T;T=N;N=x;t+=dt;
+  }
+  if(peak<0)peak=T[0];
+  if(tSnap!=null&&!snap)snap={T:T.slice(),D:Ds.slice(),K:Ko.slice()};
+  return {peak,peakT,D,series:out,tBoil:w.tBoil,snap};
+}
+// Referens: M-ägg från kylskåpet i kokande vatten (100 °C), spolas kallt, gulans mitt når exakt måltemperaturen.
+// Dess tids-temperaturintegral D blir målet för alla andra förlopp.
+// Kokgrad: referensförloppet är ett M-ägg (58 g, 5 °C) i kokande vatten (100 °C) som spolas kallt.
+// Tabell över larmtid → (gulans högsta mittemperatur, tids-temperaturintegral D). Kokgrad X = den integral
+// referensägget får när mitten precis når X °C. Byggs en gång (ca 450 simuleringar).
+const REF={pk:null,D:null};
+function refTable(){if(REF.pk)return REF;const p={m:58,egg0:5,Tb:100,T0:100,lag:1,drop:0,after:'full',cool:'rinse',target:45,tp:1},pk=[],D=[];
+  for(let A=0;A<=1800;A+=4){const r=simulate(p,A);pk.push(r.peak);D.push(r.D)}REF.pk=pk;REF.D=D;return REF}
+function interp(xs,ys,x,logY){let j=xs.findIndex(v=>v>=x);if(j<=0)return j===0?ys[0]:ys[ys.length-1];
+  const f=(x-xs[j-1])/(xs[j]-xs[j-1]);return logY?Math.exp(Math.log(ys[j-1])+f*(Math.log(ys[j])-Math.log(ys[j-1]))):ys[j-1]+f*(ys[j]-ys[j-1])}
+function refD(target){const r=refTable();return interp(r.pk,r.D.map(v=>Math.max(v,1e-300)),target,true)}
+function kokOf(D){const r=refTable();if(D<=r.D[0])return r.pk[0];return interp(r.D,r.pk,D,false)}
+const fmtK=v=>(Math.round(v*2)/2).toFixed(v%1?1:0).replace('.',',');
+function findAlarm(p){
+  const key=JSON.stringify(p);if(cache.key===key)return cache.A;
+  const goal=refD(p.target),tb=water(p).tBoil;let lo=0,hi=tb+3600;
+  // Kvar i vattnet: larmet (= plattan av) tidigast när det kokar. Räcker redan det blir gulan varmare än målet.
+  if(p.cool==='stay'){lo=tb;const r0=simulate(p,tb);if(r0.D>=goal){cache={key,A:tb,unreach:false,over:r0.peak};return tb}}
+  const unreach=simulate(p,hi).D<goal;
+  if(!unreach)for(let i=0;i<22;i++){const m=(lo+hi)/2;if(simulate(p,m).D>=goal)hi=m;else lo=m}
+  cache={key,A:hi,unreach};return hi;
+}
+
+function mix(a,b,f){const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),x=h(a),y=h(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*f).toString(16).padStart(2,'0')).join('')}
+const EGG='M60 5C89 5 113 48 113 85C113 115 89 133 60 133C31 133 7 115 7 85C7 48 31 5 60 5Z';
+// Tvärsnitt i äggform: vitans skal som skalade äggkonturer, gulans skal som cirklar. Färg efter koaguleringsgrad.
+function eggSVG(sn,labels){
+  const N=NODES;let out=`<ellipse cx="60" cy="135" rx="34" ry="4" fill="#000" opacity=".1"/>`,wSum=0,wSet=0,ySum=0,ySet=0;
+  for(let i=N-1;i>IYOLK;i--){const f=sn?1-Math.exp(-sn.K[i]):0,sc=Math.min(1,(i+.5)/(N-1));
+    out+=`<path d="${EGG}" transform="translate(60 86) scale(${sc.toFixed(3)}) translate(-60 -86)" fill="${mix('#D3E2EC','#FFFFFF',f)}"${i===N-1?' stroke="#000" stroke-opacity=".1" stroke-width="1.5"':''}/>`;
+    const v=(i+.5)**2;wSum+=v;wSet+=v*f}
+  for(let i=IYOLK;i>=0;i--){const f=sn?1-Math.exp(-sn.D[i]):0,r=30*Math.min(1,(i+.5)/(IYOLK+.5));
+    out+=`<circle cx="60" cy="86" r="${r.toFixed(2)}" fill="${mix('#F29A00','#F5D46E',f)}"/>`;
+    const v=(i+.5)**2;ySum+=v;ySet+=v*f}
+  const yd=ySet/ySum;eggSVG.w=wSet/wSum;eggSVG.y=yd;
+  out+=`<circle cx="60" cy="86" r="30" fill="none" stroke="#8A4A00" stroke-opacity=".2" stroke-width="1.2"/><ellipse cx="49" cy="75" rx="9" ry="5" transform="rotate(-32 49 75)" fill="#FFF" opacity="${(0.55*(1-yd)+0.08).toFixed(2)}"/>`;
+  if(labels&&sn){const w=Math.round(100*wSet/wSum),y=Math.round(100*yd);
+    out+=`<text x="60" y="34" text-anchor="middle" font-size="14" font-weight="700" fill="#2C2C2E">${w} %</text><text x="60" y="48" text-anchor="middle" font-size="11" fill="#48484A">${Math.round(sn.T[IWHITE])}°</text>`+
+      `<text x="60" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#3D2200">${y} %</text><text x="60" y="102" text-anchor="middle" font-size="11" fill="#3D2200">${Math.round(sn.T[0])}°</text>`}
+  return out;
+}
+
+const $=id=>document.getElementById(id);
+const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const fmtS=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const f1=v=>String(Math.round(v*10)/10).replace('.',',');
+// ---------- Inställningar (i appen: inställningsbladet) ----------
+const S={wT0:10,eT0:5,tp:420,alt:25,target:63,boil:'full',cool:'rinse',coolT:15,airT:30,tau:2400,L:1.5,stove:'ker',size:'M',n:4,room:20};
+function params(){return {m:WEIGHT[S.size],egg0:S.eT0,room:S.room,Tb:boilPoint(S.alt),T0:S.wT0,lag:LAG[S.stove],drop:0,boilStart:false,after:S.boil,n:S.n,L:S.L,
+  cool:S.cool,target:S.target,tp:S.tp,coolT:S.coolT,airT:S.airT,tauOff:S.tau,P:1800}}
+const altOf=Tb=>{let lo=-400,hi=5000;for(let i=0;i<40;i++){const m=(lo+hi)/2;boilPoint(m)>Tb?lo=m:hi=m}return (lo+hi)/2};
+const BOIL={full:'Fullt kok',simmer:'Sjud',off:'Plattan av'},COOL={rinse:'Spola kallt',leave:'Häll av',stay:'Kvar i vattnet'};
+// ---------- Ritning ----------
+const W=360,H=400,Lm=28,Rm=8,Tp=40,Bm=22;let XM=1200,A=0,R=null,selBand=null,drag=null,dragInfo='';
+const X=t=>Lm+(W-Lm-Rm)*t/XM,Y=v=>Tp+(H-Tp-Bm)*(1-v/105),tX=px=>(px-Lm)/(W-Lm-Rm)*XM,vY=py=>(1-(py-Tp)/(H-Tp-Bm))*105;
+const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+function compute(){cache={};const p=params();A=findAlarm(p);R=simulate(p,A,true,A+1200);XM=Math.max(720,Math.ceil((A+540)/120)*120);return p}
+function render(){const p=compute(),Tb=p.Tb,tb=R.tBoil,s=R.series;
+  // ägget (som det blir)
+  $('bigTime').textContent=cache.unreach?'–':fmt(A);
+  const sn=R.snap,egg=eggSVG(sn,false),w=Math.round(100*eggSVG.w),y=Math.round(100*eggSVG.y),ox=58;
+  $('xsec').innerHTML=`<g transform="translate(${ox} 0)">${egg}</g>`+
+   `<path d="M${ox+12} 104 L${ox-3} 104" stroke="var(--sec)" stroke-width=".8"/><circle cx="${ox+12}" cy="104" r="2" fill="var(--sec)"/>`+
+   `<path d="M${ox+82} 100 L${ox+123} 100" stroke="var(--sec)" stroke-width=".8"/><circle cx="${ox+82}" cy="100" r="2" fill="#4A2600"/>`+
+   `<text x="${ox-5}" y="99" text-anchor="end" font-size="8.5" font-weight="600" fill="var(--ink)">Vitan</text><text x="${ox-5}" y="112" text-anchor="end" font-size="7.5" fill="var(--sec)">${w} %</text><text x="${ox-5}" y="121" text-anchor="end" font-size="7.5" fill="var(--sec)">koagulerat</text>`+
+   `<text x="${ox+125}" y="95" font-size="8.5" font-weight="600" fill="var(--ink)">Gulan</text><text x="${ox+125}" y="108" font-size="7.5" fill="var(--sec)">${y} %</text><text x="${ox+125}" y="117" font-size="7.5" fill="var(--sec)">koagulerat</text>`;
+  // faserna som band
+  const bands=[['heat',0,tb,'Uppvärmning',fmtS(tb)],['boil',tb,A,'Kokning',BOIL[S.boil]+' · '+fmtS(A-tb)],['cool',A,XM,'Avsvalning',COOL[S.cool]]];
+  let g=bands.map(([k,a,b,n,d])=>{const x0=X(a),x1=X(Math.max(a,b)),on=selBand===k,wd=x1-x0,cx=x0+wd/2;
+    return `<g data-band="${k}"><rect x="${x0}" y="2" width="${wd}" height="${H-Bm-2}" fill="var(--${k})" ${on?'stroke="var(--tint)" stroke-width="2"':''} rx="${on?6:0}"/>`+
+      (wd>34?`<text x="${cx}" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${wd<70&&n.length>8?n.slice(0,5)+'.':n}</text><text x="${cx}" y="29" text-anchor="middle" font-size="9" fill="var(--sec)">${wd<80?d.split(' · ').pop():d}</text>`:'')+`</g>`}).join('');
+  g+=[0,50,100].map(v=>`<line x1="${Lm}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--sep)" stroke-width=".5" pointer-events="none"/><text x="${Lm-4}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="var(--sec)">${v}</text>`).join('')+
+    Array.from({length:Math.floor(XM/120)},(_,i)=>i*120).map(t=>`<text x="${X(t)}" y="${H-7}" text-anchor="middle" font-size="10" fill="var(--sec)">${t/60}</text>`).join('')+`<text x="${W-Rm}" y="${H-7}" text-anchor="end" font-size="10" fill="var(--sec)">min</text>`;
+  g+=`<line x1="${Lm}" x2="${W-Rm}" y1="${Y(Tb)}" y2="${Y(Tb)}" stroke="var(--water)" stroke-width=".8" stroke-dasharray="4 4" opacity=".7" pointer-events="none"/>`+
+     `<line x1="${Lm}" x2="${X(tb)-12}" y1="${Y(Tb)}" y2="${Y(Tb)}" stroke="transparent" stroke-width="18" data-tap="alt"/><text x="${Lm+4}" y="${Y(Tb)-4}" font-size="9" fill="var(--water)" pointer-events="none">kokpunkt ${f1(Tb)} °C</text>`+
+     `<line x1="${Lm}" x2="${W-Rm}" y1="${Y(S.target)}" y2="${Y(S.target)}" stroke="var(--yolk)" stroke-width=".8" stroke-dasharray="2 4" pointer-events="none"/>`;
+  const path=k=>{let d='',pen=false;for(const q of s){if(q.t>XM)break;const v=q[k];if(v==null){pen=false;continue}d+=(pen?'L':'M')+X(q.t).toFixed(1)+' '+Y(v).toFixed(1);pen=true}return d};
+  // avsvalningens omgivning (dras upp/ner)
+  if(S.cool!=='stay'){const v=S.cool==='rinse'?S.coolT:S.airT;
+    g+=`<line x1="${X(A)}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--water)" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round" pointer-events="none"/>`}
+  g+=`<path d="${path('w')}" fill="none" stroke="var(--water)" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`+
+     `<path d="${path('e')}" fill="none" stroke="var(--white)" stroke-width="2.2" stroke-linejoin="round" pointer-events="none"/>`+
+     `<path d="${path('c')}" fill="none" stroke="var(--yolk)" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`+
+     `<path d="${path('c')}" fill="none" stroke="transparent" stroke-width="20" data-tap="egg"/><path d="${path('e')}" fill="none" stroke="transparent" stroke-width="16" data-tap="egg"/>`+
+     `<line x1="${X(A)}" x2="${X(A)}" y1="${Tp}" y2="${H-Bm}" stroke="var(--tint)" stroke-width="1.2" pointer-events="none"/>`;
+  // handtag
+  const tab=(id,x,yy,txt,c,wd=30)=>`<g data-h="${id}" style="cursor:ns-resize"><rect x="${x-wd/2-8}" y="${yy-18}" width="${wd+16}" height="36" fill="transparent"/><rect x="${x-wd/2}" y="${yy-10}" width="${wd}" height="20" rx="10" fill="${c}"/><text x="${x}" y="${yy+4}" text-anchor="middle" font-size="11" font-weight="600" fill="#FFF">${txt}</text></g>`;
+  g+=tab('wT0',Lm+14,Y(S.wT0),Math.round(S.wT0)+'°','var(--water)')+tab('eT0',Lm+48,Y(S.eT0),Math.round(S.eT0)+'°','var(--yolk)');
+  g+=tab('target',W-Rm-20,Y(S.target),f1(S.target),'var(--yolk)',36);
+  g+=`<g data-h="tb" style="cursor:move"><circle cx="${X(tb)}" cy="${Y(Tb)}" r="22" fill="transparent"/><circle cx="${X(tb)}" cy="${Y(Tb)}" r="8" fill="var(--cell)" stroke="var(--water)" stroke-width="3.5"/></g>`;
+  if(S.cool==='stay'){const q=s.filter(z=>z.t<=XM-30).pop();if(q&&q.w!=null)g+=`<g data-h="tau" style="cursor:ns-resize"><circle cx="${X(q.t)}" cy="${Y(q.w)}" r="22" fill="transparent"/><circle cx="${X(q.t)}" cy="${Y(q.w)}" r="8" fill="var(--cell)" stroke="var(--water)" stroke-width="3.5"/></g>`}
+  else{const v=S.cool==='rinse'?S.coolT:S.airT;g+=tab('coolT',W-Rm-62,Y(v),Math.round(v)+'°','var(--water)')}
+  if(drag&&dragInfo)g+=`<g pointer-events="none"><rect x="${W/2-120}" y="${Tp+2}" width="240" height="26" rx="13" fill="var(--ink)" opacity=".85"/><text x="${W/2}" y="${Tp+19}" text-anchor="middle" font-size="12" fill="var(--bg)">${dragInfo}</text></g>`;
+  $('g').innerHTML=g;
+}
+// ---------- Dra ----------
+const pt=e=>{const b=$('g').getBoundingClientRect();return {x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height}};
+let raf=0,last=null;
+function apply(id,p0,p){const Tb=boilPoint(S.alt);
+  if(id==='wT0'){S.wT0=Math.round(cl(vY(p.y),1,95));dragInfo='Vattnets starttemperatur '+S.wT0+' °C'}
+  if(id==='eT0'){S.eT0=Math.round(cl(vY(p.y),1,30));dragInfo='Äggens starttemperatur '+S.eT0+' °C'}
+  if(id==='target'){S.target=Math.round(cl(vY(p.y),45,85)*2)/2;dragInfo='Kokgrad '+f1(S.target)+' · '+NAMES[band(S.target)]}
+  if(id==='tb'){S.tp=Math.round(cl(tX(p.x),60,1500)/5)*5;if(Math.abs(p.y-p0.y)>14)S.alt=Math.round(cl(altOf(cl(vY(p.y),85,100.4)),-100,4800)/10)*10;
+    dragInfo='Kokar efter '+fmtS(S.tp)+' · '+f1(boilPoint(S.alt))+' °C ('+Math.round(S.alt)+' m ö.h.)'}
+  if(id==='coolT'){if(S.cool==='rinse'){S.coolT=Math.round(cl(vY(p.y),0,30));dragInfo='Kallt vatten '+S.coolT+' °C'+(S.coolT<=3?' (isvatten)':'')}
+    else{S.airT=Math.round(cl(vY(p.y),15,50));dragInfo='Luft runt äggen '+S.airT+' °C'}}
+  if(id==='tau'){// lägre punkt = snabbare avsvalning (utan lock), högre = långsammare
+    const q=R.series.filter(z=>z.t<=XM-30).pop(),dtc=q.t-A,T1=boilPoint(S.alt),v=cl(vY(p.y),S.room+1,T1-.5);
+    S.tau=Math.round(cl(-dtc/Math.log((v-S.room)/(T1-S.room)),300,7200)/60)*60;dragInfo='Avsvalning: tidskonstant '+Math.round(S.tau/60)+' min'}
+}
+$('g').addEventListener('pointerdown',e=>{const h=e.target.closest('[data-h]');
+  if(h){drag={id:h.dataset.h,p0:pt(e)};$('g').setPointerCapture(e.pointerId);apply(drag.id,drag.p0,drag.p0);render();return}
+  const t=e.target.closest('[data-tap]');if(t){openPop(t.dataset.tap,e);return}
+  const b=e.target.closest('[data-band]');if(b)openPop(b.dataset.band,e)});
+$('g').addEventListener('pointermove',e=>{if(!drag)return;last=pt(e);if(!raf)raf=requestAnimationFrame(()=>{raf=0;apply(drag.id,drag.p0,last);render()})});
+const end=()=>{if(drag){drag=null;dragInfo='';render()}};$('g').addEventListener('pointerup',end);$('g').addEventListener('pointercancel',end);
+// ---------- Rutor ----------
+function closePop(){document.querySelectorAll('.pop,.shade').forEach(x=>x.remove());if(selBand){selBand=null;render()}}
+function openPop(kind,e){document.querySelectorAll('.pop,.shade').forEach(x=>x.remove());
+  selBand=['heat','boil','cool'].includes(kind)?kind:null;render();
+  const sh=document.createElement('div');sh.className='shade';sh.onpointerdown=closePop;document.body.appendChild(sh);
+  const p=document.createElement('div');p.className='pop';const opt=(k,list)=>`<div class="opts" data-k="${k}">${list.map(([v,t,d])=>`<button data-v="${v}" aria-pressed="${S[k]===v}">${t}<span>${d}</span></button>`).join('')}</div>`;
+  if(kind==='heat')p.innerHTML=`<h3>Uppvärmning</h3>
+    <div class="r">Vattenmängd<span class="step"><button data-a="L-">−</button><b>${f1(S.L)} l</b><button data-a="L+">+</button></span></div>
+    <div class="r">Spis<span class="mini" data-k="stove"><button data-v="ind">Induktion</button><button data-v="ker">Keramik</button><button data-v="gjut">Gjutjärn</button></span></div>
+    <small>Tiden till kok drar du i punkten där vattnet når kokpunkten. Starttemperaturen drar du i den blå fliken.</small>`;
+  else if(kind==='boil')p.innerHTML=`<h3>Kokning</h3>${opt('boil',[['full','Fullt kok','plattan på'],['simmer','Sjud','plattan ner, ca 5 °C under kokpunkten'],['off','Stäng av plattan','äggen eftergår i vattnet']])}`;
+  else if(kind==='cool')p.innerHTML=`<h3>Avsvalning</h3>${opt('cool',[['rinse','Häll av och spola kallt','dra linjen för vattnets temperatur'],['leave','Häll av','dra linjen för luftens temperatur'],['stay','Kvar i vattnet','dra kurvan för hur fort det svalnar']])}
+    <div class="r" style="margin-top:6px">Rumstemperatur<span class="step"><button data-a="room-">−</button><b>${S.room} °C</b><button data-a="room+">+</button></span></div>`;
+  else if(kind==='egg')p.innerHTML=`<h3>Äggen</h3>
+    <div class="r">Storlek<span class="mini" data-k="size"><button data-v="S">S</button><button data-v="M">M</button><button data-v="L">L</button><button data-v="XL">XL</button></span></div>
+    <div class="r">Antal<span class="step"><button data-a="n-">−</button><b>${S.n} st</b><button data-a="n+">+</button></span></div>
+    <small>Äggens starttemperatur drar du i den gula fliken.</small>`;
+  else p.innerHTML=`<h3>Kokpunkt</h3><div class="r">Höjd över havet<span class="step"><button data-a="alt-">−</button><b>${Math.round(S.alt)} m</b><button data-a="alt+">+</button></span></div><small>Kokpunkt ${f1(boilPoint(S.alt))} °C. Du kan också dra punkten där det kokar uppåt eller nedåt.</small>`;
+  document.body.appendChild(p);
+  const ph=p.offsetHeight,top=e.clientY>innerHeight/2?e.clientY-ph-18:e.clientY+18;p.style.top=cl(top,12,innerHeight-ph-12)+'px';p.style.left=Math.round((innerWidth-p.offsetWidth)/2)+'px';
+  const again=()=>{const r=p.getBoundingClientRect();openPop(kind,{clientY:e.clientY})};
+  p.querySelectorAll('.mini,.opts').forEach(m=>{m.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S[m.dataset.k]===b.dataset.v));m.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;S[m.dataset.k]=b.dataset.v;again()}});
+  p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,k=a.slice(0,-1),s=a.endsWith('+')?1:-1;
+    if(k==='L')S.L=cl(Math.round((S.L+s*.25)*100)/100,.5,5);if(k==='n')S.n=cl(S.n+s,1,24);if(k==='room')S.room=cl(S.room+s,10,35);if(k==='alt')S.alt=Math.max(-100,S.alt+s*100);again()});
+}
+render();
+</script>
+</body>
+</html>
