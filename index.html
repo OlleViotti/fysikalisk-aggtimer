@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Fysikalisk äggtimer</title>
 <meta name="claude:search" content="Fysikalisk äggtimer: en äggklocka för mobilen som räknar ut koktiden när äggen läggs i kallt vatten. Man trycker när vattnet kokar, eller väljer en sparad uppvärmningsprofil, och appen simulerar hur värmen leds in i ägget. En graf visar vattnets och gulans temperatur medan en nedräkning går. Ser ut som en vanlig iPhone-app med grupperade listor och segmentkontroller.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -13,255 +13,114 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#F2F2F7">
 <style>
-/* VOICE everyday, kitchen tool
-   IDEA a plain iPhone utility, grouped lists and segmented controls
-   PICTURE live chart of water and yolk-centre temperature with the target line
-   COLOUR system grey ground, white cells, burnt-orange tint, blue water
-   TYPE system font (SF Pro on iPhone)
-   LAYOUT one column, max 480px, primary button at the bottom */
-:root{color-scheme:light dark;--bg:light-dark(#F2F2F7,#000);--cell:light-dark(#FFF,#1C1C1E);--ink:light-dark(#000,#FFF);--sec:light-dark(#6C6C70,#98989F);--sep:light-dark(#C6C6C8,#38383A);--seg:light-dark(#E3E3E8,#2C2C2E);--segon:light-dark(#FFF,#636366);--tint:light-dark(#B35400,#FF9F0A);--tintfg:light-dark(#FFF,#000);--fill2:light-dark(#E6E6EB,#2C2C2E);--water:light-dark(#0A63C9,#409CFF);--yolk:light-dark(#B35400,#FFB340);--red:light-dark(#D70015,#FF453A);--white:light-dark(#8E8E93,#AEAEB2);--note:light-dark(#FFF1E3,#3A2A15)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light dark;--bg:light-dark(#F2F2F7,#000);--cell:light-dark(#FFF,#1C1C1E);--ink:light-dark(#000,#FFF);--sec:light-dark(#6C6C70,#98989F);--sep:light-dark(#C6C6C8,#38383A);--seg:light-dark(#E3E3E8,#2C2C2E);--segon:light-dark(#FFF,#636366);--tint:light-dark(#B35400,#FF9F0A);--tintfg:light-dark(#FFF,#000);--fill2:light-dark(#E6E6EB,#2C2C2E);--water:light-dark(#0A63C9,#409CFF);--yolk:light-dark(#B35400,#FFB340);--white:light-dark(#8E8E93,#AEAEB2);--heat:light-dark(#E8F0FB,#13243A);--boil:light-dark(#D3E3F8,#1B3456);--cool:light-dark(#F7EEE4,#2E2418);--red:light-dark(#D70015,#FF453A)}
+*{box-sizing:border-box;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+svg,img{-webkit-user-drag:none}
 [hidden]{display:none!important}
-html,body{overflow:hidden;overscroll-behavior:none}
-.screen{touch-action:pan-x pinch-zoom;height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 2px) max(16px,env(safe-area-inset-left,0px))}
-.title{margin:0 4px;font-size:clamp(28px,8vw,34px);font-weight:700;line-height:1.1}
-.hero{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-.hero-egg{height:clamp(70px,26svh,230px);width:auto;min-height:0;flex-shrink:1}
-.eta{display:flex;flex-direction:column;align-items:center;gap:2px}
-.eta span{font-size:15px;color:var(--sec)}
-.eta b{font-size:clamp(34px,6svh,48px);font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1}
-.handle{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--sec);font-size:13px;font-family:inherit;padding:4px 0 2px;min-height:44px;touch-action:none;cursor:pointer;flex-shrink:0}
-.pbody>*,.screen>*{flex-shrink:0}
-.screen>.hero,.screen>.chart{flex-shrink:1}
-.screen,.panel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.panel input{-webkit-user-select:text;user-select:text}
-.gbar{width:36px;height:5px;border-radius:3px;background:var(--sep)}
-.chart{padding:12px 14px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
-.panel{position:fixed;left:0;right:0;bottom:0;z-index:4;max-width:480px;margin:0 auto;max-height:calc(100% - env(safe-area-inset-top,0px) - 28px);background:var(--bg);border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);transform:translateY(calc(100% + 40px));transition:transform .34s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
-.panel.open{transform:none}
-.phead{padding:6px 16px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;touch-action:none;cursor:grab;flex-shrink:0}
-.prow{width:100%;display:flex;justify-content:space-between;align-items:center}
-.prow h2{margin:0 4px;font-size:22px;font-weight:700}
-.pbody{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 16px calc(env(safe-area-inset-bottom,0px) + 28px);display:flex;flex-direction:column;gap:16px}
-.backdrop{position:fixed;inset:0;z-index:3;background:rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .3s}
-.backdrop.on{opacity:1;pointer-events:auto}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-.wrap{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:16px;padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(16px,env(safe-area-inset-left,0px))}
-.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:44px}
-.nav .t{font-weight:600}
-.nav .r{justify-self:end}
-.lnk{background:none;border:0;padding:0 2px;min-height:44px;color:var(--tint);font:inherit;cursor:pointer}
-.icon{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
-h1{margin:0 4px;font-size:34px;font-weight:700;letter-spacing:.2px;line-height:1.1}
-.g{background:var(--cell);border-radius:10px;overflow:hidden}
-.row{min-height:46px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:.5px solid var(--sep)}
-.row:last-child{border-bottom:0}
-.blk{padding:12px 16px;display:flex;flex-direction:column;gap:8px;border-bottom:.5px solid var(--sep)}
-.blk:last-child{border-bottom:0}
-.v{color:var(--sec);white-space:nowrap}
-.hd{margin:0 16px -10px;font-size:13px;color:var(--sec);text-transform:uppercase;font-weight:400}
-.ft{margin:-10px 16px 0;font-size:13px;line-height:1.4;color:var(--sec)}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:2px;border-radius:9px;background:var(--seg)}
-.seg button{height:34px;border:0;border-radius:7px;background:transparent;color:var(--ink);font-size:14px;font-family:inherit;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--segon);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12)}
-.seg button:disabled{color:var(--sec);cursor:default}
-.sw{width:51px;height:31px;border:0;border-radius:16px;background:var(--seg);padding:2px;display:flex;cursor:pointer;flex-shrink:0;transition:background .2s}
-.sw span{width:27px;height:27px;border-radius:14px;background:#FFF;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
-.sw[aria-checked=true]{background:#34C759}
-.sw[aria-checked=true] span{transform:translateX(20px)}
-select,.in{font-size:17px;font-family:inherit;color:var(--sec);background:transparent;border:0;text-align:right;text-align-last:right;padding:0;max-width:62%;-webkit-appearance:none;appearance:none}
-select{color:var(--tint);cursor:pointer}
-.in{width:90px;color:var(--ink)}
-.in.wide{width:60%}
-.in:focus{outline:2px solid var(--tint);border-radius:4px}
-.btn{height:52px;border:0;border-radius:14px;background:var(--tint);color:var(--tintfg);font-size:17px;font-weight:600;font-family:inherit;width:100%;cursor:pointer}
-.btn.big{height:96px;font-size:22px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.btn.big small{font-size:15px;font-weight:400}
-.btn.sec{background:var(--fill2);color:var(--tint)}
-.btn.del{background:none;color:var(--red);height:auto;width:auto;font-weight:400;padding:8px 0}
-.bottom{margin-top:auto;display:flex;flex-direction:column;gap:10px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.hint{margin:0 16px;font-size:13px;color:var(--sec);text-align:center}
-.big-time{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0}
-.big-time b{font-size:clamp(46px,9.5svh,88px);font-weight:300;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
-.big-time span{font-size:15px;color:var(--sec)}
-.chip{font-size:13px;color:var(--sec);background:var(--fill2);border-radius:14px;padding:4px 10px}
-.fig{position:relative;flex:1;min-height:90px}
-.fig svg{position:absolute;inset:0;width:100%;height:100%}
-.leg{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font-size:12px;color:var(--sec)}
-.leg .lg{display:flex;align-items:center;gap:0 6px}
-.leg .lgl{font-size:12px;color:var(--sec)}
-.leg button{display:flex;align-items:center;gap:4px;border:0;background:none;padding:3px 1px;min-height:26px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer}
-.leg .lgl+button{margin-left:-2px}
-.leg button[aria-pressed=false]{opacity:.35}
-.leg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
-.step{width:94px}
-.step button{font-size:20px}
-.first{min-height:100svh}
-.more{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--sec);margin:4px auto 0;min-height:44px}
-.more svg{animation:nudge 2.4s ease-in-out infinite}
-@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
-.xsec{display:flex;flex-direction:column;gap:8px;padding:0 4px}
-.xsec svg{width:100%;height:clamp(76px,15svh,150px)}
-.now{margin:0;font-size:17px;line-height:1.35;text-align:center}
-.xs{margin:0;font-size:13px;line-height:1.4;color:var(--sec)}
-.now b{font-weight:600}
-.bands{display:flex;gap:2px;font-size:12px;margin:0 2px}
-.bands span{padding:4px 6px;border-radius:6px;background:var(--fill2);color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bands span.on{background:var(--note);color:var(--ink);font-weight:600}
-input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
-.note{padding:12px 14px;border-radius:10px;background:var(--note);font-size:15px;line-height:1.35}
-.shade{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:5}
-.sheet{width:100%;max-width:480px;background:var(--bg);border-radius:12px 12px 0 0;padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 24px);display:flex;flex-direction:column;gap:16px}
-.grab{width:36px;height:5px;border-radius:3px;background:var(--sep);align-self:center}
-.done b{color:var(--tint)}
-.err{color:var(--red)}
-.bar{display:flex;align-items:center;gap:10px}
-.bar .handle{flex:0 0 auto;min-height:50px;padding:0 6px;font-size:12px}
-.acts{flex:1;display:flex;gap:8px}
-.acts .btn{flex:1;height:50px;padding:0 8px}
-#main .leg{gap:0 10px;font-size:11px}
-#main .leg button{min-height:22px;font-size:11px;padding:2px 1px}
-#main .leg .lgl{font-size:11px}
-@media (max-height:740px){#main .xsec svg{height:64px}#main .chart{min-height:96px}#main{gap:8px}}
-#main{gap:10px}
-#main .big-time{padding:0}
-#main .big-time b{font-size:clamp(38px,6.5svh,64px)}
-#main .big-time span{font-size:14px;text-align:center}
-#main .chart{min-height:110px;padding:10px 12px}
-#main .xsec svg{height:clamp(64px,12svh,130px)}
-#main .now{font-size:15px}
-.big-time span:empty{display:none}
-#bigPost:empty{display:none}
-.kslide{position:relative;height:30px;margin:2px 0}
-.kslide .bands{position:absolute;left:0;right:0;top:5px;height:20px;margin:0}
-.kslide .bands span{display:flex;align-items:center}
-.kslide input[type=range]{position:absolute;inset:0;height:30px;-webkit-appearance:none;appearance:none;background:transparent;margin:0;touch-action:none}
-.kslide input[type=range]::-webkit-slider-runnable-track{height:30px;background:transparent}
-.kslide input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:1px;border-radius:50%;background:#FFF;border:.5px solid rgba(0,0,0,.08);box-shadow:0 2px 6px rgba(0,0,0,.25)}
-.kslide input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#FFF;border:0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
-.kslide input[type=range]::-moz-range-track{background:transparent}
-.eggbox{position:relative;width:min(100%,calc(32svh*236/142));aspect-ratio:236/142;margin:0 auto;container-type:size}
-.eggbox svg{position:absolute;inset:0;width:100%!important;height:100%!important}
-.big-time.in{position:absolute;z-index:1;left:50%;transform:translateX(-50%);white-space:nowrap;top:16%;padding:0;gap:0;pointer-events:none;align-items:center;text-align:center}
-#main .big-time.in b{font-size:15.5cqh;font-weight:400;letter-spacing:-.5px;color:#2C2C2E}
-#main .big-time.in span{font-size:4.6cqh;color:#6C6C70;text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-top:1px}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.app{max-width:520px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.eggbox{position:relative;width:min(100%,calc(30svh*236/142));aspect-ratio:236/142;margin:0 auto;container-type:size}
+.eggbox svg{position:absolute;inset:0;width:100%;height:100%}
+.bt{position:absolute;z-index:1;left:50%;transform:translateX(-50%);top:16%;display:flex;flex-direction:column;align-items:center;white-space:nowrap;pointer-events:none}
+.bt b{font-size:15.5cqh;font-weight:400;letter-spacing:-.5px;color:#2C2C2E;line-height:1;font-variant-numeric:tabular-nums}
+.bt span{font-size:4.6cqh;color:#6C6C70;text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-top:2px}
+.eggbox{cursor:pointer}.eggact{position:absolute;z-index:1;left:50%;top:60.6%;transform:translate(-50%,-50%);line-height:1;pointer-events:none;font-size:7.5cqh;font-weight:700;color:#FFF;text-shadow:0 1px 3px rgba(90,40,0,.55)}
+.leg{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;font-size:11px;color:var(--sec);padding:0 8px 2px}
+.leg .lg{display:flex;align-items:center;gap:0 6px}.leg .lgl{font-size:11px;color:var(--sec)}
 .leg .li{display:flex;align-items:center;gap:4px;min-height:22px;color:var(--ink)}
-.row>span:has(>.in){white-space:nowrap;flex-shrink:0}
-.row .in[type=number]{width:52px}
-.eggbox{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.eggbox:active svg{transform:scale(.97);transition:transform .08s}
-.eggbox svg{transition:transform .15s}
-.eggact{position:absolute;z-index:1;left:50%;top:60.6%;transform:translate(-50%,-50%);line-height:1;pointer-events:none;white-space:nowrap;
-  font-size:7.5cqh;font-weight:700;letter-spacing:.3px;color:#FFF;text-shadow:0 1px 3px rgba(90,40,0,.55)}
-.ctl{display:flex;flex-direction:column;gap:6px;padding:0 2px}
-.khead{display:flex;justify-content:space-between;align-items:center;padding:0 2px}
-.klab{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--sec);text-transform:uppercase;letter-spacing:.4px}
-.klab .lnk{min-height:28px;color:var(--sec);display:flex;align-items:center}
-#tgtVal{font-size:15px;font-weight:600;color:var(--ink)}
-.kslide{height:30px;margin:0}
-.kslide .bands{top:12px;height:6px;gap:3px}
-.kslide .bands span{padding:0;border-radius:3px;background:var(--fill2)}
-.kslide .bands span.on{background:var(--tint);opacity:.55}
-.pills{display:flex;gap:8px;margin-top:4px}
-.pill{position:relative;flex:0 0 auto;height:40px;border-radius:20px;background:var(--cell);display:flex;align-items:center;justify-content:center;gap:5px;padding:0 13px;font-size:15px;color:var(--ink);white-space:nowrap}
-.pill.wide{flex:1 1 auto;min-width:0}
-.pill>span{overflow:hidden;text-overflow:ellipsis}
-.pill .pchev{flex-shrink:0;color:var(--sec)}
-.pill select{position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0;cursor:pointer;font-size:16px}
-.pill:has(select:disabled){opacity:.5}
-.lip{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:var(--cell);color:var(--sec);font:inherit;font-size:12px;letter-spacing:.3px;
-  margin:2px calc(-1*max(16px,env(safe-area-inset-right,0px))) calc(-1*(env(safe-area-inset-bottom,0px) + 2px));padding:7px 0 calc(env(safe-area-inset-bottom,0px) + 8px);
-  border-radius:18px 18px 0 0;box-shadow:0 -2px 12px rgba(0,0,0,.06);touch-action:none;cursor:pointer}
-#main{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
-.chart{position:relative}
-.more-btn{position:absolute;top:2px;right:2px;z-index:2;width:44px;height:44px;border:0;background:none;color:var(--tint);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-#main .leg{padding-right:40px}
-.tour{position:fixed;inset:0;z-index:8;touch-action:none}
-.tspot{position:absolute;border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);transition:all .3s ease;pointer-events:none}
+.card{background:var(--cell);border-radius:14px;padding:6px 4px 2px}
+svg#g{display:block;width:100%;height:auto;touch-action:none}
+.hint{font-size:13px;color:var(--sec);padding:0 4px;margin:0}
+.note{font-size:12px;color:var(--sec);text-align:center;margin:0}
+.pop{position:fixed;z-index:9;background:var(--cell);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.28);padding:12px 14px;width:min(320px,calc(100vw - 32px))}
+.pop h3{margin:0 0 6px;font-size:15px}
+.pop .r{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:42px;font-size:15px}
+.pop .r+.r{border-top:.5px solid var(--sep)}
+.pop .r{white-space:nowrap}.pop .mini button{padding:6px 8px}
+.pop small{display:block;font-size:12px;color:var(--sec);margin-top:6px}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:34px;height:30px;border:0;border-radius:8px;background:var(--fill2);color:var(--ink);font-size:18px;cursor:pointer}
+.mini{display:flex;background:var(--seg);border-radius:8px;padding:2px}
+.mini button{border:0;background:none;color:var(--ink);font:inherit;font-size:13px;padding:6px 9px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.mini button[aria-pressed=true]{background:var(--segon);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts button{display:flex;justify-content:space-between;align-items:center;border:0;border-radius:10px;background:var(--fill2);color:var(--ink);font:inherit;font-size:15px;padding:10px 12px;cursor:pointer;text-align:left}
+.opts button span{font-size:12px;color:var(--sec)}
+.opts button[aria-pressed=true]{background:var(--tint);color:var(--tintfg)}
+.opts button[aria-pressed=true] span{color:var(--tintfg);opacity:.8}
+.shade{position:fixed;inset:0;z-index:8}
+.pop{max-height:72vh;overflow:auto}
+.opts .grp{font-size:12px;color:var(--sec);text-transform:uppercase;letter-spacing:.4px;margin:8px 2px 0}
+.opts .row2{display:flex;gap:6px}.opts .row2 button:first-child{flex:1}
+.opts .del{flex:0 0 40px;justify-content:center;align-items:center;color:var(--sec)}
+.checks{display:flex;flex-direction:column;background:var(--fill2);border-radius:10px;overflow:hidden}
+.checks .row2{display:flex}.checks .row2+.row2{border-top:.5px solid var(--sep)}
+.checks button{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;padding:9px 36px 9px 12px;text-align:left;cursor:pointer;position:relative}
+.checks button span{font-size:12px;color:var(--sec)}
+.checks button[aria-pressed=true]::after{content:"✓";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--tint);font-weight:700;font-size:17px}
+.opts.checks button,.opts.checks button[aria-pressed=true]{background:none;color:var(--ink);border-radius:0}.opts.checks button[aria-pressed=true] span{color:var(--sec);opacity:1}
+.checks .del{flex:0 0 40px;padding:0;align-items:center;justify-content:center;color:var(--sec)}
+.opts button{flex-direction:column;align-items:flex-start;gap:1px;padding:8px 12px}
+.savebox{display:flex;gap:6px;margin-top:8px}.savebox input{flex:1;min-width:0;font:inherit;font-size:15px;border:0;background:var(--fill2);border-radius:8px;padding:8px 10px;color:var(--ink)}
+.savebox button,.btnS{border:0;border-radius:8px;background:var(--tint);color:var(--tintfg);font:inherit;font-size:15px;font-weight:600;padding:8px 12px;cursor:pointer}
+.ibtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);right:12px;width:44px;height:44px;border:0;background:none;color:var(--tint);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+.top{position:relative}
+.eggbtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;z-index:2;display:flex;align-items:center;gap:6px;border:0;border-radius:16px;background:var(--cell);color:var(--ink);font:inherit;font-size:15px;font-weight:600;padding:6px 12px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.eggbtn svg{color:var(--sec)}
+.sheetI{position:fixed;inset:0;z-index:12;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 40px}
+.sheetI .hd{display:flex;justify-content:space-between;align-items:center;max-width:520px;margin:0 auto 10px}
+.sheetI h2{margin:0;font-size:28px}
+.sheetI .g{background:var(--cell);border-radius:12px;max-width:520px;margin:0 auto 14px}
+.sheetI h4{max-width:520px;margin:14px auto 6px;font-size:13px;color:var(--sec);text-transform:uppercase;letter-spacing:.4px;font-weight:400;padding:0 4px}
+.sheetI a{color:var(--tint)}
+.ask{position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+.ask>div{background:var(--cell);border-radius:16px 16px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 18px);width:100%;max-width:520px}
+.ask h3{margin:0 0 4px;font-size:19px}.ask p{margin:0 0 12px;color:var(--sec);font-size:15px}
+.ask .btns{display:flex;gap:8px;margin-top:12px}.ask .btns button{flex:1;height:46px;border:0;border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
+.ask .no{background:var(--fill2);color:var(--tint)}.ask .yes{background:var(--tint);color:var(--tintfg)}
+.ask input{width:100%;font:inherit;border:0;background:var(--fill2);border-radius:10px;padding:12px;color:var(--ink)}
+.tour{position:fixed;inset:0;z-index:20;touch-action:none}
+.tspot{position:absolute;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);transition:all .3s ease;pointer-events:none}
 .tbal{position:absolute;background:var(--cell);color:var(--ink);border-radius:14px;padding:14px 16px 10px;box-shadow:0 8px 30px rgba(0,0,0,.3);transition:top .3s ease}
-.tbal .tt{display:block;font-size:17px;margin-bottom:4px}
-.tbal .tx{margin:0 0 8px;font-size:15px;line-height:1.4;color:var(--sec)}
+.tbal b{display:block;font-size:17px;margin-bottom:4px}.tbal p{margin:0 0 8px;font-size:15px;line-height:1.4;color:var(--sec)}
 .tbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.tbar .lnk{min-height:40px;font-size:15px;color:var(--sec)}
-.tbar .tn{font-size:13px;color:var(--sec)}
-.tbar .btn{width:auto;height:36px;padding:0 18px;font-size:15px;border-radius:18px}
-.tarrow{position:absolute;width:14px;height:14px;background:var(--cell);transform:rotate(45deg)}
-.tarrow.up{top:-7px}.tarrow.down{bottom:-7px}
-#bigPost.act{margin:2px 0 0!important;padding:10px 14px;border-radius:12px;background:var(--tint);color:var(--tintfg);font-size:18px;font-weight:600;line-height:1.3;animation:pulse 1.6s ease-in-out infinite}
+.tbar .sk{border:0;background:none;color:var(--sec);font:inherit;font-size:15px;min-height:40px;cursor:pointer}
+.tbar .n{font-size:13px;color:var(--sec)}
+.tarrow{position:absolute;width:14px;height:14px;background:var(--cell);transform:rotate(45deg)}.tarrow.up{top:-7px}.tarrow.down{bottom:-7px}
+.now{margin:-2px 4px 0;font-size:15px;text-align:center;color:var(--sec);min-height:20px}.now b{color:var(--ink);font-weight:600}
+#doneTxt{margin:0;padding:10px 14px;border-radius:12px;background:var(--tint);color:var(--tintfg);font-size:18px;font-weight:600;line-height:1.3;text-align:center;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.75}}
-@media (prefers-reduced-motion:reduce){#bigPost.act{animation:none}.tspot,.tbal{transition:none}.sw,.sw span,.panel,.backdrop{transition:none}.more svg{animation:none}}
+@media (prefers-reduced-motion:reduce){#doneTxt{animation:none}.tspot,.tbal{transition:none}}
+.in{width:70px;text-align:right;font:inherit;font-size:16px;border:0;background:var(--fill2);border-radius:6px;padding:4px 6px;color:var(--ink)}
+.in.wide{width:150px}
+.lnk{border:0;background:none;color:var(--tint);font:inherit;font-size:15px;cursor:pointer;min-height:36px}
+.off{opacity:.5}
+button:disabled{cursor:default}
+.ask input{font-size:16px}
+.eggbox:active svg{transform:scale(.97);transition:transform .08s}.eggbox svg{transition:transform .15s}
+.eggbox{-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
-
-
-<div id="main" class="screen">
-  <div class="g chart"><button class="more-btn" id="moreBtn" aria-label="Inställningar"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="7.5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="16.5" cy="12" r="1.5" fill="currentColor"/></svg></button>
-    <div class="leg" id="leg"><span class="lg"><span class="lgl">Temperatur</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--water)" stroke-width="3" stroke-linecap="round"/></svg>Vatten</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3" stroke-linecap="round"/></svg>Vitan</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3" stroke-linecap="round"/></svg>Gulan</span></span><span class="lg"><span class="lgl">Koaguleringsgrad</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 5"/></svg>Vitan</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 5"/></svg>Gulan</span></span></div>
-    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Vattnets och gulans temperatur över tid"></svg></div>
-  </div>
-  <div class="xsec">
-    <div class="eggbox" id="eggBox" role="button" tabindex="0"><span class="eggact" id="eggAct" aria-hidden="true"></span><div class="big-time in"><b id="bigTime">00:00</b><span id="bigPre"></span></div><svg id="xsec" viewBox="0 0 236 142" role="img" aria-label="Tvärsnitt av ägget med temperatur och andel koagulerad i vitan och gulan"></svg></div>
-    <p class="xs" id="bigPost" style="text-align:center;margin:-4px 0 0"></p>
-    <p class="now" id="nowTxt" aria-live="polite"></p>
-  </div>
-  <div class="ctl">
-    <div class="khead"><span class="klab"><label for="tgt">Kokgrad</label><button class="lnk" id="kokInfo" aria-label="Vad är kokgrad?" ><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.3"/></svg></button></span><span id="tgtVal"></span></div>
-    <div class="kslide"><div class="bands" aria-hidden="true"><span style="flex:10"></span><span style="flex:11"></span><span style="flex:19"></span></div><input type="range" id="tgt" min="45" max="85" step="0.5" aria-describedby="tgtVal"></div>
-    <div class="pills">
-      <label class="pill wide" id="heatPill"><span id="heatTxt"></span><svg class="pchev" width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg><select id="heatSel" aria-label="Uppvärmning"></select></label>
-      <label class="pill"><span id="sizeTxt"></span><svg class="pchev" width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg><select id="sizeSel" aria-label="Storlek"><option value="S">Storlek S (50 g)</option><option value="M">Storlek M (58 g)</option><option value="L">Storlek L (68 g)</option><option value="XL">Storlek XL (76 g)</option></select></label>
-      <label class="pill"><span id="eggN"></span><svg class="pchev" width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg><select id="eggSel" aria-label="Antal ägg"><option value="1">1 ägg</option><option value="2">2 ägg</option><option value="3">3 ägg</option><option value="4">4 ägg</option><option value="5">5 ägg</option><option value="6">6 ägg</option><option value="7">7 ägg</option><option value="8">8 ägg</option><option value="9">9 ägg</option><option value="10">10 ägg</option><option value="11">11 ägg</option><option value="12">12 ägg</option><option value="13">13 ägg</option><option value="14">14 ägg</option><option value="15">15 ägg</option><option value="16">16 ägg</option><option value="17">17 ägg</option><option value="18">18 ägg</option><option value="19">19 ägg</option><option value="20">20 ägg</option><option value="21">21 ägg</option><option value="22">22 ägg</option><option value="23">23 ägg</option><option value="24">24 ägg</option></select></label>
-    </div>
-  </div>
-  <div id="runActions" hidden></div>
-
+<div class="app">
+  <div class="top"><button class="eggbtn" id="eggBtn" aria-label="Äggens storlek och antal"></button><button class="ibtn" id="iBtn" aria-label="Om appen och fysiken"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 10.5v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.3" r="1.3" fill="currentColor"/></svg></button>
+  <div class="eggbox" id="eggBox" role="button" tabindex="0" aria-label="Ägget: start, det kokar och stopp"><div class="bt"><b id="bigTime">00:00</b><span id="bigLbl">uppskattat</span></div><span class="eggact" id="eggAct">Start</span><svg id="xsec" viewBox="0 0 236 142" aria-hidden="true"></svg></div></div>
+  <p class="now" id="nowTxt" aria-live="polite"></p>
+  <p id="doneTxt" role="alert" hidden></p>
+  <div class="card"><div class="leg"><span class="lg"><span class="lgl">Temperatur</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--water)" stroke-width="3" stroke-linecap="round"/></svg>Vatten</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="3" stroke-linecap="round"/></svg>Vitan</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="3" stroke-linecap="round"/></svg>Gulan</span></span><span class="lg"><span class="lgl">Koaguleringsgrad</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--white)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="4 3"/></svg>Vitan</span><span class="li"><svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(--yolk)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="4 3"/></svg>Gulan</span></span></div><svg id="g" viewBox="0 0 360 400"></svg></div>
+  <p class="hint">Tryck på en fas för dess val, till exempel på rubriken. Dra i flikarna vid axlarna och i avsvalningens linje.</p>
+  <p class="note">Håll skärmen tänd och appen öppen medan äggen kokar, annars hörs inte larmet.</p>
 </div>
-<div class="panel" id="setPanel" role="dialog" aria-label="Inställningar" inert>
-  <div class="phead"><span class="gbar" aria-hidden="true"></span><div class="prow"><h2>Inställningar</h2><button class="lnk pclose" style="font-weight:600">Klar</button></div></div>
-  <div class="pbody" id="settings">
-
-  <h2 class="hd">Efter larmet</h2>
-  <div class="g"><div class="blk"><div class="seg" data-key="cool"><button data-v="leave">Häll av</button><button data-v="rinse">Häll av + kallt</button><button data-v="stay">Kvar i vattnet</button></div></div></div>
-  <p class="ft">”Häll av”: vattnet hälls av och äggen ligger kvar i kastrullen. ”Häll av + kallt”: äggen spolas i kallt vatten. ”Kvar i vattnet”: plattan stängs av vid larmet och äggen ligger kvar i det svalnande vattnet (appen räknar med upp till 20 min). Gulans mitt blir varmare en stund efteråt, och appen larmar så att eftervärmen tar den precis till målet.</p>
-<h2 class="hd">Ägg</h2>
-  <div class="g">
-    <label class="row">Äggens starttemperatur<span><input class="in" type="number" inputmode="decimal" data-key="eggT" id="i-eggT"> °C</span></label>
-    <label class="row">Rumstemperatur<span><input class="in" type="number" inputmode="decimal" data-key="roomT" id="i-roomT"> °C</span></label>
+<div class="sheetI" id="info" hidden><div class="hd"><h2>Om appen</h2><button class="btnS" id="iClose">Klar</button></div>
+  <div class="g" style="padding:12px 16px"><button class="btnS" id="tourAgain" style="width:100%">Visa guiden igen</button></div>
+  <div class="g" style="padding:4px 16px"><button class="lnk" id="resetBtn" style="width:100%;color:var(--red)">Återställ inställningar</button></div>
+  <h4>Kokgrad</h4><div class="g" style="padding:12px 16px;font-size:15px;line-height:1.45;display:flex;flex-direction:column;gap:8px"><p style="margin:0">Kokgraden anger hur mycket gulan har koagulerat, inte en temperatur som ska nås. Koaguleringen beror på både temperatur och tid.</p>
+  <p style="margin:0"><b>Kokgrad 63</b> betyder att gulans mitt koagulerar lika mycket som hos ett medelstort ägg (58 g) direkt från kylen som läggs i kokande vatten och spolas kallt när mitten precis når 63 °C.</p>
+  <p style="margin:0">Samma kokgrad ger därför samma gula, oavsett om du startar i kallt eller kokande vatten, kokar fullt eller sjuder. Appen räknar ut tiden så att det blir så.</p>
   </div>
-  <p class="ft">Ägg direkt från kylen håller ca 5 °C. Rumstemperaturen används när vattnet och äggen svalnar.</p>
-
-  <h2 class="hd">Vatten och spis</h2>
-  <div class="g">
-    <label class="row">Vattnets starttemperatur<span><input class="in" type="number" inputmode="decimal" data-key="waterT" id="i-waterT"> °C</span></label>
-    <label class="row">Vattenmängd<span><input class="in" type="number" inputmode="decimal" step="0.1" data-key="waterL" id="i-waterL"> l</span></label>
-    <label class="row">Spis<select data-key="stove" id="i-stove"><option value="ind">Induktion</option><option value="ker">Keramik</option><option value="gjut">Gjutjärn</option></select></label>
-    <label class="row">Jag trycker vid<select data-key="press" id="i-press"><option value="roll">Rullande kok</option><option value="bubb">Första bubblorna</option></select></label>
-    <label class="row">Efter kokning<select data-key="after" id="i-after"><option value="full">Fullt kok</option><option value="simmer">Sänker till sjud</option><option value="off">Stänger av plattan</option></select></label>
-  </div>
-
-  <h2 class="hd">Kokpunkt</h2>
-  <div class="g">
-    <div class="blk"><div class="seg" data-key="altMode"><button data-v="gps">Min position</button><button data-v="manual">Ange höjd själv</button></div></div>
-    <label class="row">Höjd över havet<span><input class="in" type="number" inputmode="numeric" data-key="alt" id="i-alt"> m</span></label>
-    <div id="gpsRows">
-      <div class="row"><span>Höjddata</span><span class="v">Open-Meteo</span></div>
-      <label class="row">API-nyckel<input class="in wide" type="text" placeholder="Valfri" data-key="apiKey" id="i-apiKey" autocomplete="off"></label>
-      <div class="row"><span id="gpsMsg" class="v" style="white-space:normal;font-size:15px">Höjden hämtas när du trycker.</span><button class="lnk" id="gpsBtn">Hämta höjd</button></div>
-    </div>
-    <div class="row"><b>Kokpunkt</b><b id="bpSet"></b></div>
-  </div>
-  <p class="ft" id="altFt"></p>
-
-  <h2 class="hd">Profiler</h2>
-  <div class="g" id="profList"></div>
-  <p class="ft">Tre profiler finns från början. Tiderna för induktion och gammaldags spis är uppskattade, så rätta dem med ”Det kokar redan” första gången. En egen profil sparas när du trycker ”Det kokar nu”. Den innehåller spis, vattnets starttemperatur och tiden till kok.</p>
-
-  <h2 class="hd">Fysiken bakom</h2>
-  <div class="g" style="padding:14px 16px;font-size:15px;line-height:1.45">
+  <h4>Fysiken bakom</h4><div class="g" style="padding:14px 16px;font-size:15px;line-height:1.45">
     <p style="margin:0 0 10px">Appen simulerar tre saker: hur vattnet värms, hur värmen leds in i ägget och hur äggets proteiner koagulerar. Värden med en siffra inom hakparentes kommer från källorna längst ner. Övriga värden är antaganden och samlas under ”Antaganden utan källa”.</p>
     <p style="margin:0 0 10px"><b>1. Kokpunkt.</b> Vatten kokar när ångtrycket når lufttrycket. Lufttrycket räknas från höjden h (i meter) med standardatmosfären: p = 1013,25·(1 − 2,25577·10⁻⁵·h)^5,25588 hPa<sup>[1]</sup>. Kokpunkten T fås sedan ur Clausius–Clapeyrons ekvation, 1/T = 1/373,15 K − R·ln(p/1013,25 hPa)/L, med ångbildningsvärmet L = 40,66 kJ/mol vid 100 °C<sup>[2]</sup>. Det ger 99,9 °C på 25 m och 93,2 °C på 2000 m. Vädret ändrar lufttrycket med några tiotal hPa, och enligt samma ekvation flyttar 10 hPa kokpunkten ungefär 0,3 °C. Därför används bara höjden.</p>
     <p style="margin:0 0 10px"><b>2. Uppvärmning.</b> Plattan antas ge konstant effekt efter en startfördröjning τ. Vattnets temperatur blir då T(t) = T₀ + K·(t − τ·(1 − e^(−t/τ))), där T₀ är starttemperaturen och K uppvärmningstakten. K bestäms av mellantiden: när du trycker att det kokar har vattnet nått kokpunkten, eller 6 °C under den om du trycker vid första bubblorna. Med en sparad uppvärmningsprofil kommer mellantiden från profilen. Kokar du ett annat antal ägg än i profilen skalas tiden efter fördröjningen med kvoten mellan vattnets och äggens sammanlagda värmekapacitet. Vatten har specifika värmen 4,18 J/(g·K)<sup>[2]</sup> och ägg 3,7 J/(g·K)<sup>[3]</sup>.</p>
@@ -283,57 +142,17 @@ input[type=range]{width:100%;accent-color:var(--tint);height:32px;margin:0}
     </ul>
     <p style="margin:0;font-size:13px;color:var(--sec)"><b>Källor</b><br>[1] <a href="https://www.engineeringtoolbox.com/air-altitude-pressure-d_462.html" style="color:var(--tint)">Engineering ToolBox: Atmospheric Pressure vs. Elevation above Sea Level</a><br>[2] <a href="https://saylordotorg.github.io/text_general-chemistry-principles-patterns-and-applications-v1.0/s34-appendix-f-properties-of-water.html" style="color:var(--tint)">Averill &amp; Eldredge, General Chemistry: Principles, Patterns, and Applications, appendix F: Properties of Water</a><br>[3] <a href="https://newton.ex.ac.uk/teaching/CDHW/egg" style="color:var(--tint)">C. D. H. Williams, The science of boiling an egg, University of Exeter</a><br>[4] <a href="https://doi.org/10.1038/s44172-024-00334-w" style="color:var(--tint)">E. Di Lorenzo m.fl., Periodic cooking of eggs, Communications Engineering 4, 5 (2025)</a><br>[5] <a href="https://www.fsis.usda.gov/sites/default/files/media_file/2021-06/03_Biology_Eggs_Final_04282021.pdf" style="color:var(--tint)">USDA Food Safety and Inspection Service: Biology of eggs</a><br>[6] <a href="https://doi.org/10.1007/s11483-010-9200-1" style="color:var(--tint)">C. Vega &amp; R. Mercadé-Prieto, Culinary Biophysics: On the Nature of the 6X °C Egg, Food Biophysics 6, 152–159 (2011)</a></p>
   </div>
-  <div class="g"><button class="row lnk" id="tourBtn" style="width:100%">Visa guiden igen</button></div>
-  <div class="g"><button class="row lnk" id="resetBtn" style="width:100%;color:var(--red)">Återställ inställningar</button></div>
-  </div>
+  
 </div>
-
-<div class="panel" id="infoPanel" role="dialog" aria-label="Kokgrad" inert>
-  <div class="phead"><span class="gbar" aria-hidden="true"></span><div class="prow"><h2>Kokgrad</h2><button class="lnk pclose" style="font-weight:600">Klar</button></div></div>
-  <div class="pbody">
-  <div style="font-size:16px;line-height:1.45;margin:0 4px;display:flex;flex-direction:column;gap:10px">
-  <p style="margin:0">Kokgraden anger hur mycket gulan har koagulerat, inte en temperatur som ska nås. Koaguleringen beror på både temperatur och tid.</p>
-  <p style="margin:0"><b>Kokgrad 63</b> betyder att gulans mitt koagulerar lika mycket som hos ett medelstort ägg (58 g) direkt från kylen som läggs i kokande vatten och spolas kallt när mitten precis når 63 °C.</p>
-  <p style="margin:0">Samma kokgrad ger därför samma gula, oavsett om du startar i kallt eller kokande vatten, kokar fullt eller sjuder. Appen räknar ut tiden så att det blir så.</p>
-  <p style="margin:0;font-size:13px;color:var(--sec)">Mer om fysiken finns längst ner under Inställningar.</p></div>
-  </div>
-</div>
-<div class="backdrop" id="backdrop"></div>
-<div id="shade" class="shade" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
-
 <script>
 {
-const DEF={target:63,size:'M',mode:'manual',profileId:null,eggT:5,roomT:20,waterT:10,waterL:1.5,eggs:4,stove:'ind',press:'roll',after:'full',altMode:'manual',alt:25,apiKey:'',cool:'rinse'};
-const band=t=>t<55?0:t<66?1:2;
-// Ungefärlig beskrivning av gulan efter högsta temperatur i mitten (samma zongränser som reglaget)
-const texture=t=>t<50?'rinnande, nästan rå gula':t<55?'rinnande gula':t<59?'krämig gula, rinner lite':t<64?'krämig gula':t<66?'krämig, nästan fast gula':t<70?'fast men saftig gula':t<75?'fast gula':'helt hårdkokt';
-const NAMES=['löskokt','krämig','hårdkokt'];
+const LAG={ind:15,ker:90,gjut:180},RATE={ind:16,ker:11,gjut:9},WEIGHT={S:50,M:58,L:68,XL:76};
 const STOVE={ind:'Induktion',ker:'Keramik',gjut:'Gjutjärn'};
-const LAG={ind:15,ker:90,gjut:180};
-const RATE={ind:16,ker:11,gjut:9};
-const WEIGHT={S:50,M:58,L:68,XL:76};
-// Äggets termiska egenskaper enligt C. D. H. Williams (Univ. of Exeter), "The science of boiling an egg":
-// densitet 1,038 g/cm³, värmeledningsförmåga 5,4e-3 W/(cm·K), specifik värme 3,7 J/(g·K).
+const band=t=>t<55?0:t<66?1:2,NAMES=['löskokt','krämig','hårdkokt'];
+const texture=t=>t<50?'rinnande, nästan rå gula':t<55?'rinnande gula':t<59?'krämig gula, rinner lite':t<64?'krämig gula':t<66?'krämig, nästan fast gula':t<70?'fast men saftig gula':t<75?'fast gula':'helt hårdkokt';
+const heatCap=(liters,n,m)=>liters*4186+n*m*3.7;
+let cache={};
 const RHO=1038,KEGG=0.54,CEGG=3700,ALPHA=KEGG/(RHO*CEGG),NODES=24;
-let S={...DEF},P=[],run=null,timer=null,lastDraw=0,audio=null,wake=null,beepT=null,cache={};
-const $=id=>document.getElementById(id);
-
-// Färdiga profiler. Tiderna för spisarna är uppskattningar (1,5 l vatten från 10 °C och 4 M-ägg,
-// ca 640 kJ till kokpunkten: induktion ca 1,8 kW effektivt ≈ 6 min, gjutjärnsplatta ca 1 kW + trög start ≈ 11 min).
-const BUILTIN=[
-  {id:'b-kok',name:'Lägg äggen i kokande vatten',boiling:true,stove:'ind',waterT:100,waterL:1.5,press:'roll',boilTime:0},
-  {id:'b-ind',name:'Induktion (uppskattad)',stove:'ind',waterT:10,waterL:1.5,eggs:4,m:58,press:'roll',boilTime:360},
-  {id:'b-gjut',name:'Gammaldags spis (uppskattad)',stove:'gjut',waterT:10,waterL:1.5,eggs:4,m:58,press:'roll',boilTime:660}];
-function load(){try{const o=JSON.parse(localStorage.getItem('agg.s')||'{}');
-  // Äldre versioner: kylskåp ja/nej + kylskåpstemperatur, och egen vikt
-  if(o.eggT==null&&'fridge' in o)o.eggT=o.fridge===false?(o.roomT??20):(o.fridgeT??5);delete o.fridge;delete o.fridgeT;delete o.weight;
-  S={...DEF,...o};P=JSON.parse(localStorage.getItem('agg.p')||'[]')}catch(e){}
-  if(!S.seeded){P=[...BUILTIN.map(x=>({...x})),...P.filter(x=>!BUILTIN.some(b=>b.id===x.id))];S.seeded=1;save()}}
-function save(){try{localStorage.setItem('agg.s',JSON.stringify(S));localStorage.setItem('agg.p',JSON.stringify(P))}catch(e){}}
-const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
-const fmtShort=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const deg=(t,d=0)=>t.toFixed(d).replace('.',',')+' °C';
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // Kokpunkt från höjd: standardatmosfär + Clausius–Clapeyron
 function boilPoint(alt){const p=1013.25*Math.pow(1-2.25577e-5*alt,5.25588);return 1/(1/373.15-8.314*Math.log(p/1013.25)/40660)-273.15}
@@ -439,73 +258,233 @@ function findAlarm(p){
   if(!unreach)for(let i=0;i<22;i++){const m=(lo+hi)/2;if(simulate(p,m).D>=goal)hi=m;else lo=m}
   cache={key,A:hi,unreach};return hi;
 }
-function eggMass(){return WEIGHT[S.size]||58}
-function curProfile(){return P.find(x=>x.id===S.profileId)||null}
-// Värmekapacitet för vatten + ägg (J/K). Vatten 4,186 J/(g·K), ägg 3,7 J/(g·K) (Williams).
-const heatCap=(liters,n,m)=>liters*4186+n*m*3.7;
-// Fler ägg i kastrullen gör uppvärmningen långsammare: delen efter spisens startfördröjning skalas
-// med kvoten mellan värmekapaciteterna. Används bara med en sparad uppvärmningsprofil, där tiden kommer från profilen.
-function eggRatio(pr){const L=+pr.waterL||1.5,n0=pr.eggs??S.eggs,m0=pr.m??eggMass();return heatCap(L,S.eggs,eggMass())/heatCap(L,n0,m0)}
-function profileTp(pr){if(pr.boiling)return 1;const lag=LAG[pr.stove];return lag+(pr.boilTime-lag)*eggRatio(pr)}
-function baseParams(){
-  const auto=S.mode==='auto'&&curProfile(),pr=auto?curProfile():{stove:S.stove,waterT:S.waterT,press:S.press,waterL:S.waterL};
-  const Tb=boilPoint(+S.alt||0),drop=pr.press==='bubb'?6:0,boil=auto&&pr.boiling,T0=boil?Tb:+pr.waterT;
-  const est=LAG[pr.stove]+(Tb-drop-T0)/(RATE[pr.stove]/60)*heatCap(+S.waterL||1.5,S.eggs,eggMass())/heatCap(1.5,4,58);
-  const p={m:eggMass(),egg0:+S.eggT,room:+S.roomT,Tb,T0,lag:boil?1:LAG[pr.stove],drop,boilStart:!!boil,after:S.after,n:S.eggs,L:+pr.waterL||+S.waterL||1.5,cool:S.cool,target:+S.target,
-    tp:auto?profileTp(pr):est};
-  // Plattans effektiva effekt räknas baklänges ur uppvärmningen. Vid kokande vatten finns ingen
-  // uppvärmning att räkna på, då används senast beräknade effekt (eller 1,8 kW om ingen finns).
-  p.P=boil?(+S.lastP||P_EFF):plateP(p);
-  return p;
-}
-// Effektiv effekt i vattnet (W): P = K·C, där K är uppvärmningstakten efter spisens fördröjning
-// (T(t) = T0 + K·(t − τ(1 − e^(−t/τ))), ankrad i trycktiden) och C vattnets + äggens värmekapacitet.
-function profP(x){const lag=LAG[x.stove];return plateP({tp:x.boilTime,lag,Tb:boilPoint(+S.alt||0),drop:x.press==='bubb'?6:0,T0:+x.waterT,L:+x.waterL||1.5,n:x.eggs??S.eggs,m:x.m??eggMass()})}
-function plateP(p){const f=p.tp-p.lag*(1-Math.exp(-p.tp/p.lag));return (p.Tb-p.drop-p.T0)/f*heatCap(p.L,p.n,p.m)}
 
-// ---------- Hem ----------
-function renderSeg(){document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S[s.dataset.key]===b.dataset.v))))}
-function renderControls(){
-  if(S.mode==='auto'&&!curProfile())S.mode='manual';
-  renderSeg();
-  const tg=run?run.p.target:+S.target,b=band(tg);
-  if(document.activeElement!==$('tgt'))$('tgt').value=tg;$('tgtVal').textContent=fmtK(tg)+' · '+NAMES[b];
-  document.querySelectorAll('.bands span').forEach((s,i)=>s.classList.toggle('on',i===b));
-  const opts='<option value="manual">Manuellt: tryck då det kokar</option>'+P.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
-  if($('heatSel').__o!==opts){$('heatSel').innerHTML=opts;$('heatSel').__o=opts}
-  $('heatSel').value=run?(run.auto?run.profile.id:'manual'):S.mode==='auto'?S.profileId:'manual';
-  const hs=$('heatSel');$('heatTxt').textContent=hs.value==='manual'?'Manuellt':hs.selectedIndex>=0?hs.options[hs.selectedIndex].text:'';
-  $('eggN').textContent=S.eggs+' ägg';$('eggSel').value=S.eggs;$('sizeTxt').textContent='Storlek '+S.size;$('sizeSel').value=S.size;
-  // Under kokningen går uppvärmningen inte att byta; kokgrad, storlek och antal går att ändra
-  const lock=!!run;hs.disabled=lock;
-  document.querySelector('.ctl').classList.toggle('lock',lock);
+function mix(a,b,f){const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),x=h(a),y=h(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*f).toString(16).padStart(2,'0')).join('')}
+const EGG='M60 5C89 5 113 48 113 85C113 115 89 133 60 133C31 133 7 115 7 85C7 48 31 5 60 5Z';
+// Tvärsnitt i äggform: vitans skal som skalade äggkonturer, gulans skal som cirklar. Färg efter koaguleringsgrad.
+function eggSVG(sn,labels){
+  const N=NODES;let out=`<ellipse cx="60" cy="135" rx="34" ry="4" fill="#000" opacity=".1"/>`,wSum=0,wSet=0,ySum=0,ySet=0;
+  for(let i=N-1;i>IYOLK;i--){const f=sn?1-Math.exp(-sn.K[i]):0,sc=Math.min(1,(i+.5)/(N-1));
+    out+=`<path d="${EGG}" transform="translate(60 86) scale(${sc.toFixed(3)}) translate(-60 -86)" fill="${mix('#D3E2EC','#FFFFFF',f)}"${i===N-1?' stroke="#000" stroke-opacity=".1" stroke-width="1.5"':''}/>`;
+    const v=(i+.5)**2;wSum+=v;wSet+=v*f}
+  for(let i=IYOLK;i>=0;i--){const f=sn?1-Math.exp(-sn.D[i]):0,r=30*Math.min(1,(i+.5)/(IYOLK+.5));
+    out+=`<circle cx="60" cy="86" r="${r.toFixed(2)}" fill="${mix('#F29A00','#F5D46E',f)}"/>`;
+    const v=(i+.5)**2;ySum+=v;ySet+=v*f}
+  const yd=ySet/ySum;eggSVG.w=wSet/wSum;eggSVG.y=yd;
+  out+=`<circle cx="60" cy="86" r="30" fill="none" stroke="#8A4A00" stroke-opacity=".2" stroke-width="1.2"/><ellipse cx="49" cy="75" rx="9" ry="5" transform="rotate(-32 49 75)" fill="#FFF" opacity="${(0.55*(1-yd)+0.08).toFixed(2)}"/>`;
+  if(labels&&sn){const w=Math.round(100*wSet/wSum),y=Math.round(100*yd);
+    out+=`<text x="60" y="34" text-anchor="middle" font-size="14" font-weight="700" fill="#2C2C2E">${w} %</text><text x="60" y="48" text-anchor="middle" font-size="11" fill="#48484A">${Math.round(sn.T[IWHITE])}°</text>`+
+      `<text x="60" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#3D2200">${y} %</text><text x="60" y="102" text-anchor="middle" font-size="11" fill="#3D2200">${Math.round(sn.T[0])}°</text>`}
+  return out;
 }
-function render(){if(run)tick(true);else renderIdle()}
-// Storlek eller antal ändrat under kokningen: räkna om med de nya äggen. I Auto, innan det kokar,
-// räknas även tiden till kok om (fler ägg värms långsammare).
+
+const $=id=>document.getElementById(id);
+const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const fmtS=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const f1=v=>String(Math.round(v*10)/10).replace('.',',');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+// ---------- Inställningar och profiler ----------
+// method: hur appen vet när vattnet kokar. manual = du trycker (tiden uppskattas från spisen), profile = sparad uppvärmning, boiling = äggen läggs i kokande vatten.
+const DEF={method:'manual',stove:'ker',profileId:'b-ind',press:'roll',altMode:'manual',apiKey:'',waterT:10,eggT:5,alt:25,target:63,after:'full',cool:'rinse',coolT:15,airT:30,tau:2400,waterL:1.5,size:'M',eggs:4,roomT:20};
+// Färdiga profiler. Tiderna är uppskattningar (1,5 l vatten från 10 °C och 4 M-ägg).
+const BUILTIN=[{id:'b-ind',name:'Induktion (uppskattad)',stove:'ind',waterT:10,waterL:1.5,eggs:4,m:58,press:'roll',boilTime:360},
+  {id:'b-gjut',name:'Gammaldags spis (uppskattad)',stove:'gjut',waterT:10,waterL:1.5,eggs:4,m:58,press:'roll',boilTime:660}];
+let S={...DEF},P=BUILTIN.map(x=>({...x})),run=null,timer=null,audio=null,wake=null,beepT=null;
+function load(){try{const o=JSON.parse(localStorage.getItem('agg.s')||'{}');
+    // Från förra versionen: mode manual/auto + profil, och kylskåp/egen vikt i ännu äldre
+    if(o.method==null&&o.mode)o.method=o.mode==='auto'?(o.profileId==='b-kok'?'boiling':'profile'):'manual';
+    if(o.eggT==null&&'fridge' in o)o.eggT=o.fridge===false?(o.roomT??20):(o.fridgeT??5);
+    if(o.profileId==='b-kok')o.profileId='b-ind';
+    S={...DEF,...o};
+    const q=JSON.parse(localStorage.getItem('agg.p')||'null');if(q)P=q.filter(x=>!x.boiling)}catch(e){}}
+function save(){try{localStorage.setItem('agg.s',JSON.stringify(S));localStorage.setItem('agg.p',JSON.stringify(P))}catch(e){}}
+const curPr=()=>S.method==='profile'?(P.find(x=>x.id===S.profileId)||P[0]||null):null;
+const eggMass=()=>WEIGHT[S.size]||58;
+function eggRatio(pr){const L=+pr.waterL||1.5;return heatCap(L,S.eggs,eggMass())/heatCap(L,pr.eggs??4,pr.m??58)}
+function profileTp(pr){const lag=LAG[pr.stove];return lag+(pr.boilTime-lag)*eggRatio(pr)}
+// Effektiv effekt i vattnet (W) räknad baklänges ur uppvärmningen: P = K·C
+function plateP(p){const f=p.tp-p.lag*(1-Math.exp(-p.tp/p.lag));return (p.Tb-p.drop-p.T0)/f*heatCap(p.L,p.n,p.m)}
+function params(){const pr=curPr(),Tb=boilPoint(+S.alt||0),m=eggMass(),boil=S.method==='boiling';let T0,L,lag,tp,drop=0;
+  if(boil){T0=Tb;L=+S.waterL;lag=1;tp=1}
+  else if(pr){drop=pr.press==='bubb'?6:0;T0=+pr.waterT;L=+pr.waterL||1.5;lag=LAG[pr.stove];tp=profileTp(pr)}
+  else{T0=+S.waterT;L=+S.waterL;lag=LAG[S.stove];drop=S.press==='bubb'?6:0;tp=lag+(Tb-drop-T0)/(RATE[S.stove]/60)*heatCap(L,S.eggs,m)/heatCap(1.5,4,58)}
+  const p={m,egg0:+S.eggT,room:+S.roomT,Tb,T0,lag,drop,boilStart:boil,after:S.after,n:S.eggs,L,cool:S.cool,target:+S.target,tp,coolT:+S.coolT,airT:+S.airT,tauOff:+S.tau};
+  p.P=boil?(+S.lastP||P_EFF):plateP(p);return p}
+// Under kokningen följer valen för kokning, avsvalning, kokgrad och rum med; uppvärmningen ligger fast.
+function syncRun(){run.p={...run.p,after:S.after,cool:S.cool,coolT:+S.coolT,airT:+S.airT,tauOff:+S.tau,target:+S.target,room:+S.roomT}}
 function eggsChanged(){if(!run)return;run.p={...run.p,m:eggMass(),n:S.eggs};
-  if(run.auto&&!run.pressed&&run.phase==='heat'&&!run.profile.boiling)run.p.tp=profileTp(run.profile);
-  cache={};saveRun()}
-// Före start: prognos för hela förloppet och ägget som det blir
-function renderIdle(){
-  renderControls();renderActions();
-  const pr=S.mode==='auto'?curProfile():null,p=baseParams(),A=findAlarm(p);
-  $('main').classList.add('idle');$('bigPost').classList.remove('act');
-  $('bigPre').textContent=pr?'koktid':'uppskattat';$('bigTime').textContent=fmt(A);
-  let ft='';
-  if(pr&&!pr.boiling&&pr.eggs!=null&&pr.eggs!==S.eggs)ft=`Tiden till kok är justerad för ${S.eggs} ägg (profilen: ${pr.eggs})`;
-  if(cache.unreach){ft=`Med avstängd platta svalnar vattnet innan gulan når kokgrad ${fmtK(+S.target)}`;$('bigTime').textContent='–'}
-  else if(cache.over)ft=`Med ”Kvar i vattnet” blir gulan ca ${deg(cache.over)} även om plattan stängs av när det kokar`;
-  $('bigPost').textContent=ft;
-  const sim=simulate(p,A,true,A+1200);
-  drawXsec(sim.snap);
-  const hint=pr&&pr.boiling?'Lägg i äggen och tryck på ägget samtidigt.':S.started?'':'Kallt vatten, plattan på, tryck på ägget. Håll skärmen tänd, annars hörs inte larmet.';
-  $('nowTxt').innerHTML=hint?`<span class="xs" style="font-size:14px">${esc(hint)}</span>`:`Målbild: <b>${esc(texture(+S.target))}</b>.`;
-  drawChart(sim.series,null,A,p);
+  if(run.method==='profile'&&!run.pressed&&run.phase==='heat'&&run.profile)run.p.tp=profileTp(run.profile);cache={};saveRun()}
+const BOIL={full:'Fullt kok',simmer:'Sjud',off:'Plattan av'},COOL={rinse:'Spola kallt',leave:'Häll av',stay:'Kvar i vattnet'};
+
+// ---------- Ritning ----------
+const W=360,H=400,Lm=30,Rm=8,Tp=40,Bm=22;let XM=1200,A=0,R=null,selBand=null,drag=null,dragInfo='',previewTo=0,lastFull=0;
+const X=t=>Lm+(W-Lm-Rm)*t/XM,Y=v=>Tp+(H-Tp-Bm)*(1-v/105),vY=py=>(1-(py-Tp)/(H-Tp-Bm))*105;
+const now=()=>(Date.now()-run.t0)/1000;
+function compute(){let p;if(run){syncRun();p=run.p}else p=params();
+  A=findAlarm(p)+(run?run.extra:0);if(run)run.A=A;
+  R=simulate(p,A,true,A+1200);XM=Math.max(720,Math.ceil((A+540)/120)*120);return p}
+function drawEgg(sn){const egg=eggSVG(sn,false),w=Math.round(100*eggSVG.w),y=Math.round(100*eggSVG.y),ox=58;
+  $('xsec').innerHTML=`<g transform="translate(${ox} 0)">${egg}</g>`+
+   `<path d="M${ox+12} 104 L${ox-3} 104" stroke="var(--sec)" stroke-width=".8"/><circle cx="${ox+12}" cy="104" r="2" fill="var(--sec)"/>`+
+   `<path d="M${ox+82} 100 L${ox+123} 100" stroke="var(--sec)" stroke-width=".8"/><circle cx="${ox+82}" cy="100" r="2" fill="#4A2600"/>`+
+   `<text x="${ox-5}" y="99" text-anchor="end" font-size="8.5" font-weight="600" fill="var(--ink)">Vitan</text><text x="${ox-5}" y="112" text-anchor="end" font-size="7.5" fill="var(--sec)">${w} %</text><text x="${ox-5}" y="121" text-anchor="end" font-size="7.5" fill="var(--sec)">koagulerat</text>`+
+   `<text x="${ox+125}" y="95" font-size="8.5" font-weight="600" fill="var(--ink)">Gulan</text><text x="${ox+125}" y="108" font-size="7.5" fill="var(--sec)">${y} %</text><text x="${ox+125}" y="117" font-size="7.5" fill="var(--sec)">koagulerat</text>`}
+function render(){const p=compute(),Tb=p.Tb,tb=R.tBoil,s=R.series,t=run?now():null,heatLocked=!!run;lastFull=Date.now();
+  $('eggBtn').innerHTML=`${S.eggs} ägg · ${S.size}<svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>`;
+  // Ägget: före start som det blir, under kokningen som det är nu (eller målbilden medan kokgraden dras)
+  const pv=Date.now()<previewTo;
+  drawEgg(!run||pv?R.snap:simulate(p,A,false,Math.min(t,A+1190)).snap);
+  // Statusrad under ägget
+  let st='';
+  if(pv||!run){st=`Målbild: <b>${esc(texture(+S.target))}</b>.`;
+    if(!run&&cache.unreach)st='Med avstängd platta svalnar vattnet innan gulan når kokgraden.';
+    else if(!run&&cache.over)st=`Med ”Kvar i vattnet” blir gulan ca ${Math.round(cache.over)} °C även om plattan stängs av när det kokar.`}
+  else if(run.phase==='done'){const k=kokOf(R.D);st=`Kokgrad ${fmtK(k)}: <b>${esc(texture(k))}</b>.`}
+  else{const k=kokOf(simulate(p,Math.max(t,1)).D);st=k<45?'Upptaget nu: gulan är fortfarande rå.':`Upptaget nu: <b>${esc(texture(k))}</b> (kokgrad ${fmtK(k)}).`}
+  $('nowTxt').innerHTML=st;
+  // Faserna som band. Rubrikerna överst har minst 84 enheters bredd, så att även en kort fas går att trycka på.
+  const pr=run?run.profile:curPr(),meth=run?run.method:S.method,boilM=meth==='boiling';
+  const heatTxt=boilM?'kokande vatten':pr?pr.name.replace(' (uppskattad)','')+' · '+fmtS(tb):STOVE[run?run.stove:S.stove]+(run&&run.pressed?' · ':' · ca ')+fmtS(tb);
+  const bands=[['heat',0,tb,'Uppvärmning',heatTxt],['boil',tb,A,'Kokning',BOIL[S.after]+' · '+fmtS(A-tb)],['cool',A,XM,'Avsvalning',COOL[S.cool]]];
+  const bw=bands.map(([k,a,b])=>X(Math.max(a,b))-X(a)),MINW=84,tot=W-Lm-Rm;let hw=bw.map(w=>Math.max(MINW,w));
+  for(let it=0;it<5;it++){const ex=hw.reduce((a,b)=>a+b,0)-tot;if(ex<=0.5)break;const room=hw.map(w=>Math.max(0,w-MINW)),rs=room.reduce((a,b)=>a+b,0);if(!rs)break;hw=hw.map((w,i)=>w-ex*room[i]/rs)}
+  let hx=Lm;const hpos=hw.map(w=>{const x=hx;hx+=w;return x});
+  let g=bands.map(([k,a,b,n,d],i)=>{const x0=X(a),wd=bw[i],on=selBand===k,h0=hpos[i],hW=hw[i],cx=h0+hW/2;
+    return `<g data-band="${k}" style="cursor:pointer"><rect x="${x0}" y="38" width="${wd}" height="${H-Bm-38}" fill="var(--${k})"/>`+
+      `<rect x="${h0+1}" y="2" width="${hW-2}" height="34" rx="8" fill="var(--${k})" ${on?'stroke="var(--tint)" stroke-width="2"':''}/>`+
+      `<text x="${cx-5}" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${n}</text><path d="M${cx-5+n.length*2.9+4} 11.5 l3 3 l3 -3" fill="none" stroke="var(--sec)" stroke-width="1.2" stroke-linecap="round"/>`+
+      `<text x="${cx}" y="29" text-anchor="middle" font-size="9" fill="var(--sec)">${hW<110?d.split(' · ').pop():d}</text>`+
+      (on?`<rect x="${x0}" y="38" width="${wd}" height="${H-Bm-38}" fill="none" stroke="var(--tint)" stroke-width="2"/>`:'')+`</g>`}).join('');
+  g+=[0,50,100].map(v=>`<line x1="${Lm}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--sep)" stroke-width=".5" pointer-events="none"/><text x="${Lm-4}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="var(--sec)">${v}</text>`).join('')+
+    `<text x="2" y="${Y(105)+10}" font-size="9" fill="var(--sec)">°C/%</text>`+Array.from({length:Math.floor(XM/120)},(_,i)=>i*120).map(q=>`<text x="${X(q)}" y="${H-7}" text-anchor="middle" font-size="10" fill="var(--sec)">${q/60}</text>`).join('')+`<text x="${W-Rm}" y="${H-7}" text-anchor="end" font-size="10" fill="var(--sec)">min</text>`;
+  g+=`<line x1="${Lm}" x2="${W-Rm}" y1="${Y(Tb)}" y2="${Y(Tb)}" stroke="var(--water)" stroke-width=".8" stroke-dasharray="4 4" opacity=".7" pointer-events="none"/>`+
+     `<text x="${W-Rm-4}" y="${Y(Tb)-4}" text-anchor="end" font-size="9" fill="var(--water)" pointer-events="none">kokpunkt ${f1(Tb)} °C</text>`+
+     `<line x1="${Lm}" x2="${W-Rm}" y1="${Y(S.target)}" y2="${Y(S.target)}" stroke="var(--yolk)" stroke-width=".8" stroke-dasharray="1 4" opacity=".55" pointer-events="none"/>`;
+  // kurvor; under kokningen är det som har hänt heldraget och prognosen blekare
+  const path=(k,a,b)=>{let d='',pen=false;for(const q of s){if(q.t>XM||q.t>b)break;if(q.t<a)continue;const v=q[k];if(v==null){pen=false;continue}d+=(pen?'L':'M')+X(q.t).toFixed(1)+' '+Y(v).toFixed(1);pen=true}return d};
+  const T=t==null?-1:t,line=(k,c,w,extra='')=>`<path d="${path(k,0,T)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${extra} pointer-events="none"/><path d="${path(k,Math.max(0,T-5),1e9)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${extra} opacity="${run?.4:1}" pointer-events="none"/>`;
+  if(S.cool!=='stay'){const v=S.cool==='rinse'?S.coolT:S.airT;g+=`<line x1="${X(A)}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--water)" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round" pointer-events="none"/>`}
+  g+=line('wx','var(--white)',1.6,'stroke-dasharray="4 3"')+line('yx','var(--yolk)',1.6,'stroke-dasharray="4 3"')+line('w','var(--water)',3)+line('e','var(--white)',2.2)+line('c','var(--yolk)',3)+
+     `<path d="${path('c',0,1e9)}" fill="none" stroke="transparent" stroke-width="20" data-tap="egg"/><path d="${path('e',0,1e9)}" fill="none" stroke="transparent" stroke-width="16" data-tap="egg"/>`+
+     `<line x1="${X(A)}" x2="${X(A)}" y1="${Tp}" y2="${H-Bm}" stroke="var(--tint)" stroke-width="1.2" pointer-events="none"/>`+
+     (run?`<line x1="${X(t)}" x2="${X(t)}" y1="${Tp}" y2="${H-Bm}" stroke="var(--ink)" stroke-width="1.2" pointer-events="none"/>`:'');
+  // flikar att dra
+  const tab=(id,x,yy,txt,c,wd=30)=>`<g data-h="${id}" style="cursor:ns-resize"><rect x="${x-wd/2-8}" y="${yy-18}" width="${wd+16}" height="36" fill="transparent"/><rect x="${x-wd/2}" y="${yy-10}" width="${wd}" height="20" rx="10" fill="${c}"/><text x="${x}" y="${yy+4}" text-anchor="middle" font-size="11" font-weight="600" fill="#FFF">${txt}</text></g>`;
+  const locked=(x,yy,txt,c,wd=30)=>`<g data-band="heat" opacity=".55"><rect x="${x-wd/2}" y="${yy-10}" width="${wd}" height="20" rx="10" fill="${c}"/><text x="${x}" y="${yy+4}" text-anchor="middle" font-size="11" font-weight="600" fill="#FFF">${txt}</text></g>`;
+  g+=(pr||boilM||heatLocked?locked(Lm+14,Y(p.T0),Math.round(p.T0)+'°','var(--water)'):tab('wT0',Lm+14,Y(S.waterT),Math.round(S.waterT)+'°','var(--water)'))+
+     (heatLocked?locked(Lm+48,Y(p.egg0),Math.round(p.egg0)+'°','var(--yolk)'):tab('eT0',Lm+48,Y(S.eggT),Math.round(S.eggT)+'°','var(--yolk)'));
+  g+=tab('target',W-Rm-20,Y(S.target),fmtK(S.target),'var(--yolk)',36);
+  if(S.cool==='stay'){const q=s.filter(z=>z.t<=XM-30).pop();if(q&&q.w!=null)g+=`<g data-h="tau" style="cursor:ns-resize"><circle cx="${X(q.t)}" cy="${Y(q.w)}" r="22" fill="transparent"/><circle cx="${X(q.t)}" cy="${Y(q.w)}" r="8" fill="var(--cell)" stroke="var(--water)" stroke-width="3.5"/></g>`}
+  else{const v=S.cool==='rinse'?S.coolT:S.airT;g+=tab('coolT',W-Rm-70,Y(v),(S.cool==='rinse'?'vatten ':'luft ')+Math.round(v)+'°','var(--water)',S.cool==='rinse'?62:52)}
+  if(drag&&dragInfo)g+=`<g pointer-events="none"><rect x="${W/2-120}" y="${Tp+2}" width="240" height="26" rx="13" fill="var(--ink)" opacity=".85"/><text x="${W/2}" y="${Tp+19}" text-anchor="middle" font-size="12" fill="var(--bg)">${esc(dragInfo)}</text></g>`;
+  $('g').innerHTML=g;
+  renderTime();
 }
-// Visar ägget som det blir (vid målet) en stund medan man drar i kokgraden
-let previewTo=0;
-function showTarget(p,A){const sn=simulate(p,A,false,A+1200).snap;drawXsec(sn);$('nowTxt').innerHTML=`Målbild: <b>${esc(texture(p.target))}</b> (kokgrad ${fmtK(p.target)}).`}
+// Tiden i ägget och knappens text uppdateras fyra gånger i sekunden
+function renderTime(){
+  const ea=$('eggAct');
+  if(!run){$('bigTime').textContent=cache.unreach?'–':fmt(A);$('bigLbl').textContent='uppskattat';if(!stopArm)ea.textContent='Start';$('doneTxt').hidden=true;return}
+  const t=now(),ph=run.phase;
+  if(ph==='heat'&&run.method==='manual'){$('bigTime').textContent=fmt(t);$('bigLbl').textContent='sedan start'}
+  else if(ph==='heat'){$('bigTime').textContent=fmt(run.p.tp-t);$('bigLbl').textContent='till kok (ca)'}
+  else if(ph==='boil'){$('bigTime').textContent=fmt(run.A-t);$('bigLbl').textContent='kvar'}
+  else{$('bigTime').textContent=fmt(t-run.A);$('bigLbl').textContent='sedan larmet'}
+  if(!stopArm)ea.textContent=ph==='done'?'Stäng':ph==='heat'?(run.method==='manual'?'Det kokar':'Kokar redan'):'Stopp';
+  const d=$('doneTxt');d.hidden=ph!=='done';
+  if(ph==='done')d.textContent=S.cool==='rinse'?'Klart! Häll av vattnet och spola äggen i kallt vatten.':S.cool==='stay'?'Klart! Stäng av plattan och låt äggen ligga kvar i vattnet.':'Klart! Häll av vattnet och låt äggen ligga kvar i kastrullen.';
+}
+
+// ---------- Dra i grafen ----------
+const pt=e=>{const b=$('g').getBoundingClientRect();return {x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height}};
+let raf=0,last=null;
+function apply(id,p){
+  if(id==='wT0'){S.waterT=Math.round(cl(vY(p.y),1,95));dragInfo='Vattnets starttemperatur '+S.waterT+' °C'}
+  if(id==='eT0'){S.eggT=Math.round(cl(vY(p.y),1,30));dragInfo='Äggens starttemperatur '+S.eggT+' °C'}
+  if(id==='target'){S.target=Math.round(cl(vY(p.y),45,85)*2)/2;dragInfo='Kokgrad '+fmtK(S.target)+' · '+NAMES[band(S.target)];if(run)previewTo=Date.now()+60000}
+  if(id==='coolT'){if(S.cool==='rinse'){S.coolT=Math.round(cl(vY(p.y),0,30));dragInfo='Kallt vatten '+S.coolT+' °C'+(S.coolT<=3?' (isvatten)':'')}
+    else{S.airT=Math.round(cl(vY(p.y),15,50));dragInfo='Luft runt äggen '+S.airT+' °C'}}
+  if(id==='tau'){// lägre punkt = snabbare avsvalning (utan lock), högre = långsammare
+    const q=R.series.filter(z=>z.t<=XM-30).pop(),dtc=q.t-A,T1=boilPoint(+S.alt||0),v=cl(vY(p.y),S.roomT+1,T1-.5);
+    S.tau=Math.round(cl(-dtc/Math.log((v-S.roomT)/(T1-S.roomT)),300,7200)/60)*60;dragInfo='Avsvalning: tidskonstant '+Math.round(S.tau/60)+' min'}
+}
+$('g').addEventListener('pointerdown',e=>{const h=e.target.closest('[data-h]');
+  if(h){e.preventDefault();drag={id:h.dataset.h};$('g').setPointerCapture(e.pointerId);apply(drag.id,pt(e));render();return}
+  const t=e.target.closest('[data-tap]');if(t){openPop(t.dataset.tap,e);return}
+  const b=e.target.closest('[data-band]');if(b)openPop(b.dataset.band,e)});
+$('g').addEventListener('pointermove',e=>{if(!drag)return;last=pt(e);if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(drag){apply(drag.id,last);render()}})});
+const endDrag=()=>{if(!drag)return;drag=null;dragInfo='';save();if(run){if(previewTo>Date.now())previewTo=Date.now()+1500;saveRun();setTimeout(()=>run&&render(),1600)}render()};
+$('g').addEventListener('pointerup',endDrag);$('g').addEventListener('pointercancel',endDrag);
+
+// ---------- Rutor ----------
+function closePop(){document.querySelectorAll('.pop,.shade').forEach(x=>x.remove());if(selBand){selBand=null;render()}}
+function openPop(kind,e){document.querySelectorAll('.pop,.shade').forEach(x=>x.remove());
+  selBand=['heat','boil','cool'].includes(kind)?kind:null;render();
+  const sh=document.createElement('div');sh.className='shade';sh.onpointerdown=ev=>{ev.preventDefault();closePop()};document.body.appendChild(sh);
+  const p=document.createElement('div');p.className='pop';const opt=(k,list)=>`<div class="opts" data-k="${k}">${list.map(([v,t,d])=>`<button data-v="${v}">${t}<span>${d}</span></button>`).join('')}</div>`;
+  const step=(key,val,label)=>`<div class="r">${label}<span class="step"><button data-a="${key}-" aria-label="Minska">−</button><b>${val}</b><button data-a="${key}+" aria-label="Öka">+</button></span></div>`;
+  if(kind==='heat'){const pr=curPr(),desc=x=>`${f1(x.waterL)} l från ${x.waterT} °C · kokade efter ${fmtS(x.boilTime)}`,M=S.method;
+    p.innerHTML=`<h3>Uppvärmning</h3>${run?'<small style="margin:0 2px 8px">Uppvärmningen kan inte ändras medan äggen kokar.</small>':''}
+      <div ${run?'class="off"':''}><div style="font-size:13px;color:var(--sec);margin:0 2px 6px">Hur vet appen när vattnet kokar?</div>
+      <div class="opts" data-k="method">
+        <button data-v="manual">Jag trycker när det kokar<span>tiden till kok uppskattas tills du trycker</span></button>
+        <button data-v="profile">Sparad profil<span>tiden till kok kommer från en tidigare kokning</span></button>
+        <button data-v="boiling">Vattnet kokar redan<span>äggen läggs i kokande vatten</span></button></div>
+      <div style="border-top:.5px solid var(--sep);margin:12px 0 4px"></div>
+      ${M==='manual'?`
+        <div style="font-size:13px;color:var(--sec);margin:6px 2px">Spis</div>
+        <div class="mini" data-k="stove">${['ind','ker','gjut'].map(k=>`<button data-v="${k}" style="flex:1">${STOVE[k]}</button>`).join('')}</div>
+        <div style="font-size:13px;color:var(--sec);margin:10px 2px 6px">Jag trycker vid</div>
+        <div class="mini" data-k="press"><button data-v="roll" style="flex:1">Rullande kok</button><button data-v="bubb" style="flex:1">Första bubblorna</button></div>
+        ${step('L',f1(S.waterL)+' l','Vattenmängd')}
+        <small>Vattnets starttemperatur drar du i den blå fliken i grafen. När du trycker att det kokar frågar appen om uppvärmningen ska sparas som profil.</small>`
+      :M==='profile'?`
+        <div style="font-size:13px;color:var(--sec);margin:6px 2px">Välj profil</div><div class="opts checks" data-k="profileId">${P.length?P.map(x=>`<div class="row2"><button data-v="${esc(x.id)}" aria-pressed="${!!pr&&pr.id===x.id}">${esc(x.name)}<span>${desc(x)}</span></button>${x.id.startsWith('b-')?'':`<button class="del" data-del="${esc(x.id)}" aria-label="Ta bort ${esc(x.name)}">✕</button>`}</div>`).join(''):'<small>Inga sparade profiler.</small>'}</div>
+        <small>Vattenmängd, vattnets starttemperatur och tid till kok kommer från profilen. Fler eller färre ägg än i profilen räknas om.</small>`
+      :`${step('L',f1(S.waterL)+' l','Vattenmängd')}
+        <small>Lägg i äggen och tryck på ägget samtidigt. Vattenmängden behövs för att räkna hur mycket de kalla äggen kyler vattnet.</small>`}</div>`}
+  else if(kind==='boil')p.innerHTML=`<h3>Kokning</h3>${opt('after',[['full','Fullt kok','plattan på'],['simmer','Sjud','plattan ner, ca 5 °C under kokpunkten'],['off','Stäng av plattan','äggen eftergår i vattnet']])}
+    ${S.after==='off'?step('room',S.roomT+' °C','Rumstemperatur'):''}
+    <div class="opts"><div class="grp">Kokpunkt</div></div>${run?`<small style="margin:4px 2px">Kokpunkt ${f1(boilPoint(+S.alt||0))} °C (${Math.round(S.alt)} m ö.h.). Den kan inte ändras medan äggen kokar.</small>`:`
+    <div class="mini" data-k="altMode" style="margin:4px 0"><button data-v="gps" style="flex:1">Min position</button><button data-v="manual" style="flex:1">Ange höjd själv</button></div>
+    <div class="r">Höjd över havet<span><input class="in" id="altIn" type="number" inputmode="numeric" value="${Math.round(S.alt)}" ${S.altMode==='gps'?'readonly':''}> m</span></div>
+    ${S.altMode==='gps'?`<div class="r"><span>Höjddata</span><span style="color:var(--sec)">Open-Meteo</span></div>
+    <div class="r">API-nyckel<input class="in wide" id="keyIn" type="text" placeholder="Valfri" value="${esc(S.apiKey)}" autocomplete="off"></div>
+    <div class="r"><span id="gpsMsg" style="font-size:13px;color:var(--sec);white-space:normal">Höjden hämtas när du trycker.</span><button id="gpsBtn" class="lnk">Hämta höjd</button></div>`:''}
+    <div class="r"><b>Kokpunkt</b><b id="bpOut">${f1(boilPoint(+S.alt||0))} °C</b></div>
+    <small>${S.altMode==='gps'?'Telefonens position används bara för att slå upp markhöjden. Lufttrycket räknas från höjden (standardatmosfär), vädret används inte.':'Ingen position delas. Lufttrycket räknas från höjden (standardatmosfär), vädret används inte.'}</small>`}`;
+  else if(kind==='cool')p.innerHTML=`<h3>Avsvalning</h3>${opt('cool',[['rinse','Häll av och spola kallt','dra linjen för vattnets temperatur'],['leave','Häll av','dra linjen för luftens temperatur'],['stay','Kvar i vattnet','dra kurvan för hur fort det svalnar']])}
+    <div style="border-top:.5px solid var(--sep);margin:12px 0 0"></div>
+    ${S.cool==='rinse'?step('coolT',S.coolT+' °C','Kallt vatten')+'<small>Temperaturen på vattnet du spolar med. Isvatten är ca 0–3 °C. Du kan också dra den prickade linjen.</small>'
+     :S.cool==='leave'?step('airT',S.airT+' °C','Luften runt äggen')+'<small>Luften i den avhällda kastrullen. Du kan också dra den prickade linjen.</small>'
+     :step('room',S.roomT+' °C','Rumstemperatur')+step('tau',Math.round(S.tau/60)+' min','Avsvalningens tidskonstant')+'<small>Vattnet svalnar mot rumstemperaturen. Kortare tidskonstant betyder snabbare avsvalning, till exempel utan lock. Du kan också dra punkten på vattenkurvan.</small>'}`;
+  else if(kind==='egg')p.innerHTML=`<h3>Äggen</h3>
+    <div class="r">Storlek<span class="mini" data-k="size"><button data-v="S">S</button><button data-v="M">M</button><button data-v="L">L</button><button data-v="XL">XL</button></span></div>
+    ${step('n',S.eggs+' st','Antal')}
+    <small>${run?'Storlek och antal går att ändra medan äggen kokar.':'Äggens starttemperatur drar du i den gula fliken i grafen.'}</small>`;
+  document.body.appendChild(p);
+  const ph=p.offsetHeight,top=e.clientY>innerHeight/2?e.clientY-ph-18:e.clientY+18;p.style.top=cl(top,12,innerHeight-ph-12)+'px';p.style.left=Math.round((innerWidth-p.offsetWidth)/2)+'px';
+  const again=()=>{save();if(run){cache={};saveRun()}openPop(kind,{clientY:e.clientY})};
+  const ro=run&&kind==='heat';
+  p.querySelectorAll('.mini,.opts').forEach(m=>{m.querySelectorAll('button[data-v]').forEach(b=>{b.setAttribute('aria-pressed',String(S[m.dataset.k]===b.dataset.v));if(ro)b.disabled=true});
+    m.onclick=ev=>{if(ro)return;const d=ev.target.closest('[data-del]');
+      if(d){P=P.filter(x=>x.id!==d.dataset.del);if(S.profileId===d.dataset.del)S.profileId=P[0]?.id;again();return}
+      const b=ev.target.closest('button[data-v]');if(!b)return;S[m.dataset.k]=b.dataset.v;if(m.dataset.k==='size')eggsChanged();again()}});
+  if(ro)p.querySelectorAll('[data-a],[data-del]').forEach(b=>b.disabled=true);
+  const ai=p.querySelector('#altIn');if(ai)ai.oninput=()=>{const v=parseFloat(ai.value);if(isFinite(v)){S.alt=cl(v,-400,8000);save();p.querySelector('#bpOut').textContent=f1(boilPoint(S.alt))+' °C';render()}};
+  const ki=p.querySelector('#keyIn');if(ki)ki.oninput=()=>{S.apiKey=ki.value;save()};
+  const gb=p.querySelector('#gpsBtn');if(gb)gb.onclick=async()=>{const msg=p.querySelector('#gpsMsg');msg.style.color='var(--sec)';msg.textContent='Hämtar position…';
+    try{const pos=await new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,no,{timeout:15000,maximumAge:600000}):no(new Error('Ingen platstjänst')));
+      msg.textContent='Slår upp höjden…';const {latitude:la,longitude:lo}=pos.coords,k=S.apiKey.trim();
+      const url=(k?'https://customer-api.open-meteo.com':'https://api.open-meteo.com')+`/v1/elevation?latitude=${la.toFixed(4)}&longitude=${lo.toFixed(4)}`+(k?'&apikey='+encodeURIComponent(k):'');
+      const r=await fetch(url);if(!r.ok)throw new Error('Tjänsten svarade '+r.status);const j=await r.json(),e2=j.elevation&&j.elevation[0];if(typeof e2!=='number')throw new Error('Ingen höjd i svaret');
+      S.alt=Math.round(e2);save();ai.value=S.alt;p.querySelector('#bpOut').textContent=f1(boilPoint(S.alt))+' °C';render();msg.textContent='Höjd hämtad: '+S.alt+' m'}
+    catch(err){msg.style.color='var(--red)';msg.textContent='Gick inte: '+(err.message||'okänt fel')+'. Ange höjden själv.'}};
+  p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(ro)return;const a=b.dataset.a,k=a.slice(0,-1),s=a.endsWith('+')?1:-1;
+    if(k==='L')S.waterL=cl(Math.round((S.waterL+s*.25)*100)/100,.5,5);if(k==='n'){S.eggs=cl(S.eggs+s,1,24);eggsChanged()}if(k==='room')S.roomT=cl(S.roomT+s,10,35);
+    if(k==='coolT')S.coolT=cl(S.coolT+s,0,30);if(k==='airT')S.airT=cl(S.airT+s,15,50);if(k==='tau')S.tau=cl(S.tau+s*300,300,7200);again()});
+}
 
 // ---------- Körning ----------
 async function keepAwake(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){wake=null}}
@@ -532,302 +511,95 @@ function unlockAudio(){
 function startAlarm(){try{if(alarmEl){alarmEl.src=BEEP_SRC||makeBeepWav();alarmEl.loop=true;alarmEl.play().catch(()=>{})}}catch(e){}beep();beepT=setInterval(beep,2500)}
 function stopAlarm(){clearInterval(beepT);beepT=null;try{alarmEl&&alarmEl.pause()}catch(e){}}
 function beep(){if(!audio)return;if(audio.state!=='running'){try{audio.resume()}catch(e){}}const t=audio.currentTime;[0,.25,.5].forEach(d=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.4,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.connect(g).connect(audio.destination);o.start(t+d);o.stop(t+d+.2)});try{navigator.vibrate?.([200,100,200])}catch(e){}}
-// Pågående kokning sparas, så att den fortsätter om sidan laddas om (t.ex. efter Genvägar)
-function saveRun(){try{run?localStorage.setItem('agg.run',JSON.stringify({t0:run.t0,auto:run.auto,phase:run.phase,pressed:run.pressed,extra:run.extra,p:run.p,profile:run.profile,pendingSave:run.pendingSave||null})):localStorage.removeItem('agg.run')}catch(e){}}
+
+// ---------- Kokningen ----------
+// Pågående kokning sparas, så att den fortsätter om sidan laddas om
+function saveRun(){try{run?localStorage.setItem('agg.run',JSON.stringify({v:2,t0:run.t0,method:run.method,stove:run.stove,phase:run.phase,pressed:run.pressed,extra:run.extra,p:run.p,profile:run.profile})):localStorage.removeItem('agg.run')}catch(e){}}
 function restoreRun(){document.addEventListener('pointerdown',()=>{if(run)unlockAudio()},{once:true});try{const r=JSON.parse(localStorage.getItem('agg.run')||'null');
-  if(!r||r.phase==='done'||Date.now()-r.t0>3*3600e3){localStorage.removeItem('agg.run');return false}
-  run=r;closePanel();cache={};tick(true);timer=setInterval(tick,250);keepAwake();
-  if(run.pendingSave!=null){const tp=run.pendingSave;run.pendingSave=null;saveRun();sheetSave(tp)}return true}catch(e){return false}}
-function start(){
-  S.started=1;
-  unlockAudio();keepAwake();save();
-  const auto=S.mode==='auto'&&!!curProfile();
-  if(auto&&!curProfile().boiling){S.lastP=Math.round(profP(curProfile()));save()}
-  run={t0:Date.now(),auto,phase:'heat',pressed:false,extra:0,p:baseParams(),profile:auto?curProfile():null};
-  closePanel();actionsKey='';tick(true);timer=setInterval(tick,250);saveRun();
-}
-function stopRun(){run=null;saveRun();clearInterval(timer);timer=null;stopAlarm();run=null;try{wake?.release()}catch(e){}wake=null;closeSheet();actionsKey='';cache={};renderIdle()}
-const now=()=>(Date.now()-run.t0)/1000;
-function press(){
-  const t=now();run.pressed=true;
-  const old=run.p.tp;run.p={...run.p,tp:t};run.phase='boil';
+  if(!r||r.v!==2||r.phase==='done'||Date.now()-r.t0>3*3600e3){localStorage.removeItem('agg.run');return false}
+  run=r;cache={};tick(true);timer=setInterval(tick,250);keepAwake();return true}catch(e){return false}}
+function start(){S.started=1;unlockAudio();keepAwake();
+  const pr=curPr(),p=params();
+  if(pr){S.lastP=Math.round(plateP(p))}
+  save();
+  run={t0:Date.now(),method:S.method,stove:S.stove,phase:S.method==='boiling'?'boil':'heat',pressed:S.method==='boiling',extra:0,p,profile:pr?{...pr}:null};
+  closePop();cache={};tick(true);timer=setInterval(tick,250);saveRun()}
+function stopRun(){run=null;saveRun();clearInterval(timer);timer=null;stopAlarm();try{wake?.release()}catch(e){}wake=null;stopArm=0;previewTo=0;document.querySelectorAll('.ask').forEach(x=>x.remove());cache={};render()}
+function press(){const t=now();run.pressed=true;const old=run.p.tp;run.p={...run.p,tp:t};run.phase='boil';
   if(!run.p.boilStart){run.p.P=plateP(run.p);S.lastP=Math.round(run.p.P);save()}
-  if(!run.auto)run.pendingSave=t;
-  tick(true);saveRun();
-  if(run.auto)sheetUpdate(old,t);else sheetSave(t);
-  run.pendingSave=null;
-}
-function tick(force){
-  if(!run)return;const t=now();
-  if(!run.pressed&&!run.auto&&run.p.tp<t+20)run.p={...run.p,tp:t+20};
-  run.p={...run.p,cool:S.cool};
-  const A=findAlarm(run.p)+run.extra;run.A=A;
-  if(run.phase==='heat'&&run.auto&&t>=run.p.tp)run.phase='boil';
-  if(run.phase!=='done'&&t>=A){run.phase='done';startAlarm();renderActions()}
-  renderRun(t,A,force);
-}
-let actionsKey='';
-// Ägget är också en knapp: texten i gulan visar vad ett tryck gör (Start → Det kokar → Stopp).
-let eggFn=null;
-function renderActions(){
-  const k=run?run.phase+(run.auto?'a':'m')+run.pressed:'idle';if(k===actionsKey)return;actionsKey=k;
-  const el=$('runActions');
-  const stop=`<button class="btn sec" id="aStop"${run&&run.phase==='boil'?'':' style="flex:0 0 96px"'}>Stopp</button>`;
-  if(!run)el.innerHTML=`<button class="btn" id="startBtn">Starta</button>`;
-  else if(run.phase==='done')el.innerHTML=`<button class="btn" id="aOk">Stäng larmet</button>`;
-  else if(run.phase==='heat')el.innerHTML=stop+`<button class="btn" id="aPress">${run.auto?'Det kokar redan':'Det kokar nu'}</button>`;
-  else el.innerHTML=stop;
-  const st=$('aStop');if(st)st.onclick=()=>armStop();
-  $('startBtn')&&($('startBtn').onclick=start);$('aOk')&&($('aOk').onclick=stopRun);$('aPress')&&($('aPress').onclick=press);
-  const [lbl,fn]=!run?['Start',start]:run.phase==='done'?['Stäng',stopRun]:run.phase==='heat'?[run.auto?'Kokar redan':'Det kokar',press]:['Stopp',armStop];
-  $('eggAct').textContent=lbl;$('eggAct').classList.toggle('warn',false);$('eggBox').setAttribute('aria-label',lbl);eggFn=fn;
-}
-// Stopp nollställer. Första trycket ber om bekräftelse, så att ett råkat tryck inte avbryter kokningen.
+  cache={};tick(true);saveRun();
+  if(run.method==='manual')askSave(t);else if(run.method==='profile')askUpdate(old,t)}
+function tick(force){if(!run)return;const t=now();
+  // Manuellt: tills du trycker antas det koka tidigast om 20 s
+  if(!run.pressed&&run.method==='manual'&&run.p.tp<t+20){run.p={...run.p,tp:t+20};cache={}}
+  if(run.phase==='heat'&&run.method!=='manual'&&t>=run.p.tp){run.phase='boil';saveRun()}
+  if(force||Date.now()-lastFull>1000||run.A==null)render();
+  if(run.phase!=='done'&&t>=run.A){run.phase='done';startAlarm();render()}
+  renderTime()}
+// Ägget är knappen: Start → Det kokar → Stopp (två tryck) → Stäng
 let stopArm=0,stopT=null;
-function armStop(){
-  if(Date.now()<stopArm){stopArm=0;clearTimeout(stopT);stopRun();return}
-  stopArm=Date.now()+3000;const st=$('aStop'),ea=$('eggAct'),old=ea.textContent;
-  if(st){st.textContent='Säkert?';}
-  ea.textContent='Säkert?';ea.classList.add('warn');
-  clearTimeout(stopT);stopT=setTimeout(()=>{stopArm=0;const st=$('aStop');if(st){st.textContent='Stopp';st.style.background='';st.style.color='';st.classList.add('sec')}
-    if(ea.textContent==='Säkert?'){ea.textContent=old;ea.classList.remove('warn')}},3000);
-}
-function renderRun(t,A,force){
-  renderActions();
-  const ph=run.phase;
-  $('main').classList.remove('idle');
-  renderControls();
-  if(ph==='heat'&&!run.auto){$('bigPre').textContent='sedan start';$('bigTime').textContent=fmt(t);$('bigPost').textContent='Tryck på ägget vid '+(S.press==='bubb'?'första bubblorna':'rullande kok')}
-  else if(ph==='heat'){$('bigPre').textContent='till kok (ca)';$('bigTime').textContent=fmt(run.p.tp-t);$('bigPost').textContent=''}
-  else if(ph==='boil'){$('bigPre').textContent='kvar';$('bigTime').textContent=fmt(A-t);$('bigPost').textContent=''}
-  else{$('bigPre').textContent='sedan larmet';$('bigTime').textContent=fmt(t-A);$('bigPost').textContent=S.cool==='rinse'?'Klart! Häll av vattnet och spola äggen i kallt vatten.':S.cool==='stay'?'Klart! Stäng av plattan och låt äggen ligga kvar i vattnet.':'Klart! Häll av vattnet och låt äggen ligga kvar i kastrullen.'}
-  $('bigPost').classList.toggle('act',ph==='done');
-  if(!force&&Date.now()-lastDraw<1000)return;lastDraw=Date.now();
-  const sim=simulate(run.p,A,true,Math.min(t,A+1100)),s=sim.series;
-  const pv=Date.now()<previewTo;
-  if(sim.snap&&!pv)drawXsec(sim.snap);
-  // Statusrad: hur blir ägget om det tas upp just nu (med valt sätt efter larmet, eftervärme inräknad)?
-  if(pv)showTarget(run.p,A);
-  else if(ph==='done'){const k=kokOf(sim.D);$('nowTxt').innerHTML=`Kokgrad ${fmtK(k)}: <b>${esc(texture(k))}</b>.`}
-  else{const k=kokOf(simulate(run.p,Math.max(t,1)).D);
-    $('nowTxt').innerHTML=k<45?'Upptaget nu: gulan är fortfarande rå.':`Upptaget nu: <b>${esc(texture(k))}</b> (kokgrad ${fmtK(k)}).`}
-  drawChart(s,t,A,run.p);
-}
-function mix(a,b,f){const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),x=h(a),y=h(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*f).toString(16).padStart(2,'0')).join('')}
-const EGG='M60 5C89 5 113 48 113 85C113 115 89 133 60 133C31 133 7 115 7 85C7 48 31 5 60 5Z';
-// Tvärsnitt i äggform: vitans skal som skalade äggkonturer, gulans skal som cirklar. Färg efter koaguleringsgrad.
-function eggSVG(sn,labels){
-  const N=NODES;let out=`<ellipse cx="60" cy="135" rx="34" ry="4" fill="#000" opacity=".1"/>`,wSum=0,wSet=0,ySum=0,ySet=0;
-  for(let i=N-1;i>IYOLK;i--){const f=sn?1-Math.exp(-sn.K[i]):0,sc=Math.min(1,(i+.5)/(N-1));
-    out+=`<path d="${EGG}" transform="translate(60 86) scale(${sc.toFixed(3)}) translate(-60 -86)" fill="${mix('#D3E2EC','#FFFFFF',f)}"${i===N-1?' stroke="#000" stroke-opacity=".1" stroke-width="1.5"':''}/>`;
-    const v=(i+.5)**2;wSum+=v;wSet+=v*f}
-  for(let i=IYOLK;i>=0;i--){const f=sn?1-Math.exp(-sn.D[i]):0,r=30*Math.min(1,(i+.5)/(IYOLK+.5));
-    out+=`<circle cx="60" cy="86" r="${r.toFixed(2)}" fill="${mix('#F29A00','#F5D46E',f)}"/>`;
-    const v=(i+.5)**2;ySum+=v;ySet+=v*f}
-  const yd=ySet/ySum;eggSVG.w=wSet/wSum;eggSVG.y=yd;
-  out+=`<circle cx="60" cy="86" r="30" fill="none" stroke="#8A4A00" stroke-opacity=".2" stroke-width="1.2"/><ellipse cx="49" cy="75" rx="9" ry="5" transform="rotate(-32 49 75)" fill="#FFF" opacity="${(0.55*(1-yd)+0.08).toFixed(2)}"/>`;
-  if(labels&&sn){const w=Math.round(100*wSet/wSum),y=Math.round(100*yd);
-    out+=`<text x="60" y="34" text-anchor="middle" font-size="14" font-weight="700" fill="#2C2C2E">${w} %</text><text x="60" y="48" text-anchor="middle" font-size="11" fill="#48484A">${Math.round(sn.T[IWHITE])}°</text>`+
-      `<text x="60" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#3D2200">${y} %</text><text x="60" y="102" text-anchor="middle" font-size="11" fill="#3D2200">${Math.round(sn.T[0])}°</text>`}
-  return out;
-}
-function drawXsec(sn){
-  const egg=eggSVG(sn,false),w=Math.round(100*eggSVG.w),y=Math.round(100*eggSVG.y);
-  // Stort ägg i mitten (timern ligger ovanpå vitan), etiketter till vänster och höger
-  const ox=58;
-  $('xsec').innerHTML=`<g transform="translate(${ox} 0)">${egg}</g>`+
-   `<path d="M${ox+12} 104 L${ox-3} 104" stroke="var(--sec)" stroke-width=".8"/><circle cx="${ox+12}" cy="104" r="2" fill="var(--sec)"/>`+
-   `<path d="M${ox+82} 100 L${ox+123} 100" stroke="var(--sec)" stroke-width=".8"/><circle cx="${ox+82}" cy="100" r="2" fill="#4A2600"/>`+
-   `<text x="${ox-5}" y="99" text-anchor="end" font-size="8.5" font-weight="600" fill="var(--ink)">Vitan</text>`+
-   `<text x="${ox-5}" y="112" text-anchor="end" font-size="7.5" fill="var(--sec)">${Math.round(sn.T[IWHITE])} °C</text>`+
-   `<text x="${ox-5}" y="121" text-anchor="end" font-size="7.5" fill="var(--sec)">${w} %</text>`+
-   `<text x="${ox-5}" y="130" text-anchor="end" font-size="7.5" fill="var(--sec)">koagulerat</text>`+
-   `<text x="${ox+125}" y="95" font-size="8.5" font-weight="600" fill="var(--ink)">Gulan</text>`+
-   `<text x="${ox+125}" y="108" font-size="7.5" fill="var(--sec)">${Math.round(sn.T[0])} °C</text>`+
-   `<text x="${ox+125}" y="117" font-size="7.5" fill="var(--sec)">${y} %</text>`+
-   `<text x="${ox+125}" y="126" font-size="7.5" fill="var(--sec)">koagulerat</text>`;
-}
-let CH=null,inspT=null,inspTimer=null;
-function drawChart(s,t,A,p){
-  const idle=t==null;t=t||0;CH={s,t:idle?null:t,A,p};const svg=$('chart'),W=svg.clientWidth||320,H=svg.clientHeight||170,L=34,Rm=8,Tp=8,B=18,hide={};
-  const tmax=Math.max(s[s.length-1].t,t+10),x=v=>L+(W-L-Rm)*v/tmax,y=v=>Tp+(H-Tp-B)*(1-v/105);
-  const path=(k,from,to)=>s.filter(q=>q[k]!=null&&q.t>=from&&q.t<=to).map((q,i)=>(i?'L':'M')+x(q.t).toFixed(1)+' '+y(q[k]).toFixed(1)).join('');
-  const grid=[0,50,100].map(v=>`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--sep)" stroke-width=".5"/><text x="${L-4}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--sec)">${v}</text>`).join('')+
-    `<text x="2" y="${H-4}" font-size="7.5" fill="var(--sec)">°C/%</text>`;
-  const mins=[];for(let m=0;m*60<=tmax;m+=tmax>900?4:2)mins.push(`<text x="${x(m*60)}" y="${H-4}" text-anchor="middle" font-size="11" fill="var(--sec)">${m}</text>`);
-  // Temperatur: heldragen (hänt) / streckad (prognos). Koagulerat: tjocka prickar (hänt) / tunna prickar (prognos).
-  const temp=(k,col,w)=>hide[k]?'':`<path d="${path(k,0,t)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${path(k,t,1e9)}" fill="none" stroke="${col}" stroke-width="${w-1}" stroke-dasharray="5 5" opacity=".8"/>`;
-  const dots=(k,col)=>hide[k]?'':`<path d="${path(k,0,t)}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 6"/><path d="${path(k,t,1e9)}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 5" opacity=".85"/>`;
-  svg.innerHTML=grid+mins.join('')+
-   `<line x1="${x(A)}" x2="${x(A)}" y1="${Tp}" y2="${H-B}" stroke="var(--tint)" stroke-width="1" stroke-dasharray="3 3"/>`+
-   temp('w','var(--water)',3)+temp('e','var(--white)',2.5)+temp('c','var(--yolk)',3)+dots('wx','var(--white)')+dots('yx','var(--yolk)')+
-   (idle?'':`<line x1="${x(t)}" x2="${x(t)}" y1="${Tp}" y2="${H-B}" stroke="var(--ink)" stroke-width="1"/>`)+inspect();
-  // Avläsning: tryck/dra i grafen
-  function inspect(){if(inspT==null)return '';
-    const q=s.reduce((a,b)=>Math.abs(b.t-inspT)<Math.abs(a.t-inspT)?b:a),X=x(q.t),f=v=>v==null?'–':Math.round(v);
-    const rows=[[fmtShort(q.t)+(q.t>t?' (prognos)':''),'var(--ink)',true],
-      ...(hide.w?[]:[['Vatten '+(q.w==null?'avhällt':f(q.w)+' °C'),'var(--water)']]),
-      ...(hide.e?[]:[['Vitan '+f(q.e)+' °C','var(--white)']]),
-      ...(hide.c?[]:[['Gulans mitt '+f(q.c)+' °C','var(--yolk)']]),
-      ...(hide.wx?[]:[['Vitan koaguleringsgrad '+f(q.wx)+' %','var(--white)']]),
-      ...(hide.yx?[]:[['Gulan koaguleringsgrad '+f(q.yx)+' %','var(--yolk)']])];
-    const bw=170,bh=10+rows.length*16,bx=X+bw+10<W-Rm?X+8:X-bw-8,by=Tp+2;
-    const pts=['w','e','c','wx','yx'].filter(k=>!hide[k]&&q[k]!=null).map(k=>`<circle cx="${X}" cy="${y(q[k])}" r="3.5" fill="var(--cell)" stroke="${{w:'var(--water)',e:'var(--white)',c:'var(--yolk)',wx:'var(--white)',yx:'var(--yolk)'}[k]}" stroke-width="2"/>`).join('');
-    return `<line x1="${X}" x2="${X}" y1="${Tp}" y2="${H-B}" stroke="var(--sec)" stroke-width="1" stroke-dasharray="2 2"/>${pts}`+
-      `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="8" fill="var(--cell)" stroke="var(--sep)" opacity=".96"/>`+
-      rows.map((r,i)=>`<text x="${bx+10}" y="${by+18+i*16}" font-size="12" ${r[2]?'font-weight="600"':''} fill="${r[1]==='var(--ink)'?'var(--ink)':'var(--ink)'}"><tspan fill="${r[1]}">${r[2]?'':'● '}</tspan>${r[0]}</text>`).join('')}
-}
-{const fig=$('fig');
- const at=e=>{if(!CH)return;const r=$('chart').getBoundingClientRect(),L=34,Rm=8,W=r.width,tmax=Math.max(CH.s[CH.s.length-1].t,(CH.t||0)+10);
-   inspT=Math.max(0,Math.min(tmax,(e.clientX-r.left-L)/(W-L-Rm)*tmax));drawChart(CH.s,CH.t,CH.A,CH.p);
-   clearTimeout(inspTimer);inspTimer=setTimeout(()=>{inspT=null;CH&&drawChart(CH.s,CH.t,CH.A,CH.p)},6000)};
- let down=false;fig.addEventListener('pointerdown',e=>{down=true;e.__fig=true;at(e)});fig.addEventListener('pointermove',e=>{if(down)at(e)});
- document.addEventListener('pointerup',()=>{down=false});
- document.addEventListener('pointerdown',e=>{if(inspT!=null&&!e.__fig){inspT=null;CH&&drawChart(CH.s,CH.t,CH.A,CH.p)}});
- fig.style.touchAction='none';}
+function armStop(){if(Date.now()<stopArm){stopArm=0;clearTimeout(stopT);stopRun();return}
+  stopArm=Date.now()+3000;$('eggAct').textContent='Säkert?';clearTimeout(stopT);stopT=setTimeout(()=>{stopArm=0;renderTime()},3000)}
+function eggPress(){if(!run)return start();if(run.phase==='done')return stopRun();if(run.phase==='heat')return press();armStop()}
+$('eggBox').addEventListener('click',eggPress);
+$('eggBox').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();eggPress()}});
+function ask(html){document.querySelectorAll('.ask').forEach(x=>x.remove());const a=document.createElement('div');a.className='ask';a.innerHTML=`<div>${html}</div>`;document.body.appendChild(a);
+  a.onpointerdown=e=>{if(e.target===a)a.remove()};return a}
+function askSave(tp){const a=ask(`<h3>Det kokar efter ${fmtS(tp)}</h3><p>Spara uppvärmningen som profil? Nästa gång vet appen hur lång tid det tar, och du behöver inte trycka.</p>
+  <input id="askName" placeholder="Namn, t.ex. Spisen hemma" autocomplete="off" enterkeyhint="done"><p style="margin:8px 2px 0;font-size:13px">${STOVE[run.stove]} · ${f1(run.p.L)} l från ${Math.round(run.p.T0)} °C · ${run.p.n} ägg ${S.size}${S.press==='bubb'?' · första bubblorna':''}</p>
+  <div class="btns"><button class="no">Inte nu</button><button class="yes">Spara</button></div><p style="margin:10px 0 0;font-size:12px">Använd samma kastrull och samma mängd vatten nästa gång. Kokar du fler eller färre ägg räknas tiden om.</p>`);
+  a.querySelector('.no').onclick=()=>a.remove();
+  a.querySelector('.yes').onclick=()=>{const n=a.querySelector('#askName').value.trim()||STOVE[run.stove]+' '+f1(run.p.L)+' l',id='p'+Date.now();
+    P.push({id,name:n,stove:run.stove,waterT:Math.round(run.p.T0),waterL:run.p.L,eggs:run.p.n,m:run.p.m,press:S.press,boilTime:Math.round(tp)});S.profileId=id;save();a.remove()}}
+function askUpdate(old,t){const pr=run.profile;if(!pr||Math.abs(old-t)<5)return;
+  const a=ask(`<h3>Uppdatera profilen?</h3><p>Det kokade efter <b>${fmtS(t)}</b> i stället för ${fmtS(old)}. Ska profilen ”${esc(pr.name)}” använda den nya tiden?</p><div class="btns"><button class="no">Behåll ${fmtS(old)}</button><button class="yes">Uppdatera</button></div>`);
+  a.querySelector('.no').onclick=()=>a.remove();
+  a.querySelector('.yes').onclick=()=>{const x=P.find(q=>q.id===pr.id);if(x){const lag=LAG[x.stove];x.boilTime=Math.round(lag+(t-lag)/eggRatio(x));save()}a.remove()}}
 
-// ---------- Blad ----------
-function openSheet(html){$('sheet').innerHTML='<div class="grab"></div>'+html;$('shade').hidden=false}
-function closeSheet(){$('shade').hidden=true;$('sheet').innerHTML=''}
-function sheetSave(tp){
-  const n=P.length?'Profil '+(P.length+1):'Hemma';
-  openSheet(`<div class="nav"><button class="lnk" id="sNo" style="justify-self:start">Inte nu</button><span class="t">Spara som profil?</span><button class="lnk r" id="sYes" style="font-weight:600">Spara</button></div>
-  <div class="big-time"><b style="font-size:44px">${fmtShort(tp)}</b><span>från start till kok</span></div>
-  <div class="g"><label class="row">Namn<input class="in wide" id="sName" type="text" value="${esc(n)}"></label>
-  <div class="row"><span>Spis</span><span class="v">${STOVE[S.stove]}</span></div>
-  <div class="row"><span>Vattnets starttemperatur</span><span class="v">${deg(+S.waterT)}</span></div>
-  <label class="row">Vattenmängd<span><input class="in" id="sL" type="number" inputmode="decimal" step="0.1" value="${+S.waterL||1.5}"> l</span></label>
-  <div class="row"><span>Antal ägg</span><span class="v">${S.eggs}</span></div>
-  <div class="row"><span>Tryckt vid</span><span class="v">${S.press==='bubb'?'Första bubblorna':'Rullande kok'}</span></div></div>
-  <p class="ft" style="margin-top:-8px">Nästa gång kan du välja den här profilen under Uppvärmning i stället för Manuellt. Använd samma kastrull och samma mängd vatten. Kokar du fler eller färre ägg justeras tiden.</p>`);
-  $('sNo').onclick=closeSheet;
-  $('sYes').onclick=()=>{const id='p'+Date.now();const L=parseFloat($('sL').value)||1.5;S.waterL=L;P.push({id,name:($('sName').value||n).trim(),stove:S.stove,waterT:+S.waterT,waterL:L,eggs:S.eggs,m:eggMass(),press:S.press,boilTime:Math.round(tp)});S.profileId=id;save();closeSheet()};
-}
-function sheetUpdate(old,t){
-  if(Math.abs(old-t)<5||run.profile.boiling)return;
-  const pr=run.profile;
-  openSheet(`<div class="nav"><span></span><span class="t">Uppdatera profilen?</span><span></span></div>
-  <p style="margin:0 4px">Det kokade efter <b>${fmtShort(t)}</b> i stället för ${fmtShort(old)}. Ska profilen ”${esc(pr.name)}” använda den nya tiden?</p>
-  <div class="two"><button class="btn sec" id="sNo">Behåll ${fmtShort(old)}</button><button class="btn" id="sYes">Uppdatera</button></div>`);
-  $('sNo').onclick=closeSheet;
-  $('sYes').onclick=()=>{const x=P.find(q=>q.id===pr.id);if(x){const lag=LAG[x.stove];x.boilTime=Math.round(lag+(t-lag)/eggRatio(x));save()}closeSheet()};
-}
-
-// ---------- Inställningar ----------
-function renderSettings(){
-  renderSeg();
-  document.querySelectorAll('.sw[data-key]').forEach(w=>w.setAttribute('aria-checked',String(!!S[w.dataset.key])));
-  document.querySelectorAll('#settings [data-key]').forEach(el=>{if(el.tagName==='INPUT'||el.tagName==='SELECT')if(document.activeElement!==el)el.value=S[el.dataset.key]});
-  $('gpsRows').hidden=S.altMode!=='gps';
-  $('i-alt').readOnly=S.altMode==='gps';
-  $('bpSet').textContent=deg(boilPoint(+S.alt||0),1);
-  $('altFt').textContent=S.altMode==='gps'?'Telefonens position används bara för att slå upp markhöjden. Lufttrycket räknas från höjden (standardatmosfär), vädret används inte.':'Ingen position delas. Lufttrycket räknas från höjden (standardatmosfär). På 2000 m kokar vattnet vid ca 93 °C.';
-  $('profList').innerHTML=P.length?P.map(x=>`<div class="blk"><input class="in" style="text-align:left;text-align-last:left;width:100%;max-width:100%" data-pid="${esc(x.id)}" value="${esc(x.name)}" aria-label="Profilens namn"><div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><span style="font-size:13px;color:var(--sec)">${x.boiling?'Äggen läggs i vatten som redan kokar':`${STOVE[x.stove]} · vatten ${deg(+x.waterT)} · ${x.press==='bubb'?'första bubblor':'rullande kok'} ${x.eggs!=null?' · '+x.eggs+' ägg · '+String(x.waterL).replace('.',',')+' l':''} · kokar efter ${fmtShort(x.boilTime)}`}</span><button class="btn del" style="font-size:15px;flex-shrink:0" data-del="${esc(x.id)}">Ta bort</button></div></div>`).join(''):'<div class="row"><span class="v">Inga profiler än</span></div>';
-}
-async function fetchAlt(){
-  const msg=$('gpsMsg');msg.classList.remove('err');msg.textContent='Hämtar position…';
-  try{
-    const pos=await new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,no,{timeout:15000,maximumAge:600000}):no(new Error('Ingen platstjänst')));
-    msg.textContent='Slår upp höjden…';
-    const {latitude:la,longitude:lo}=pos.coords,k=S.apiKey.trim();
-    const url=(k?'https://customer-api.open-meteo.com':'https://api.open-meteo.com')+`/v1/elevation?latitude=${la.toFixed(4)}&longitude=${lo.toFixed(4)}`+(k?'&apikey='+encodeURIComponent(k):'');
-    const r=await fetch(url);if(!r.ok)throw new Error('Tjänsten svarade '+r.status);
-    const j=await r.json(),e=j.elevation&&j.elevation[0];if(typeof e!=='number')throw new Error('Ingen höjd i svaret');
-    S.alt=Math.round(e);save();renderSettings();msg.textContent='Höjd hämtad: '+S.alt+' m';
-  }catch(e){msg.classList.add('err');msg.textContent='Gick inte: '+(e.message||'okänt fel')+'. Ange höjden själv.'}
-}
-
-// ---------- Navigering och händelser ----------
-document.addEventListener('click',e=>{
-  const b=e.target.closest('.seg[data-key] button');
-  if(b&&!b.disabled){S[b.closest('.seg').dataset.key]=b.dataset.v;save();if(b.closest('.seg').dataset.key==='size')eggsChanged();cache={};renderSeg();render();renderSettings();return}
-  const sw=e.target.closest('.sw');if(sw){S[sw.dataset.key]=!S[sw.dataset.key];save();render();renderSettings();return}
-  const d=e.target.closest('[data-del]');if(d){P=P.filter(x=>x.id!==d.dataset.del);if(S.profileId===d.dataset.del)S.profileId=null;save();renderSettings()}
-});
-document.addEventListener('change',e=>{
-  const el=e.target;
-  if(el.dataset.pid){const x=P.find(q=>q.id===el.dataset.pid);if(x){x.name=el.value.trim()||x.name;save()}return}
-  if(el.dataset.key){S[el.dataset.key]=el.type==='number'?(parseFloat(el.value)||0):el.value;save();renderSettings();cache={};render()}
-});
-$('eggSel').onchange=e=>{S.eggs=+e.target.value;save();eggsChanged();render()};
-$('sizeSel').onchange=e=>{S.size=e.target.value;save();eggsChanged();render()};
-// Kokgraden: medan man drar visas målbilden. Under kokningen hoppar ägget sedan tillbaka till hur det är nu.
-$('tgt').oninput=e=>{const v=+e.target.value;S.target=v;save();
-  $('tgtVal').textContent=fmtK(v)+' · '+NAMES[band(v)];document.querySelectorAll('.bands span').forEach((x,i)=>x.classList.toggle('on',i===band(v)));
-  if(run){run.p={...run.p,target:v};run.extra=0;previewTo=Date.now()+60000}
-  clearTimeout(window.__rt);window.__rt=setTimeout(()=>{if(run){tick(true);saveRun()}else renderIdle()},60)};
-{const end=()=>{if(run&&previewTo>Date.now()){previewTo=Date.now()+1500;clearTimeout(window.__pv);window.__pv=setTimeout(()=>run&&tick(true),1600)}};
- $('tgt').addEventListener('change',end);$('tgt').addEventListener('pointerup',end);$('tgt').addEventListener('touchend',end)}
-$('heatSel').onchange=e=>{const v=e.target.value;if(v==='manual')S.mode='manual';else{S.mode='auto';S.profileId=v}if(run)return;save();render()};
-// Blad som dras upp nerifrån (inställningar och detaljer)
-let openP=null;
-function openPanel(id){const p=$(id);if(id==='setPanel')renderSettings();p.inert=false;p.style.transform='';p.classList.add('open');$('backdrop').classList.add('on');openP=p}
-function closePanel(){if(!openP)return;const p=openP;p.style.transition='';p.style.transform='';p.classList.remove('open');p.inert=true;const bd=$('backdrop');bd.classList.remove('on');bd.style.pointerEvents='auto';setTimeout(()=>bd.style.pointerEvents='',450);openP=null}
-// Öppna: tryck på pilen eller svep uppåt var som helst på skärmen. Stäng: tryck utanför eller svep nedåt.
-$('moreBtn').onclick=()=>openPanel('setPanel');
-$('eggBox').addEventListener('click',()=>{eggFn&&eggFn()});
-$('eggBox').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&eggFn){e.preventDefault();eggFn()}});
-{let y0=null,x0=0,dy=0,mode=null,panel=null;
- const skip=el=>el.closest('input[type=range],select,input[type=text],input[type=number],.sheet,#fig,.tour');
- document.addEventListener('pointerdown',e=>{if(!$('shade').hidden||skip(e.target)){y0=null;return}
-   y0=e.clientY;x0=e.clientX;dy=0;
-   if(openP){const inPanel=e.target.closest('.panel');const body=openP.querySelector('.pbody');
-     mode=(!inPanel||e.target.closest('.phead')||body.scrollTop<=0)?'close':null;panel=openP}
-   else mode='open'},{passive:true});
- document.addEventListener('pointermove',e=>{if(y0==null||!mode)return;dy=e.clientY-y0;
-   if(mode==='open'&&dy<-40&&Math.abs(e.clientX-x0)<Math.abs(dy)){openPanel('setPanel');y0=null}
-   else if(mode==='close'&&panel&&dy>0){panel.style.transition='none';panel.style.transform=`translateY(${dy}px)`}},{passive:true});
- const end=()=>{if(y0!=null&&mode==='close'&&panel){panel.style.transition='';if(dy>80)closePanel();else panel.style.transform=''}y0=null;mode=null};
- document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
- // Hindra att bladets innehåll börjar scrolla när man drar nedåt från toppen (annars avbryts gesten)
- let ty0=null;document.addEventListener('touchstart',e=>{ty0=e.touches[0].clientY},{passive:true});
- document.addEventListener('touchmove',e=>{if(mode==='close'&&openP&&ty0!=null&&e.touches[0].clientY>ty0&&openP.querySelector('.pbody').scrollTop<=0)e.preventDefault();
-   if(mode==='open'&&!openP&&e.cancelable)e.preventDefault()},{passive:false});}
-document.querySelectorAll('.panel').forEach(p=>{p.querySelector('.pclose').onclick=closePanel});
-$('backdrop').addEventListener('pointerdown',e=>{e.preventDefault();closePanel()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
-$('kokInfo').onclick=()=>openPanel('infoPanel');
-
-$('gpsBtn').onclick=fetchAlt;
-// ---------- Guide första gången ----------
-// En ruta i taget pekar på ett element. ”Hoppa över” avslutar. Kan visas igen från inställningarna.
+// ---------- Äggknappen, infobladet och guiden ----------
+$('eggBtn').onclick=()=>{const r=$('eggBtn').getBoundingClientRect();openPop('egg',{clientY:r.bottom-10})};
+$('iBtn').onclick=()=>{closePop();$('info').hidden=false;$('info').scrollTop=0};$('iClose').onclick=()=>$('info').hidden=true;
+$('tourAgain').onclick=()=>{$('info').hidden=true;startTour()};
+$('resetBtn').onclick=()=>{if(run)return;S={...DEF,started:S.started,toured2:S.toured2};save();$('info').hidden=true;cache={};render()};
 const TOUR=[
- ['#eggBox','Ägget är knappen','Tryck på ägget för att starta. Tryck igen när vattnet kokar. Under kokningen stoppar du med två tryck. Tiden står i ägget.'],
- ['#eggBox','Tvärsnittet','Ägget visar hur långt vitan och gulan har koagulerat. Före start visas ägget som det blir, under kokningen som det är just nu.'],
- ['.chart','Grafen','Vattnets, vitans och gulans temperatur och koaguleringsgrad. Heldraget har hänt, streckat är prognos. Den lodräta linjen är larmet. Tryck i grafen för att läsa av värden.'],
- ['.khead,.kslide','Kokgrad','Dra för att välja hur kokt gulan ska bli. Medan du drar visar ägget resultatet. Tryck på i:et för en förklaring.'],
- ['#heatPill','Uppvärmning','Manuellt: du trycker på ägget när det kokar. Har du sparat en profil vet appen hur lång tid det tar, och du behöver inte trycka.'],
- ['#sizeSel,#eggSel','Storlek och antal','Äggens storlek och hur många de är. Går att ändra även när timern är igång.'],
- ['#moreBtn','Fler inställningar','Här ställer du in vad som händer efter larmet, äggens och vattnets starttemperatur, spis, höjd över havet och profiler. Längst ner finns fysiken bakom. Du kan också svepa uppåt.']];
+ [()=>[$('eggBox')],'Ägget','Tiden står i ägget. Tryck på ägget för att starta, igen när det kokar och två gånger för att stoppa. Ägget visar också hur vitan och gulan blir. Håll skärmen tänd och appen öppen, annars hörs inte larmet.'],
+ [()=>[document.querySelector('[data-band=heat] rect:nth-of-type(2)')],'Uppvärmning','Faserna syns som band i grafen. Tryck på en fas för dess val, till exempel på rubriken. Under uppvärmningen väljer du hur appen vet när vattnet kokar: du trycker själv, en sparad profil eller vatten som redan kokar.'],
+ [()=>[document.querySelector('[data-band=boil] rect:nth-of-type(2)')],'Kokning','Tryck här för att välja fullt kok, sjud eller att stänga av plattan. Här ställer du också in kokpunkten, från höjden över havet eller din position.'],
+ [()=>[document.querySelector('[data-band=cool] rect:nth-of-type(2)')],'Avsvalning','Tryck för att välja spola kallt, häll av eller kvar i vattnet. Dra den prickade linjen för vattnets eller luftens temperatur.'],
+ [()=>[...document.querySelectorAll('[data-h=wT0],[data-h=eT0]')],'Starttemperaturer','Dra den blå fliken för vattnets och den gula för äggens starttemperatur.'],
+ [()=>[document.querySelector('[data-h=target]')],'Kokgrad','Dra fliken för att välja hur kokt gulan ska bli. Ägget visar resultatet.'],
+ [()=>[$('eggBtn')],'Äggen','Här väljer du hur många ägg du kokar och hur stora de är.'],
+ [()=>[$('iBtn')],'Mer','Här finns förklaringen av kokgrad, fysiken bakom och guiden igen.']];
 let tourI=-1;
-function startTour(){if(run)return;closePanel();tourI=0;let o=$('tour');if(!o){o=document.createElement('div');o.id='tour';o.className='tour';
-  o.innerHTML='<div class="tspot"></div><div class="tbal" role="dialog" aria-live="polite"><div class="tarrow"></div><b class="tt"></b><p class="tx"></p><div class="tbar"><button class="lnk tskip">Hoppa över</button><span class="tn"></span><button class="btn tnext">Nästa</button></div></div>';
-  document.body.appendChild(o);o.querySelector('.tskip').onclick=endTour;o.querySelector('.tnext').onclick=()=>{tourI++;tourI>=TOUR.length?endTour():showTour()};
-  o.addEventListener('pointerdown',e=>e.stopPropagation())}
+function startTour(){if(run)return;closePop();tourI=0;let o=$('tour');if(!o){o=document.createElement('div');o.id='tour';o.className='tour';
+  o.innerHTML='<div class="tspot"></div><div class="tbal" role="dialog" aria-live="polite"><div class="tarrow"></div><b class="tt"></b><p class="tx"></p><div class="tbar"><button class="sk">Hoppa över</button><span class="n"></span><button class="btnS nx">Nästa</button></div></div>';
+  document.body.appendChild(o);o.querySelector('.sk').onclick=endTour;o.querySelector('.nx').onclick=()=>{tourI++;tourI>=TOUR.length?endTour():showTour()}}
   o.hidden=false;showTour()}
-function endTour(){tourI=-1;$('tour').hidden=true;S.toured=1;save()}
-function showTour(){
-  const [sel,title,txt]=TOUR[tourI],o=$('tour'),els=sel.split(',').map(q=>{const e=document.querySelector(q);return e&&e.closest('.pill')||e}).filter(Boolean);
-  let r=els.reduce((a,e)=>{const b=e.getBoundingClientRect();return a?{l:Math.min(a.l,b.left),t:Math.min(a.t,b.top),r:Math.max(a.r,b.right),b:Math.max(a.b,b.bottom)}:{l:b.left,t:b.top,r:b.right,b:b.bottom}},null);
+function endTour(){tourI=-1;$('tour').hidden=true;S.toured2=1;save()}
+function showTour(){const [f,title,txt]=TOUR[tourI],o=$('tour'),els=f().filter(Boolean);if(!els.length){tourI++;return tourI>=TOUR.length?endTour():showTour()}
+  const r=els.reduce((a,e)=>{const b=e.getBoundingClientRect();return a?{l:Math.min(a.l,b.left),t:Math.min(a.t,b.top),r:Math.max(a.r,b.right),b:Math.max(a.b,b.bottom)}:{l:b.left,t:b.top,r:b.right,b:b.bottom}},null);
   const pad=6,sp=o.querySelector('.tspot');Object.assign(sp.style,{left:r.l-pad+'px',top:r.t-pad+'px',width:r.r-r.l+2*pad+'px',height:r.b-r.t+2*pad+'px'});
-  o.querySelector('.tt').textContent=title;o.querySelector('.tx').textContent=txt;o.querySelector('.tn').textContent=(tourI+1)+' av '+TOUR.length;
-  o.querySelector('.tnext').textContent=tourI===TOUR.length-1?'Klar':'Nästa';
-  const bal=o.querySelector('.tbal'),ar=o.querySelector('.tarrow'),H=innerHeight,W=innerWidth,bw=Math.min(340,W-32);
-  bal.style.width=bw+'px';bal.style.left=Math.round((W-bw)/2)+'px';const bh=bal.offsetHeight;
-  const below=(H-r.b)>(r.t);const top=below?Math.min(r.b+pad+14,H-bh-12):Math.max(12,r.t-pad-14-bh);
-  bal.style.top=top+'px';ar.className='tarrow '+(below?'up':'down');
-  ar.style.left=Math.max(16,Math.min(bw-30,(r.l+r.r)/2-(W-bw)/2-7))+'px';
-}
+  o.querySelector('.tt').textContent=title;o.querySelector('.tx').textContent=txt;o.querySelector('.n').textContent=(tourI+1)+' av '+TOUR.length;o.querySelector('.nx').textContent=tourI===TOUR.length-1?'Klar':'Nästa';
+  const bal=o.querySelector('.tbal'),ar=o.querySelector('.tarrow'),Hh=innerHeight,Ww=innerWidth,bw=Math.min(340,Ww-32);bal.style.width=bw+'px';bal.style.left=Math.round((Ww-bw)/2)+'px';
+  const bh=bal.offsetHeight,below=(Hh-r.b)>(r.t);bal.style.top=(below?Math.min(r.b+pad+14,Hh-bh-12):Math.max(12,r.t-pad-14-bh))+'px';
+  ar.className='tarrow '+(below?'up':'down');ar.style.left=Math.max(16,Math.min(bw-30,(r.l+r.r)/2-(Ww-bw)/2-7))+'px'}
 addEventListener('resize',()=>{if(tourI>=0)showTour()});
-$('tourBtn').onclick=()=>{closePanel();setTimeout(startTour,380)};
-$('resetBtn').onclick=()=>{S={...DEF,seeded:1,started:S.started};save();renderSettings();cache={};render()};
-$('shade').onclick=e=>{if(e.target===$('shade'))closeSheet()};
-new ResizeObserver(()=>render()).observe($('fig'));
-load();renderSettings();if(!restoreRun()){renderIdle();if(!S.toured)setTimeout(startTour,400)}
+addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();$('info').hidden=true}});
 
+// ---------- Inga långtryck, markeringar eller zoom ----------
+// Textfält undantas så att det fortfarande går att skriva.
+const typing=t=>t&&t.closest&&t.closest('input,textarea');
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('contextmenu',e=>{if(!typing(e.target))e.preventDefault()});
+document.addEventListener('selectstart',e=>{if(!typing(e.target))e.preventDefault()});
+document.addEventListener('dragstart',e=>e.preventDefault());
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+
+load();
+if(!restoreRun()){render();if(!S.toured2)setTimeout(startTour,500)}
 document.addEventListener('visibilitychange',()=>{if(run&&document.visibilityState==='visible'){keepAwake();tick(true)}});
 }
-</script>
 
+</script>
 </body>
 </html>

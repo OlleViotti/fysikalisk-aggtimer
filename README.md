@@ -8,18 +8,20 @@ På iPhone: öppna länken i Safari → Dela → *Lägg till på hemskärmen*.
 
 ## Så används den
 
-Första gången visar appen en kort guide med en ruta i taget som förklarar ägget, grafen, kokgraden, uppvärmningen, storlek och antal samt …-knappen. Den kan hoppas över och visas igen från inställningarna.
+Appen har en enda skärm: ägget överst och en graf under. Första gången visar appen en kort guide med en ruta i taget. Den kan hoppas över och visas igen under i-knappen.
 
-Appen har en enda skärm. Längst ner finns alltid kokgrad, uppvärmning, storlek och antal ägg. Ovanför visar grafen och äggets tvärsnitt förloppet, med timern i ägget. Ägget är också knappen: texten i gulan visar vad ett tryck gör (*Start*, *Det kokar*, *Stopp*, *Stäng*). Före start är grafen en prognos och ägget visas som det blir.
+- **Ägget** är timern och knappen. Tiden står i ägget och texten i gulan visar vad ett tryck gör: *Start*, *Det kokar*, *Stopp* (två tryck) och *Stäng*. Före start visar ägget hur det blir, under kokningen hur det är just nu.
+- **Grafen** visar vattnets, vitans och gulans temperatur och vitans och gulans koaguleringsgrad. Faserna syns som band: *Uppvärmning*, *Kokning* och *Avsvalning*. Tryck på en fas för dess val.
+  - *Uppvärmning:* hur appen vet när vattnet kokar. *Jag trycker när det kokar* (spis, rullande kok eller första bubblorna, vattenmängd), *Sparad profil* eller *Vattnet kokar redan*.
+  - *Kokning:* fullt kok, sjud eller stäng av plattan, och kokpunkten (höjd över havet, själv eller från positionen).
+  - *Avsvalning:* spola kallt, häll av eller kvar i vattnet, med det kalla vattnets temperatur, luftens temperatur eller hur fort vattnet svalnar.
+- **Flikar att dra:** vattnets och äggens starttemperatur (vänster axel), kokgraden (höger axel) och avsvalningens linje.
+- **4 ägg · M** uppe till vänster: antal och storlek.
+- **i-knappen** uppe till höger: förklaringen av kokgrad, fysiken bakom, guiden igen och återställning.
 
-1. Välj **kokgrad** med reglaget (zonerna löskokt, krämig och hårdkokt ligger i reglaget; tryck på i-knappen för en förklaring), uppvärmning, storlek och antal ägg. Medan du drar visar ägget målbilden.
-2. Lägg äggen i kallt vatten, slå på plattan och tryck på ägget (**Start**).
-3. **Manuellt:** tryck på ägget (*Det kokar*) när vattnet kokar. Uppvärmningstiden kan sparas som en **profil** (spis, vattnets starttemperatur, vattenmängd, antal ägg och tid till kok).
-4. **Uppvärmningsprofil:** välj en sparad profil under Uppvärmning i stället för Manuellt. Tre finns från början: *Lägg äggen i kokande vatten* (lägg i äggen och tryck på ägget samtidigt), *Induktion (uppskattad)*, 6:00 till kok, och *Gammaldags spis (uppskattad)*, 11:00 till kok. Spistiderna är grova uppskattningar för 1,5 l vatten från 10 °C och 4 M-ägg. Eller välj en egen sparad profil, så räknar appen ut när det kokar. Kokar det tidigare kan du trycka *Det kokar redan* och uppdatera profilen.
-5. Under kokningen visas tiden, grafen och en rad som beskriver hur gulan blir om du tar upp ägget just nu. *Stopp* (tryck två gånger på ägget) nollställer. Kokgrad, storlek och antal ägg går att ändra medan det kokar (uppvärmningen går inte att byta); drar du i den visas målbilden en stund och sedan ägget som det är nu.
-6. Välj vad du gör när larmet går: *Häll av*, *Häll av + kallt* (spola i kallt vatten) eller *Kvar i vattnet* (plattan stängs av och äggen ligger kvar). Eftervärmen räknas med.
+När du trycker att det kokar frågar appen om uppvärmningen ska sparas som profil (spis, vattnets starttemperatur, vattenmängd, antal ägg och tid till kok). Med en profil räknar appen ut när det kokar. Kokar det tidigare trycker du *Kokar redan* och kan uppdatera profilen. Två uppskattade profiler finns från början: induktion 6:00 och gammaldags spis 11:00 till kok, för 1,5 l vatten från 10 °C och 4 M-ägg.
 
-Tryck på …-knappen i grafens hörn (eller svep uppåt var som helst) för resten: först inställningarna (efter larmet, äggens temperatur och rumstemperatur, vatten och spis, kokpunkt), sedan profilerna och sist en beskrivning av fysiken. Appen öppnar i samma läge och med samma profil som senast. Inställningar och profiler sparas lokalt i webbläsaren.
+Under kokningen går kokgrad, kokning, avsvalning, storlek och antal att ändra. Uppvärmningen och starttemperaturerna ligger fast. När larmet går visar appen vad du ska göra med äggen. Inställningar och profiler sparas lokalt i webbläsaren.
 
 ## Skärmen och larmet
 
