@@ -41,7 +41,7 @@ svg#g{display:block;width:100%;height:auto;touch-action:none}
 <div class="app">
   <div class="eggbox"><div class="bt"><b id="bigTime">00:00</b><span>uppskattat</span></div><span class="eggact">Start</span><svg id="xsec" viewBox="0 0 236 142"></svg></div>
   <div class="card"><svg id="g" viewBox="0 0 360 400"></svg></div>
-  <p class="hint" id="hint">Tryck på en fas för dess val. Dra i flikarna vid axlarna, i punkten där det kokar och i avsvalningens linje.</p>
+  <p class="hint" id="hint">Tryck på en fas eller på kokpunkten för dess val. Dra i flikarna vid axlarna, i punkten där det kokar (åt sidan) och i avsvalningens linje.</p>
   <p class="note">Mockup med appens riktiga fysik. Ägget visar hur det blir med inställningarna.</p>
 </div>
 <script>
@@ -180,7 +180,7 @@ const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padSta
 const fmtS=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const f1=v=>String(Math.round(v*10)/10).replace('.',',');
 // ---------- Inställningar (i appen: inställningsbladet) ----------
-const S={wT0:10,eT0:5,tp:420,alt:25,target:63,boil:'full',cool:'rinse',coolT:15,airT:30,tau:2400,L:1.5,stove:'ker',size:'M',n:4,room:20};
+const S={altMode:'manual',apiKey:'',wT0:10,eT0:5,tp:420,alt:25,target:63,boil:'full',cool:'rinse',coolT:15,airT:30,tau:2400,L:1.5,stove:'ker',size:'M',n:4,room:20};
 function params(){return {m:WEIGHT[S.size],egg0:S.eT0,room:S.room,Tb:boilPoint(S.alt),T0:S.wT0,lag:LAG[S.stove],drop:0,boilStart:false,after:S.boil,n:S.n,L:S.L,
   cool:S.cool,target:S.target,tp:S.tp,coolT:S.coolT,airT:S.airT,tauOff:S.tau,P:1800}}
 const altOf=Tb=>{let lo=-400,hi=5000;for(let i=0;i<40;i++){const m=(lo+hi)/2;boilPoint(m)>Tb?lo=m:hi=m}return (lo+hi)/2};
@@ -207,7 +207,7 @@ function render(){const p=compute(),Tb=p.Tb,tb=R.tBoil,s=R.series;
   g+=[0,50,100].map(v=>`<line x1="${Lm}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--sep)" stroke-width=".5" pointer-events="none"/><text x="${Lm-4}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="var(--sec)">${v}</text>`).join('')+
     Array.from({length:Math.floor(XM/120)},(_,i)=>i*120).map(t=>`<text x="${X(t)}" y="${H-7}" text-anchor="middle" font-size="10" fill="var(--sec)">${t/60}</text>`).join('')+`<text x="${W-Rm}" y="${H-7}" text-anchor="end" font-size="10" fill="var(--sec)">min</text>`;
   g+=`<line x1="${Lm}" x2="${W-Rm}" y1="${Y(Tb)}" y2="${Y(Tb)}" stroke="var(--water)" stroke-width=".8" stroke-dasharray="4 4" opacity=".7" pointer-events="none"/>`+
-     `<line x1="${Lm}" x2="${X(tb)-12}" y1="${Y(Tb)}" y2="${Y(Tb)}" stroke="transparent" stroke-width="18" data-tap="alt"/><text x="${Lm+4}" y="${Y(Tb)-4}" font-size="9" fill="var(--water)" pointer-events="none">kokpunkt ${f1(Tb)} °C</text>`+
+     (()=>{const wd=118,cx=S.cool!=='stay'||X(tb)-Lm>wd+40?(S.cool!=='stay'?W-Rm-wd/2-4:Lm+wd/2+6):W-Rm-wd/2-4;return `<g data-tap="alt" style="cursor:pointer"><rect x="${cx-wd/2-6}" y="${Y(Tb)-20}" width="${wd+12}" height="40" fill="transparent"/><rect x="${cx-wd/2}" y="${Y(Tb)-11}" width="${wd}" height="22" rx="11" fill="var(--cell)" stroke="var(--water)" stroke-width="1.2"/><text x="${cx-6}" y="${Y(Tb)+4}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--water)">Kokpunkt ${f1(Tb)} °C</text><path d="M${cx+wd/2-15} ${Y(Tb)-3} l4 4 l4 -4" fill="none" stroke="var(--water)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>`})()+
      `<line x1="${Lm}" x2="${W-Rm}" y1="${Y(S.target)}" y2="${Y(S.target)}" stroke="var(--yolk)" stroke-width=".8" stroke-dasharray="2 4" pointer-events="none"/>`;
   const path=k=>{let d='',pen=false;for(const q of s){if(q.t>XM)break;const v=q[k];if(v==null){pen=false;continue}d+=(pen?'L':'M')+X(q.t).toFixed(1)+' '+Y(v).toFixed(1);pen=true}return d};
   // avsvalningens omgivning (dras upp/ner)
@@ -222,7 +222,7 @@ function render(){const p=compute(),Tb=p.Tb,tb=R.tBoil,s=R.series;
   const tab=(id,x,yy,txt,c,wd=30)=>`<g data-h="${id}" style="cursor:ns-resize"><rect x="${x-wd/2-8}" y="${yy-18}" width="${wd+16}" height="36" fill="transparent"/><rect x="${x-wd/2}" y="${yy-10}" width="${wd}" height="20" rx="10" fill="${c}"/><text x="${x}" y="${yy+4}" text-anchor="middle" font-size="11" font-weight="600" fill="#FFF">${txt}</text></g>`;
   g+=tab('wT0',Lm+14,Y(S.wT0),Math.round(S.wT0)+'°','var(--water)')+tab('eT0',Lm+48,Y(S.eT0),Math.round(S.eT0)+'°','var(--yolk)');
   g+=tab('target',W-Rm-20,Y(S.target),f1(S.target),'var(--yolk)',36);
-  g+=`<g data-h="tb" style="cursor:move"><circle cx="${X(tb)}" cy="${Y(Tb)}" r="22" fill="transparent"/><circle cx="${X(tb)}" cy="${Y(Tb)}" r="8" fill="var(--cell)" stroke="var(--water)" stroke-width="3.5"/></g>`;
+  g+=`<g data-h="tb" style="cursor:ew-resize"><circle cx="${X(tb)}" cy="${Y(Tb)}" r="22" fill="transparent"/><circle cx="${X(tb)}" cy="${Y(Tb)}" r="8" fill="var(--cell)" stroke="var(--water)" stroke-width="3.5"/></g>`;
   if(S.cool==='stay'){const q=s.filter(z=>z.t<=XM-30).pop();if(q&&q.w!=null)g+=`<g data-h="tau" style="cursor:ns-resize"><circle cx="${X(q.t)}" cy="${Y(q.w)}" r="22" fill="transparent"/><circle cx="${X(q.t)}" cy="${Y(q.w)}" r="8" fill="var(--cell)" stroke="var(--water)" stroke-width="3.5"/></g>`}
   else{const v=S.cool==='rinse'?S.coolT:S.airT;g+=tab('coolT',W-Rm-62,Y(v),Math.round(v)+'°','var(--water)')}
   if(drag&&dragInfo)g+=`<g pointer-events="none"><rect x="${W/2-120}" y="${Tp+2}" width="240" height="26" rx="13" fill="var(--ink)" opacity=".85"/><text x="${W/2}" y="${Tp+19}" text-anchor="middle" font-size="12" fill="var(--bg)">${dragInfo}</text></g>`;
@@ -235,8 +235,7 @@ function apply(id,p0,p){const Tb=boilPoint(S.alt);
   if(id==='wT0'){S.wT0=Math.round(cl(vY(p.y),1,95));dragInfo='Vattnets starttemperatur '+S.wT0+' °C'}
   if(id==='eT0'){S.eT0=Math.round(cl(vY(p.y),1,30));dragInfo='Äggens starttemperatur '+S.eT0+' °C'}
   if(id==='target'){S.target=Math.round(cl(vY(p.y),45,85)*2)/2;dragInfo='Kokgrad '+f1(S.target)+' · '+NAMES[band(S.target)]}
-  if(id==='tb'){S.tp=Math.round(cl(tX(p.x),60,1500)/5)*5;if(Math.abs(p.y-p0.y)>14)S.alt=Math.round(cl(altOf(cl(vY(p.y),85,100.4)),-100,4800)/10)*10;
-    dragInfo='Kokar efter '+fmtS(S.tp)+' · '+f1(boilPoint(S.alt))+' °C ('+Math.round(S.alt)+' m ö.h.)'}
+  if(id==='tb'){S.tp=Math.round(cl(tX(p.x),60,1500)/5)*5;dragInfo='Vattnet kokar efter '+fmtS(S.tp)}
   if(id==='coolT'){if(S.cool==='rinse'){S.coolT=Math.round(cl(vY(p.y),0,30));dragInfo='Kallt vatten '+S.coolT+' °C'+(S.coolT<=3?' (isvatten)':'')}
     else{S.airT=Math.round(cl(vY(p.y),15,50));dragInfo='Luft runt äggen '+S.airT+' °C'}}
   if(id==='tau'){// lägre punkt = snabbare avsvalning (utan lock), högre = långsammare
@@ -266,11 +265,27 @@ function openPop(kind,e){document.querySelectorAll('.pop,.shade').forEach(x=>x.r
     <div class="r">Storlek<span class="mini" data-k="size"><button data-v="S">S</button><button data-v="M">M</button><button data-v="L">L</button><button data-v="XL">XL</button></span></div>
     <div class="r">Antal<span class="step"><button data-a="n-">−</button><b>${S.n} st</b><button data-a="n+">+</button></span></div>
     <small>Äggens starttemperatur drar du i den gula fliken.</small>`;
-  else p.innerHTML=`<h3>Kokpunkt</h3><div class="r">Höjd över havet<span class="step"><button data-a="alt-">−</button><b>${Math.round(S.alt)} m</b><button data-a="alt+">+</button></span></div><small>Kokpunkt ${f1(boilPoint(S.alt))} °C. Du kan också dra punkten där det kokar uppåt eller nedåt.</small>`;
+  else p.innerHTML=`<h3>Kokpunkt</h3>
+    <div class="mini" data-k="altMode" style="margin-bottom:4px"><button data-v="gps" style="flex:1">Min position</button><button data-v="manual" style="flex:1">Ange höjd själv</button></div>
+    <div class="r">Höjd över havet<span><input class="in" id="altIn" type="number" inputmode="numeric" value="${Math.round(S.alt)}" ${S.altMode==='gps'?'readonly':''} style="width:64px;text-align:right;font:inherit;border:0;background:var(--fill2);border-radius:6px;padding:4px 6px;color:var(--ink)"> m</span></div>
+    ${S.altMode==='gps'?`<div class="r"><span>Höjddata</span><span style="color:var(--sec)">Open-Meteo</span></div>
+    <div class="r">API-nyckel<input id="keyIn" type="text" placeholder="Valfri" value="${S.apiKey}" autocomplete="off" style="width:140px;text-align:right;font:inherit;border:0;background:var(--fill2);border-radius:6px;padding:4px 6px;color:var(--ink)"></div>
+    <div class="r"><span id="gpsMsg" style="font-size:13px;color:var(--sec)">Höjden hämtas när du trycker.</span><button id="gpsBtn" style="border:0;background:none;color:var(--tint);font:inherit;cursor:pointer">Hämta höjd</button></div>`:''}
+    <div class="r"><b>Kokpunkt</b><b id="bpOut">${f1(boilPoint(S.alt))} °C</b></div>
+    <small>${S.altMode==='gps'?'Telefonens position används bara för att slå upp markhöjden. Lufttrycket räknas från höjden (standardatmosfär), vädret används inte.':'Ingen position delas. Lufttrycket räknas från höjden (standardatmosfär), vädret används inte.'}</small>`;
   document.body.appendChild(p);
   const ph=p.offsetHeight,top=e.clientY>innerHeight/2?e.clientY-ph-18:e.clientY+18;p.style.top=cl(top,12,innerHeight-ph-12)+'px';p.style.left=Math.round((innerWidth-p.offsetWidth)/2)+'px';
   const again=()=>{const r=p.getBoundingClientRect();openPop(kind,{clientY:e.clientY})};
   p.querySelectorAll('.mini,.opts').forEach(m=>{m.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S[m.dataset.k]===b.dataset.v));m.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;S[m.dataset.k]=b.dataset.v;again()}});
+  const ai=p.querySelector('#altIn');if(ai)ai.oninput=()=>{const v=parseFloat(ai.value);if(isFinite(v)){S.alt=cl(v,-400,8000);p.querySelector('#bpOut').textContent=f1(boilPoint(S.alt))+' °C';render()}};
+  const ki=p.querySelector('#keyIn');if(ki)ki.oninput=()=>S.apiKey=ki.value;
+  const gb=p.querySelector('#gpsBtn');if(gb)gb.onclick=async()=>{const msg=p.querySelector('#gpsMsg');msg.style.color='var(--sec)';msg.textContent='Hämtar position…';
+    try{const pos=await new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,no,{timeout:15000,maximumAge:600000}):no(new Error('Ingen platstjänst')));
+      msg.textContent='Slår upp höjden…';const {latitude:la,longitude:lo}=pos.coords,k=S.apiKey.trim();
+      const url=(k?'https://customer-api.open-meteo.com':'https://api.open-meteo.com')+`/v1/elevation?latitude=${la.toFixed(4)}&longitude=${lo.toFixed(4)}`+(k?'&apikey='+encodeURIComponent(k):'');
+      const r=await fetch(url);if(!r.ok)throw new Error('Tjänsten svarade '+r.status);const j=await r.json(),e2=j.elevation&&j.elevation[0];if(typeof e2!=='number')throw new Error('Ingen höjd i svaret');
+      S.alt=Math.round(e2);ai.value=S.alt;p.querySelector('#bpOut').textContent=f1(boilPoint(S.alt))+' °C';render();msg.textContent='Höjd hämtad: '+S.alt+' m'}
+    catch(err){msg.style.color='#D70015';msg.textContent='Gick inte: '+(err.message||'okänt fel')+'. Ange höjden själv.'}};
   p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,k=a.slice(0,-1),s=a.endsWith('+')?1:-1;
     if(k==='L')S.L=cl(Math.round((S.L+s*.25)*100)/100,.5,5);if(k==='n')S.n=cl(S.n+s,1,24);if(k==='room')S.room=cl(S.room+s,10,35);if(k==='alt')S.alt=Math.max(-100,S.alt+s*100);again()});
 }
